@@ -12,6 +12,8 @@ python3 pipeline/connectors_infer.py     # narrow road gaps between salt canals
 python3 pipeline/connectors_bridges.py   # mapped bridges (OSM + NBI); culverts stay closed
 python3 pipeline/connectors_final.py     # combine evidence + Ceitus outlet
 python3 pipeline/route.py                # shortest water path from every waterfront parcel
+python3 pipeline/fetch_city_bridges.py   # City of Cape Coral bridge inventory with vertical clearances
+python3 pipeline/bridges.py              # clearances onto the route crossings (lower figure wins)
 python3 pipeline/export_web.py final     # compact JSON for the page
 cp out/web/data.json data.json
 echo "data.json rebuilt"

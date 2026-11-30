@@ -130,8 +130,11 @@ def main(tag="final"):
                  "d": np.round(tree["dist"]).astype(int).tolist(),
                  "roots": {str(k): names.index(v) for k, v in roots.items()}, "names": names,
                  "b": tree.get("bridges", {})},
-        "crossings": [[c["x"], c["y"], 1 if c["kind"] == "mapped" else 0] for c in
-                      json.load(open("out/crossings_final.json"))["crossings"]],
+        # [x, y, clearance in inches (-1 unknown), name, 1 if in the City's bridge inventory];
+        # the index matches the tree's bridge ids
+        "bridges": [[b["x"], b["y"], b["clearance_in"] if b["clearance_in"] is not None else -1, b["name"],
+                     0 if b.get("unlisted") else 1]
+                    for b in json.load(open("out/bridges_final.json"))["bridges"]],
         "homes": homes,
     }
     s = json.dumps(out, separators=(",", ":"))

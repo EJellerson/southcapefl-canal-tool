@@ -1,0 +1,14 @@
+{
+  "note": "Clearances read from a local bridge-height map (screenshot of the south Cape) where it lists a lower figure than the City of Cape Coral inventory, or where the City publishes none. The tool always keeps the lower figure.",
+  "bridges": [
+    {"street": "VETERANS MEMORIAL PKWY", "canal": "RUBICAN CANAL", "clearance": "13'5\"", "why": "City publishes no clearance"},
+    {"street": "SE 26TH TER", "canal": "RUBICAN CANAL", "clearance": "10'3\"", "why": "map lower than City 10.75"},
+    {"street": "SW 20TH AVE", "canal": "ACTION CANAL", "clearance": "9'5\"", "why": "map lower than City 9.6"},
+    {"street": "SW 25TH AVE", "canal": "BUDDY CANAL", "clearance": "8'5\"", "why": "map lower than City 8.6"},
+    {"street": "SURFSIDE BLVD", "canal": "HERNANDO CANAL", "clearance": "8'5\"", "why": "map lower than City 8.6"},
+    {"street": "OASIS BLVD", "canal": "ROSE CANAL", "clearance": "9'5\"", "why": "map lower than City 9.6"},
+    {"street": "AGUALINDA BLVD", "canal": "ROSE CANAL", "clearance": "9'5\"", "why": "map lower than City 9.6"},
+    {"street": "VINCENNES BLVD", "canal": "MALAGA CANAL", "clearance": "6'5\"", "why": "map lower than City 8.8"},
+    {"street": "DEL PRADO BLVD S", "canal": "BIMINI CANAL", "clearance": "8'5\"", "why": "map lower than City 8.6"}
+  ]
+}
