@@ -164,6 +164,18 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 .cl-quote figcaption{margin-top:auto;font-size:15px;color:#44555C}
 .cl-quote figcaption b{display:block;color:#0F2730}
 .cl-dark .cl-label{color:#C9D6DA}
+.cl-tiers{display:grid;gap:10px;margin-top:28px;max-width:520px}
+.cl-tier{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:14px 18px;border-radius:16px;border:1.5px solid rgba(255,255,255,.24);background:transparent;color:#FFFFFF;font:inherit;text-align:left;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.cl-tier b{font-size:17px;font-weight:700}
+.cl-tier span{font-size:14px;color:#B9C9CE}
+.cl-tier:hover{border-color:#ECD6B4}
+.cl-tier[aria-pressed="true"]{background:#ECD6B4;border-color:#ECD6B4;color:#0F2730}
+.cl-tier[aria-pressed="true"] span{color:#3B4E55}
+.cl-exact{margin-top:18px;max-width:520px}
+.cl-exact summary{display:inline-block;cursor:pointer;font-weight:700;color:#ECD6B4;text-decoration:underline;text-underline-offset:4px;list-style:none}
+.cl-exact summary::-webkit-details-marker{display:none}
+.cl-dot{transition:background .4s,box-shadow .4s}
+@media (prefers-reduced-motion:reduce){.cl-dot,.cl-tier{transition:none}}
 @media (max-width:1040px){.cl-quotes{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.cl-stats.cl-stats3,.cl-quotes{grid-template-columns:1fr}}
 @media (max-width:1040px){.cl-grid3{grid-template-columns:1fr 1fr}}

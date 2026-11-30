@@ -57,24 +57,76 @@
       each(rv, function (e) { io.observe(e); });
     }
 
-    /* will your boat fit? */
-    var range = d.getElementById('cl-h');
-    if (range) {
-      var lab = d.getElementById('cl-fit-label'), homes = d.getElementById('cl-fit-homes'),
-          pct = d.getElementById('cl-fit-pct'), waf = d.getElementById('cl-waffle');
-      var update = function () {
-        var r = FIT[Number(range.value)] || FIT[6];
-        lab.textContent = r[0];
-        range.setAttribute('aria-valuetext', r[0]);
-        homes.textContent = r[1].toLocaleString('en-US');
-        pct.textContent = r[2];
-        waf.setAttribute('aria-label', r[2] + ' of 100 dots filled');
-        each(waf.children, function (dot, k) {
-          dot.style.background = k < r[2] ? '#ECD6B4' : 'rgba(255,255,255,0.14)';
-        });
+    /* will your boat fit? pick a kind of boat, or open the slider for an exact height */
+    var fitBox = d.getElementById('fit');
+    if (fitBox) {
+      var range = d.getElementById('cl-h'), lab = d.getElementById('cl-fit-label'),
+          pctEl = d.getElementById('cl-fit-pct'), txt = d.getElementById('cl-fit-text'),
+          waf = d.getElementById('cl-waffle'), cap = d.getElementById('cl-waffle-cap'),
+          cta = d.getElementById('cl-fit-cta'), tiers = fitBox.querySelectorAll('.cl-tier[data-tier]');
+      var SOLID = '#ECD6B4', RING = 'inset 0 0 0 2px #ECD6B4', DIM = 'rgba(255,255,255,0.14)';
+      var CAP = 'Each dot is 1% of Gulf-access homes.';
+      /* lo/hi index into FIT; idx is where the slider sits; opt is the matching choice in the alerts form */
+      var TIERS = {
+        small: { lo: 4, hi: 4, idx: 4, opt: 0,
+                 text: 'of Gulf-access homes have a route a small boat clears, up to ' + FIT[4][0] + ' above the water.' },
+        ttop: { lo: 7, hi: 6, idx: 6, opt: 1,
+                text: 'of Gulf-access homes have a route a T-top or hardtop clears. Between ' + FIT[6][0] + ' and ' + FIT[7][0] + ', every few inches counts, so measure the boat.',
+                cap: CAP + ' Outlined dots clear ' + FIT[6][0] + ' but not ' + FIT[7][0] + '.' },
+        tall: { lo: 16, hi: 16, idx: 11, opt: 2,
+                text: 'of Gulf-access homes have no bridge between the dock and open water, the only ones a mast or flybridge can use.' }
       };
-      range.addEventListener('input', update);
-      range.addEventListener('change', update);
+      var current = 'ttop';
+      var paint = function (lo, hi) {
+        each(waf.children, function (dot, k) {
+          dot.style.background = k < lo ? SOLID : (k < hi ? 'transparent' : DIM);
+          dot.style.boxShadow = k >= lo && k < hi ? RING : 'none';
+        });
+        waf.setAttribute('aria-label', (lo === hi ? lo : lo + ' to ' + hi) + ' of 100 dots filled');
+      };
+      var press = function (name) {
+        each(tiers, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tier') === name ? 'true' : 'false'); });
+      };
+      var setRange = function (i) {
+        if (!range) return;
+        range.value = i;
+        lab.textContent = FIT[i][0];
+        range.setAttribute('aria-valuetext', FIT[i][0]);
+      };
+      var showTier = function (name) {
+        var t = TIERS[name];
+        if (!t) return;
+        var lo = FIT[t.lo][2], hi = FIT[t.hi][2];
+        current = name;
+        pctEl.textContent = lo === hi ? lo + '%' : lo + ' to ' + hi + '%';
+        txt.textContent = t.text;
+        cap.textContent = t.cap || CAP;
+        paint(lo, hi);
+        press(name);
+        setRange(t.idx);
+      };
+      each(tiers, function (b) {
+        b.addEventListener('click', function () { showTier(b.getAttribute('data-tier')); });
+      });
+      if (range) {
+        var exact = function () {
+          var i = Number(range.value), r = FIT[i] || FIT[6];
+          setRange(FIT[i] ? i : 6);
+          current = i <= 4 ? 'small' : (i <= 10 ? 'ttop' : 'tall');
+          pctEl.textContent = r[2] + '%';
+          txt.textContent = 'of Gulf-access homes have a route a boat ' + r[0] + ' above the water clears.';
+          cap.textContent = CAP;
+          paint(r[2], r[2]);
+          press('');
+        };
+        range.addEventListener('input', exact);
+        range.addEventListener('change', exact);
+      }
+      /* carry the choice into the alerts form */
+      if (cta) cta.addEventListener('click', function () {
+        var sel = d.getElementById('cl-a-boat');
+        if (sel && TIERS[current]) sel.selectedIndex = TIERS[current].opt;
+      });
     }
 
     /* boat time by area */
