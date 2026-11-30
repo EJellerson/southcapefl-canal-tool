@@ -1,8 +1,9 @@
 # South Cape FL canal tool: boat time to open water
 
-An embeddable page for [southcapefl.com](https://southcapefl.com). A visitor types any Cape Coral waterfront
+An embeddable page for [southcapeflorida.com](https://southcapeflorida.com). A visitor types any Cape Coral waterfront
 address, or zooms into the city map and taps a home, and watches a boat trace the canal route to open water.
-The result shows the minutes, the canal miles, the bridges to pass under and which open water it reaches.
+The result shows the minutes, the canal miles, every bridge to pass under with its clearance, and which open
+water it reaches.
 
 The city map shades every Gulf-access canal by its boat time to open water, with busier channels drawn
 heavier. Zooming in (pinch with two fingers, the + and - buttons, a tap, or Ctrl/Cmd + scroll) switches
@@ -43,15 +44,26 @@ dedicated GHL form page can capture: `address`, `minutes`, `exit`, `water` (`gul
    They were drawn from the inverse of parcels, so they break at every road right-of-way.
 2. Breaks are rejoined only at bridges: OpenStreetMap `bridge=*` roads and paths, National Bridge Inventory
    structures that are not culverts, and narrow road gaps where salt canals line up on both sides.
-   Known culverts stay closed. Every road crossing on a route counts as one bridge.
+   Known culverts stay closed. Every road crossing on a route counts as a bridge; parallel spans of one road
+   count once.
 3. The NW Spreader connects to Matlacha Pass at the site of the old Ceitus boat lift, which was removed in 2008.
 4. A 5 m raster of navigable water is searched for the shortest path from every waterfront parcel's dock to the
    first open water (Caloosahatchee River, Matlacha Pass, San Carlos Bay, Charlotte Harbor), with a mild pull
    toward mid-canal. Time assumes a locked 6.5 mph average canal speed.
 
+### Bridge clearances
+
+Clearances come from the City of Cape Coral's public bridge inventory (`PublicWorks` feature service, layer 0,
+`VerticalClearance`), matched to the route crossings within 30 m. The City stores two notations in one number:
+one decimal digit means feet and inches (7.9 is 7'9") and quarter decimals mean decimal feet (11.75 is 11'9").
+`pipeline/bridge_map_overrides.json` lists figures read from a local bridge-height map; they apply only where they
+are lower than the City's figure or fill one the City leaves blank, so the page always shows the lower number.
+Road crossings that are not in the City's list show as "Not listed".
+
 ### Known gaps
 
-- Bridge clearance heights are not public, so they are not shown.
+- The City publishes no clearance for a few bridges, such as Veterans Pkwy over the Heddon Canal.
+- Clearances are typically at mean high water and change with the tide.
 - About 880 salt-canal homes in SW Cape (Lake Killer and Progress Canal area) have no mapped connection yet and
   show "Route not mapped yet".
 - Estimates only: no tides, traffic, stops or depth.
@@ -63,5 +75,6 @@ pip install numpy scipy pandas geopandas shapely pyproj rasterio scikit-image py
 bash pipeline/run_all.sh
 ```
 
-Sources: Lee County GIS (canals, parcels, water, roads), USDOT BTS National Bridge Inventory,
+Sources: City of Cape Coral GIS (bridge inventory and clearances), Lee County GIS (canals, parcels, water,
+roads), USDOT BTS National Bridge Inventory,
 OpenStreetMap contributors (bridges, culverts; ODbL).

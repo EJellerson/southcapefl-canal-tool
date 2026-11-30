@@ -155,6 +155,13 @@ html:not(.scf-embedded) body { background: #F4F4EF; }
 .scf-facts dt { font-size: .8rem; font-weight: 700; color: var(--scf-ink-2); margin: 0 0 2px; }
 .scf-facts dd { margin: 0; font-weight: 800; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
 .scf-body { margin: 12px 0 0; line-height: 1.55; color: var(--scf-ink-2); font-weight: 500; }
+.scf-bridges { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--scf-line); }
+.scf-bridges li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--scf-line); font-size: .92rem; font-weight: 600; line-height: 1.35; }
+.scf-bridges li span { min-width: 0; }
+.scf-bridges li small { display: block; margin-top: 2px; color: var(--scf-ink-2); font-weight: 600; font-size: .8rem; }
+.scf-bridges li b { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.scf-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--scf-ink); color: #FCFCFA; font-style: normal; font-size: .72rem; font-weight: 800; vertical-align: 1px; }
+.scf-sw.scf-bridge { width: 12px; height: 8px; border-radius: 2px; background: #1E2B33; }
 .scf-badge { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: #E3EEF3; color: #1D4C63; font-weight: 800; font-size: .82rem; }
 .scf-cta {
   display: inline-flex; align-items: center; justify-content: center; margin-top: 18px; width: 100%;
@@ -213,7 +220,7 @@ html:not(.scf-embedded) body { background: #F4F4EF; }
     <section class="scf-result" id="scf-result" aria-live="polite"></section>
   </div>
 
-  <p class="scf-note">Estimates only. Times assume a steady boat speed through the canals to the first open water and leave out tides, traffic and stops. Check bridge clearance and water depth for your boat before you buy. Map data: City of Cape Coral, Lee County GIS, OpenStreetMap contributors and the National Bridge Inventory.</p>
+  <p class="scf-note">Estimates only. Times assume a steady boat speed through the canals to the first open water and leave out tides, traffic and stops. Bridge clearances come from the City of Cape Coral bridge inventory, typically at mean high water, using the lower figure where a local bridge-height map differs. Tides change clearance, so measure your boat and check water depth before you buy. Map data: City of Cape Coral, Lee County GIS, OpenStreetMap contributors and the National Bridge Inventory.</p>
 </div>
 
 <script>
@@ -311,9 +318,15 @@ html:not(.scf-embedded) body { background: #F4F4EF; }
                tidal: pathFrom(raw.base.tidal, true), salt: pathFrom(raw.base.salt, true),
                fresh: pathFrom(raw.base.fresh, true), roads: pathFrom(raw.base.roads, false) },
       net: net, labels: raw.labels, vx: vx, vy: vy, par: t.p, dist: t.d, names: t.names, vb: t.b || {},
-      xing: raw.crossings || [], homes: homes, grid: grid,
+      br: raw.bridges || [], bUsed: usedBridges(t.b || {}), homes: homes, grid: grid,
       cityBox: [x0 - 300, y0 - 300, x1 + 300, y1 + 300], bounds: [x0 - 4000, y0 - 4000, x1 + 4000, y1 + 4000]
     };
+  }
+
+  function usedBridges(b) {
+    var used = {};
+    Object.keys(b).forEach(function (v) { b[v].forEach(function (id) { used[id] = true; }); });
+    return used;
   }
 
   // ---------- helpers ----------
@@ -326,6 +339,21 @@ html:not(.scf-embedded) body { background: #F4F4EF; }
   function fullAddr(i) { return D.homes.a[i] + ", Cape Coral" + (D.homes.z[i] ? " " + D.homes.z[i] : ""); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function routePoints(i) { var pts = [], v = D.homes.v[i]; while (v >= 0) { pts.push(D.vx[v], D.vy[v]); v = D.par[v]; } return pts; }
+  function fmtClr(inches) { return Math.floor(inches / 12) + "\u2032" + (inches % 12) + "\u2033"; }
+  function plainClr(inches) { return Math.floor(inches / 12) + "'" + (inches % 12) + '"'; }
+  // bridges from the dock out to open water; parallel spans of one road count once, at the lower clearance
+  function routeBridgeInfo(i) {
+    var list = [], byName = {}, low = 0, unknown = 0;
+    routeBridges(i).forEach(function (id) {
+      var b = D.br[id]; if (!b) return;
+      var key = b[4] ? b[3] : "x" + id, prev = byName[key];
+      if (prev) { if (b[2] > 0 && (prev.clr <= 0 || b[2] < prev.clr)) prev.clr = b[2]; prev.ids.push(id); return; }
+      var item = { name: b[3], clr: b[2], listed: !!b[4], ids: [id] };
+      byName[key] = item; list.push(item);
+    });
+    list.forEach(function (it) { if (it.clr > 0) { if (!low || it.clr < low) low = it.clr; } else unknown++; });
+    return { list: list, low: low, unknown: unknown };
+  }
   function routeBridges(i) {
     var seen = {}, out = [], v = D.homes.v[i];
     while (v >= 0) { var b = D.vb[v]; if (b) for (var k = 0; k < b.length; k++) if (!seen[b[k]]) { seen[b[k]] = 1; out.push(b[k]); } v = D.par[v]; }
@@ -411,6 +439,7 @@ html:not(.scf-embedded) body { background: #F4F4EF; }
     c.restore();
     c.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (s >= DOT_S) { c.globalAlpha = city ? 1 : 0.5; drawHomeDots(c, s); c.globalAlpha = 1; }
+    if (city && s >= 0.05) drawBridgeMarks(c);
     if (s < 0.06) {
       c.font = "700 12px Manrope, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
       var taken = [[W - 64, H - 112, W, H]];
@@ -439,6 +468,47 @@ html:not(.scf-embedded) body { background: #F4F4EF; }
       c.fillStyle = st === 2 ? CONFIG.colors.freshDot : st === 3 ? CONFIG.colors.grayDot : CONFIG.ramp[bin(homeMinutes(i))];
       c.fill(); c.lineWidth = 1.2; c.strokeStyle = CONFIG.colors.halo; c.stroke();
     }
+  }
+
+  // places a short label beside a marker: off the route line, inside the map, clear of other labels
+  function sideLabel(c, text, q, horizontal, avoid) {
+    var w = c.measureText(text).width, h = 14, spots = [];
+    var above = [q[0] - w / 2, q[1] - 14 - h / 2], below = [q[0] - w / 2, q[1] + 14 - h / 2];
+    var right = [q[0] + 10, q[1] - h / 2], left = [q[0] - 10 - w, q[1] - h / 2];
+    spots = horizontal ? [above, below, right, left] : [right, left, above, below];
+    var pick = null;
+    for (var k = 0; k < spots.length && !pick; k++) {
+      var b = [spots[k][0] - 2, spots[k][1] - 1, spots[k][0] + w + 2, spots[k][1] + h + 1];
+      if (b[0] < 4 || b[1] < 4 || b[2] > W - 4 || b[3] > H - 4) continue;
+      if ((avoid || []).some(function (o) { return !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]); })) continue;
+      pick = b;
+    }
+    if (!pick) pick = [spots[0][0] - 2, spots[0][1] - 1, spots[0][0] + w + 2, spots[0][1] + h + 1];
+    c.textAlign = "left"; c.textBaseline = "middle";
+    halo(c, text, pick[0] + 2, (pick[1] + pick[3]) / 2, CONFIG.colors.ink);
+    if (avoid) avoid.push(pick);
+    return pick;
+  }
+  function controlBoxes() {
+    var boxes = [[W - 64, H - 112, W, H]];
+    if (!cityBtn.hidden) boxes.push([W - 150, 0, W, 58]);
+    if (!chip.hidden) boxes.push([0, 0, 130, 58]);
+    return boxes;
+  }
+  function drawBridgeMarks(c) {
+    var drawn = [], C = CONFIG.colors, avoid = [[W - 64, H - 112, W, H], [W - 150, 0, W, 58]];
+    c.font = "800 11px Manrope, system-ui, sans-serif"; c.textAlign = "left"; c.textBaseline = "middle";
+    for (var id = 0; id < D.br.length; id++) {
+      var b = D.br[id]; if (!b[4] || !D.bUsed[id]) continue;
+      var q = toScreen(b[0], b[1]);
+      if (q[0] < -30 || q[1] < -20 || q[0] > W + 10 || q[1] > H + 20) continue;
+      if (drawn.some(function (p) { return Math.abs(p[0] - q[0]) < 46 && Math.abs(p[1] - q[1]) < 16; })) continue;
+      drawn.push(q);
+      c.fillStyle = C.halo; c.fillRect(q[0] - 6.5, q[1] - 4, 13, 8);
+      c.fillStyle = C.ink; c.fillRect(q[0] - 5, q[1] - 2.5, 10, 5);
+      sideLabel(c, b[2] > 0 ? fmtClr(b[2]) : "?", q, false, avoid);
+    }
+    c.textBaseline = "alphabetic";
   }
 
   function halo(c, text, x, y, color) {
@@ -490,12 +560,28 @@ html:not(.scf-embedded) body { background: #F4F4EF; }
       c.strokeStyle = C.halo; c.lineWidth = 8; polyline(c, sp, done, segs); c.stroke();
       c.strokeStyle = C.accent; c.lineWidth = 4.5; polyline(c, sp, done, segs); c.stroke();
       c.restore();
+      var labelled = [], e0 = sp[sp.length - 1], avoid = controlBoxes();
+      c.font = "800 13px Manrope, system-ui, sans-serif";
+      var ew = c.measureText(exitName(i)).width, ey = e0[1] - 14 < 16 ? e0[1] + 24 : e0[1] - 14;
+      var ex = e0[0] > W - 90 ? e0[0] - ew : (e0[0] < 90 ? e0[0] : e0[0] - ew / 2);
+      avoid.push([ex - 3, ey - 14, ex + ew + 3, ey + 4], [e0[0] - 10, e0[1] - 10, e0[0] + 10, e0[1] + 10]);
+      c.font = "800 12px Manrope, system-ui, sans-serif"; c.textAlign = "left"; c.textBaseline = "middle";
       routeBridges(i).forEach(function (id) {
-        var xg = D.xing[id]; if (!xg) return;
-        var q = toScreen(xg[0], xg[1]);
+        var b = D.br[id]; if (!b) return;
+        var q = toScreen(b[0], b[1]);
         c.fillStyle = C.halo; c.fillRect(q[0] - 7, q[1] - 4.5, 14, 9);
         c.fillStyle = C.ink; c.fillRect(q[0] - 5.5, q[1] - 3, 11, 6);
+        if (labelled.some(function (p) { return Math.abs(p[0] - q[0]) < 40 && Math.abs(p[1] - q[1]) < 16; })) return;
+        labelled.push(q);
+        var best = 1e9, dir = [1, 0];
+        for (var m = 1; m < sp.length; m++) {
+          var ax = sp[m - 1][0], ay = sp[m - 1][1], dx = sp[m][0] - ax, dy = sp[m][1] - ay, L2 = dx * dx + dy * dy || 1;
+          var u = Math.max(0, Math.min(1, ((q[0] - ax) * dx + (q[1] - ay) * dy) / L2)), ex = ax + u * dx - q[0], ey = ay + u * dy - q[1];
+          if (ex * ex + ey * ey < best) { best = ex * ex + ey * ey; dir = [dx, dy]; }
+        }
+        sideLabel(c, b[2] > 0 ? fmtClr(b[2]) : "?", q, Math.abs(dir[0]) > Math.abs(dir[1]), avoid);
       });
+      c.textBaseline = "alphabetic";
       var e = sp[sp.length - 1];
       c.beginPath(); c.arc(e[0], e[1], 7, 0, 6.2832); c.fillStyle = C.halo; c.fill();
       c.lineWidth = 3; c.strokeStyle = C.accent; c.stroke();
@@ -566,14 +652,17 @@ html:not(.scf-embedded) body { background: #F4F4EF; }
   function showResult(i) {
     var s = D.homes.s[i], addr = esc(fullAddr(i)), html;
     if (s === 0 || s === 1) {
-      var meters = s === 1 ? 0 : homeMeters(i), nb = s === 1 ? 0 : routeBridges(i).length;
+      var meters = s === 1 ? 0 : homeMeters(i), info = s === 1 ? { list: [], low: 0, unknown: 0 } : routeBridgeInfo(i), nb = info.list.length;
       html = '<p class="scf-kicker">Boat time to open water</p>' +
         '<p class="scf-big"><span>' + (s === 1 ? "0" : fmtMin(minutesFor(meters))) + "</span><small>min</small></p>" +
         '<p class="scf-where">' + (s === 1 ? addr + " sits right on " + esc(theExit(i)) + ". No canal run at all." : "From " + addr + " to " + esc(theExit(i)) + ".") + "</p>" +
         (nb === 0 ? '<span class="scf-badge">No bridges: sailboat access</span>' : "") +
         '<dl class="scf-facts"><div><dt>Canal distance</dt><dd>' + (s === 1 ? "0 mi" : fmtMiles(meters)) + "</dd></div>" +
-        "<div><dt>Bridges to pass under</dt><dd>" + (nb === 0 ? "None" : nb) + "</dd></div></dl>" +
-        (nb > 0 ? '<p class="scf-body">Check each bridge\'s clearance against your boat\'s height before you buy.</p>' : "") +
+        "<div><dt>Bridges to pass under</dt><dd>" + (nb === 0 ? "None" : nb) + "</dd></div>" +
+        (nb > 0 ? "<div><dt>" + (info.unknown ? "Lowest listed clearance" : "Lowest clearance") + "</dt><dd>" + (info.low ? fmtClr(info.low) : "Not listed") + "</dd></div>" : "") + "</dl>" +
+        (nb > 0 ? bridgeList(info) +
+          '<p class="scf-body">' + (info.unknown ? "Some crossings have no published clearance. " : "") +
+          "Clearances are City figures, typically at mean high water, and shrink at high tide. Measure your boat before you buy.</p>" : "") +
         ctaHtml(i, "Find homes like this", "Get new listings with a similar ride to open water.");
     } else if (s === 2) {
       html = '<p class="scf-kicker">Freshwater canal</p><p class="scf-big" style="font-size:2.2rem">No Gulf access</p>' +
@@ -592,12 +681,25 @@ html:not(.scf-embedded) body { background: #F4F4EF; }
     });
     canvas.setAttribute("aria-label", s <= 1 ? "Map of the canal route from " + fullAddr(i) + " to " + theExit(i) + ", about " + fmtMin(homeMinutes(i)) + " minutes by boat." : "Map showing " + fullAddr(i) + ".");
   }
+  function bridgeList(info) {
+    var listed = info.list.filter(function (it) { return it.listed; }), other = info.list.length - listed.length;
+    return '<ul class="scf-bridges" aria-label="Bridges on this route, from the dock out">' + listed.map(function (it) {
+      var isLow = it.clr > 0 && it.clr === info.low && info.list.length > 1;
+      return "<li><span>" + esc(it.name) + "</span><b>" + (it.clr > 0 ? fmtClr(it.clr) : "Not listed") +
+        (isLow ? '<em class="scf-tag">Lowest</em>' : "") + "</b></li>";
+    }).join("") + (other ? "<li><span>" + other + " road crossing" + (other > 1 ? "s" : "") +
+      "<small>Not in the City bridge list</small></span><b>Not listed</b></li>" : "") + "</ul>";
+  }
   function ctaHtml(i, label, note) {
     var href = "#";
     if (CONFIG.signupUrl) {
       var s = D.homes.s[i], u = new URL(CONFIG.signupUrl, location.href);
       u.searchParams.set("address", fullAddr(i));
       if (s <= 1) { u.searchParams.set("minutes", fmtMin(homeMinutes(i))); u.searchParams.set("exit", exitName(i)); }
+      if (s === 0) {
+        var inf = routeBridgeInfo(i); u.searchParams.set("bridges", inf.list.length);
+        if (inf.low) u.searchParams.set("clearance", plainClr(inf.low));
+      }
       u.searchParams.set("water", ["gulf", "gulf", "fresh", "unmapped"][s]);
       href = u.toString();
     }
@@ -606,7 +708,8 @@ html:not(.scf-embedded) body { background: #F4F4EF; }
   function buildLegend() {
     var b = CONFIG.bins, labels = ["Under " + b[0] + " min", b[0] + " to " + b[1], b[1] + " to " + b[2], b[2] + " to " + b[3], b[3] + "+ min"];
     keys.innerHTML = labels.map(function (l, k) { return '<li><span class="scf-sw" style="background:' + CONFIG.ramp[k] + '"></span>' + l + "</li>"; }).join("") +
-      '<li><span class="scf-sw scf-fresh" style="background:' + CONFIG.colors.fresh + '"></span>Freshwater canal, no Gulf access</li>';
+      '<li><span class="scf-sw scf-fresh" style="background:' + CONFIG.colors.fresh + '"></span>Freshwater canal, no Gulf access</li>' +
+      '<li><span class="scf-sw scf-bridge"></span>Bridge, with clearance when zoomed in</li>';
   }
 
   // ---------- selection ----------
