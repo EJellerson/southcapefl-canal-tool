@@ -121,7 +121,7 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 @media (prefers-reduced-motion:reduce){.cl-rise,.cl-track,.cl-wave svg,.cl-pin::after,.cl-zoom{animation:none !important}.cl-js .cl-rv{opacity:1;transform:none;transition:none}.cl-js .cl-draw{stroke-dashoffset:0;transition:none}.cl-js .cl-steps::after{transform:none;transition:none}.cl-hero video{display:none}.cl-card,.cl-btn,.cl-map-in,.cl-play,.cl-nav{transition:none}}
 .cl-page{padding-top:84px}
 .cl-step-img,.cl-photo{height:auto}
-.cl-hero h1{font-size:clamp(40px,5vw,60px)!important;max-width:700px!important;text-wrap:balance}
+.cl-hero h1{font-size:clamp(40px,5vw,60px)!important;max-width:880px!important;text-wrap:balance}
 .cl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cl-ok{display:none;border-radius:16px;padding:18px 20px;font-weight:600;background:#EEF4F5;color:#0F2730}
 .cl-dark .cl-ok{background:rgba(255,255,255,.08);color:#FFFFFF}
@@ -175,17 +175,9 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 .cl-exact summary{display:inline-block;cursor:pointer;font-weight:700;color:#ECD6B4;text-decoration:underline;text-underline-offset:4px;list-style:none}
 .cl-exact summary::-webkit-details-marker{display:none}
 .cl-dot{transition:background .4s,box-shadow .4s}
-.cl-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;align-items:end}
-.cl-hero-card{margin:0}
-.cl-hero-card img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:46% 30%;border-radius:24px;box-shadow:0 28px 60px rgba(4,18,24,.5)}
-.cl-hero-card figcaption,.cl-hero-id p{display:flex;flex-direction:column;gap:2px;line-height:1.35}
-.cl-hero-card figcaption{margin-top:14px;text-shadow:0 1px 10px rgba(4,18,24,.75)}
-.cl-hero-card figcaption span,.cl-hero-id span{color:#C9D6DA;font-size:14px}
 .cl-hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
 .cl-btn-line{background:transparent;color:#FFFFFF;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}
 .cl-hero-perk{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:#FFFFFF;font-weight:600;text-underline-offset:4px}
-.cl-hero-id{display:none}
-@media (max-width:900px){.cl-hero-grid{grid-template-columns:1fr}.cl-hero-card,.cl-hero-eb{display:none}.cl-hero-id{display:flex;align-items:center;gap:12px;margin-bottom:18px}.cl-hero-id img{width:52px;height:52px;flex:none;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #ECD6B4}}
 .cl-ridecheck{margin-top:28px;max-width:560px;padding:20px;border-radius:18px;background:#F7F2EA}
 #ride-check,#fit,#homes,#about,#sell,#contact{scroll-margin-top:88px}
 @media (prefers-reduced-motion:reduce){.cl-dot,.cl-tier{transition:none}}
