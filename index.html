@@ -13,6 +13,9 @@
 /* Standalone, the page paints its own background. Embedded in an iframe it stays transparent so the host page shows through. */
 body { margin: 0; }
 html:not(.scf-embedded) body { background: #F4F4EF; }
+/* The host page carries its own headline and side margins. */
+html.scf-embedded .scf-head { display: none; }
+html.scf-embedded .scf-tool { padding: 0 0 12px; }
 </style>
 <style>
 .scf-tool {
