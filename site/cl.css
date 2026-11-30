@@ -120,6 +120,8 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 @media (max-width:760px){.cl-sec{padding:72px 0}.cl-wrap{padding:0 20px}.cl-hero{height:700px}.cl-hero-in{padding-bottom:96px}.cl-stats{grid-template-columns:1fr 1fr;gap:28px 20px}.cl-cards,.cl-fit,.cl-ride,.cl-areas,.cl-sell,.cl-about,.cl-contact,.cl-form{grid-template-columns:1fr}.cl-cards>:last-child{grid-column:auto}.cl-about>:first-child{grid-row:auto}.cl-sticky{position:relative;top:0}.cl-vid{max-height:520px}.cl-waffle{margin:0}.cl-track img{height:220px}.cl-foot{grid-template-columns:1fr}.cl-form{padding:24px}}
 @media (prefers-reduced-motion:reduce){.cl-rise,.cl-track,.cl-wave svg,.cl-pin::after,.cl-zoom{animation:none !important}.cl-js .cl-rv{opacity:1;transform:none;transition:none}.cl-js .cl-draw{stroke-dashoffset:0;transition:none}.cl-js .cl-steps::after{transform:none;transition:none}.cl-hero video{display:none}.cl-card,.cl-btn,.cl-map-in,.cl-play,.cl-nav{transition:none}}
 .cl-page{padding-top:84px}
+.cl-step-img,.cl-photo{height:auto}
+.cl-hero h1{font-size:clamp(40px,5.4vw,64px)!important;max-width:900px!important}
 .cl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cl-ok{display:none;border-radius:16px;padding:18px 20px;font-weight:600;background:#EEF4F5;color:#0F2730}
 .cl-dark .cl-ok{background:rgba(255,255,255,.08);color:#FFFFFF}
