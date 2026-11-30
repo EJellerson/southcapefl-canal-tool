@@ -33,9 +33,9 @@ The tool posts its height to the parent page so the iframe grows and shrinks wit
 
 ### Signup button
 
-Set `CONFIG.signupUrl` in `index.html` to a GHL form page. The button opens it with these query
-parameters, which GHL hidden fields can capture: `address`, `minutes`, `exit`, `water`
-(`gulf`, `fresh` or `unmapped`).
+The button opens `CONFIG.signupUrl` in `index.html` in the top window. It points at the contact form on the
+solinesellsswfl.com home page for now. Every click adds these query parameters, which hidden fields on a
+dedicated GHL form page can capture: `address`, `minutes`, `exit`, `water` (`gulf`, `fresh` or `unmapped`).
 
 ## How routes are computed
 
