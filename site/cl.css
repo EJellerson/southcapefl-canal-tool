@@ -180,6 +180,7 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 .cl-hero-perk{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:#FFFFFF;font-weight:600;text-underline-offset:4px}
 .cl-ridecheck{margin-top:28px;max-width:560px;padding:20px;border-radius:18px;background:#F7F2EA}
 #ride-check,#fit,#homes,#about,#sell,#contact{scroll-margin-top:88px}
+@media (max-width:1100px){.cl-links{gap:18px}}
 @media (prefers-reduced-motion:reduce){.cl-dot,.cl-tier{transition:none}}
 @media (max-width:1040px){.cl-quotes{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.cl-stats.cl-stats3,.cl-quotes{grid-template-columns:1fr}}
