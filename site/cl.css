@@ -197,7 +197,7 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 .cl-homes-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cl-gate-for small{display:block;margin-top:2px;font-weight:500;color:#44555C}
 .cl-gate-back{justify-self:center;border:0;background:none;padding:8px;font:inherit;font-weight:700;color:#0B6E7F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.cl-book-frame{display:block;width:100%;min-height:1000px;border:0}
+.cl-book-frame{display:block;width:100%;min-height:720px;border:0}
 @media (max-width:420px){.cl-homes-row{grid-template-columns:1fr}}
 .cl .cl-gate-status{margin:0 0 16px;font-size:15px;color:#44555C}
 .cl-gate-status b{color:#0F2730;word-break:break-all}
