@@ -45,6 +45,17 @@
     }
     function lines(h) { return h.map(function (x) { return x.r ? x.a + ': ' + x.r : x.a; }).join('\n'); }
 
+    /* The route link in Soline's emails (?unlock=their email) unlocks the map on whatever device opens it,
+       then the email is taken back out of the address bar. */
+    var SITE = 'https://southcapeflorida.com', q = new URLSearchParams(location.search);
+    if (q.has('unlock')) {
+      var via = (q.get('unlock') || '').replace(/ /g, '+').trim();
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(via) && !(rec && rec.e.toLowerCase() === via.toLowerCase())) { rec = { e: via, h: [] }; write(); }
+      q.delete('unlock');
+      try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); } catch (e) {}
+    }
+    function routeLink(a, em) { return SITE + '/open-water?address=' + encodeURIComponent(a) + '&unlock=' + encodeURIComponent(em); }
+
     var dlg = d.createElement('dialog');
     dlg.className = 'cl-gate';
     dlg.setAttribute('aria-labelledby', 'cl-gate-h');
@@ -56,6 +67,7 @@
       '<p class="cl-gate-for">' + ICON_PIN + '<span id="cl-gate-for"></span></p>' +
       '<input class="cl-sr" name="boat_time_address" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>' +
       '<textarea class="cl-sr" name="boat_time_homes" tabindex="-1" aria-hidden="true" readonly></textarea>' +
+      '<input class="cl-sr" name="boat_time_link" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>' +
       '<div><label class="cl-label" for="cl-g-email">Email</label><input id="cl-g-email" class="cl-input" name="email" type="email" autocomplete="email" required></div>' +
       '<div><label class="cl-label" for="cl-g-phone">Phone <span class="cl-opt">(optional)</span></label><input id="cl-g-phone" class="cl-input" name="phone" type="tel" autocomplete="tel"></div>' +
       '<label class="cl-check" hidden><input type="checkbox" name="sms_consent" value="yes"><span>Text me about my search. Message and data rates may apply. Reply STOP to opt out. Consent is not required to work with me.</span></label>' +
@@ -117,7 +129,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { if (form.reportValidity) form.reportValidity(); return; }
-      rec = { e: F.email.value.trim(), h: pending ? add([], pending.a, pending.r) : [] };
+      rec = { e: F.email.value.trim(), p: F.phone.value.trim(), h: pending ? add([], pending.a, pending.r) : [] };
       write(); show(); send();
       last = Date.now() + 55000;   // first lookup log at least a minute after the unlock, so GHL has tagged the new lead
       if (window.dataLayer) window.dataLayer.push({ event: 'lead_form', form: 'Boat time unlock' });
@@ -135,10 +147,97 @@
       rec = null; write(); show(); send();
       form.reset(); sms.hidden = true;
     });
+    /* "Find homes like this": one tap from the map once unlocked, nothing to retype. GHL form "homes-like-this"
+       (email, phone, boat_time_address, homes_request); its own workflow gives Soline a task and emails the lead. */
+    var KINDS = {
+      gulf: { h: 'Homes like this one', p: 'Soline will send you listings with a similar ride to open water as they come on the market.', b: 'Send me homes like this' },
+      fresh: { h: 'Gulf-access homes nearby', p: 'This home is on a freshwater canal. Soline will send you Gulf-access listings in this part of Cape Coral.', b: 'Send me Gulf-access homes' },
+      unmapped: { h: 'Ask Soline about this home', p: 'Soline will check this home\u2019s route to open water and get back to you.', b: 'Ask Soline' }
+    };
+    var PRICES = ['Under $400K', '$400K to $600K', '$600K to $800K', '$800K to $1M', '$1M to $1.5M', '$1.5M to $2M', '$2M and up'];
+    var hdlg = d.createElement('dialog');
+    hdlg.className = 'cl-gate';
+    hdlg.setAttribute('aria-labelledby', 'cl-homes-h');
+    hdlg.innerHTML =
+      '<form name="homes-like-this" class="cl-gate-form">' +
+      '<button type="button" class="cl-gate-x" aria-label="Close">' + ICON_X + '</button>' +
+      '<div class="cl-homes-ask">' +
+      '<h2 id="cl-homes-h" class="cl-gate-h"></h2>' +
+      '<p class="cl-gate-p" id="cl-homes-p"></p>' +
+      '<p class="cl-gate-for">' + ICON_PIN + '<span><b id="cl-homes-a"></b><small id="cl-homes-r"></small></span></p>' +
+      '<input class="cl-sr" name="boat_time_address" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>' +
+      '<textarea class="cl-sr" name="homes_request" tabindex="-1" aria-hidden="true" readonly></textarea>' +
+      '<div class="cl-homes-row">' +
+      '<div><label class="cl-label" for="cl-h-price">Price range <span class="cl-opt">(optional)</span></label><select id="cl-h-price" class="cl-input"><option value="">Any</option>' +
+      PRICES.map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="cl-label" for="cl-h-beds">Bedrooms <span class="cl-opt">(optional)</span></label><select id="cl-h-beds" class="cl-input"><option value="">Any</option><option>2+</option><option>3+</option><option>4+</option><option>5+</option></select></div>' +
+      '</div>' +
+      '<div><label class="cl-label" for="cl-h-email">Email</label><input id="cl-h-email" class="cl-input" name="email" type="email" autocomplete="email" required></div>' +
+      '<div><label class="cl-label" for="cl-h-phone">Phone <span class="cl-opt">(optional)</span></label><input id="cl-h-phone" class="cl-input" name="phone" type="tel" autocomplete="tel"></div>' +
+      '<button type="submit" class="cl-btn cl-gate-go" id="cl-homes-go"></button>' +
+      '</div>' +
+      '<div class="cl-homes-done" hidden>' +
+      '<h2 class="cl-gate-h" tabindex="-1">Done. Soline has your request.</h2>' +
+      '<p class="cl-gate-p">She\u2019ll be in touch soon. Want to talk it through sooner?</p>' +
+      '<a class="cl-btn cl-gate-go" href="/book">Book a free call</a>' +
+      '<button type="button" class="cl-gate-back">Back to the map</button>' +
+      '</div>' +
+      '</form>';
+    root.appendChild(hdlg);
+    var hform = hdlg.querySelector('form'), H = hform.elements, hreq = null;
+    function pick(id) { var el = d.getElementById(id); return el && el.value ? el.value : 'Any'; }
+    function request() {
+      if (!hreq) return '';
+      var w = hreq.kind === 'fresh' ? 'Gulf-access homes near ' + hreq.address + ' (this one is on a freshwater canal)'
+        : hreq.kind === 'unmapped' ? 'Check the route for ' + hreq.address + ' (not on the map yet)'
+        : 'Homes like ' + hreq.address + (hreq.result ? ': ' + hreq.result : '');
+      return w + '. Price: ' + pick('cl-h-price') + '. Bedrooms: ' + pick('cl-h-beds') + '.';
+    }
+    function hclose() { if (hdlg.close) hdlg.close(); else hdlg.removeAttribute('open'); }
+    function homes(m) {
+      var k = KINDS[m.kind] ? m.kind : 'gulf', t = KINDS[k];
+      hreq = { kind: k, address: String(m.address || ''), result: String(m.result || '') };
+      d.getElementById('cl-homes-h').textContent = t.h;
+      d.getElementById('cl-homes-p').textContent = t.p;
+      d.getElementById('cl-homes-go').textContent = t.b;
+      d.getElementById('cl-homes-a').textContent = hreq.address;
+      d.getElementById('cl-homes-r').textContent = hreq.result;
+      H.boat_time_address.value = hreq.address;
+      H.homes_request.value = request();
+      if (rec) { H.email.value = rec.e; if (rec.p && !H.phone.value) H.phone.value = rec.p; }
+      hdlg.querySelector('.cl-homes-ask').hidden = false;
+      hdlg.querySelector('.cl-homes-done').hidden = true;
+      if (hdlg.showModal) { if (!hdlg.open) hdlg.showModal(); } else hdlg.setAttribute('open', '');
+      d.getElementById('cl-h-price').focus();
+    }
+    each(['cl-h-price', 'cl-h-beds'], function (id) {
+      d.getElementById(id).addEventListener('change', function () { H.homes_request.value = request(); });
+    });
+    hform.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!hform.checkValidity()) { if (hform.reportValidity) hform.reportValidity(); return; }
+      var ph = H.phone.value.trim();
+      if (rec && ph) { rec.p = ph; write(); }
+      if (window.dataLayer) window.dataLayer.push({ event: 'lead_form', form: 'Homes like this' });
+      hdlg.querySelector('.cl-homes-ask').hidden = true;
+      var done = hdlg.querySelector('.cl-homes-done');
+      done.hidden = false;
+      done.querySelector('h2').focus();
+    });
+    hdlg.querySelector('.cl-gate-x').addEventListener('click', hclose);
+    hdlg.querySelector('.cl-gate-back').addEventListener('click', hclose);
+    hdlg.addEventListener('click', function (e) { if (e.target === hdlg) hclose(); });
+
+    /* Fields computed at the moment of submitting, before GHL's tracker reads the form (window capture runs first). */
+    window.addEventListener('submit', function (e) {
+      if (e.target === form) F.boat_time_link.value = routeLink(F.boat_time_address.value, F.email.value.trim());
+      else if (e.target === hform) H.homes_request.value = request();
+    }, true);
+
     window.addEventListener('storage', function (e) { if (e.key === GATE_KEY) { rec = read(); show(); send(); } });
     d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden' && due) flush(); });
     show();
-    return { send: send, ask: ask, note: note };
+    return { send: send, ask: ask, note: note, homes: homes };
   }
 
   ready(function () {
@@ -316,6 +415,7 @@
         else if (m.type === 'scf-ready') gate.send();
         else if (m.type === 'scf-gate') gate.ask(String(m.address || ''), String(m.result || ''));
         else if (m.type === 'scf-lookup') gate.note(String(m.address || ''), String(m.result || ''));
+        else if (m.type === 'scf-homes') gate.homes(m);
       };
       each(frameMsgs.splice(0), onFrameMsg);
     }

@@ -693,6 +693,12 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     result.innerHTML = html;
     var cta = $("scf-cta");
     if (cta) cta.addEventListener("click", function (e) {
+      // unlocked on Soline's site: one tap asks her for homes like this, with nothing to retype
+      if (embedded && gate.on && gate.open) {
+        e.preventDefault();
+        tell({ type: "scf-homes", kind: ["gulf", "gulf", "fresh", "unmapped"][s], address: fullAddr(i), result: summary(i) });
+        return;
+      }
       if (!CONFIG.signupUrl) { e.preventDefault(); $("scf-ctanote").textContent = "Signup is not connected in this preview yet."; }
     });
     canvas.setAttribute("aria-label", s <= 1 ? "Map of the canal route from " + fullAddr(i) + " to " + theExit(i) + ", about " + fmtMin(homeMinutes(i)) + " minutes by boat." : "Map showing " + fullAddr(i) + ".");
