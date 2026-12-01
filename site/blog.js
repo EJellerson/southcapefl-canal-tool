@@ -31,7 +31,48 @@
     }
   }
 
+  /* breadcrumb under the menu: Home > Blog > post title, so readers always have a plain way back */
+  var BLOG = '/southwest-florida-real-estate';
+  function crumbs() {
+    var top = d.getElementById('scf-top');
+    if (!top) return;
+    var path = location.pathname.replace(/\/+$/, '') || '/';
+    var items = [{ name: 'Home', url: '/' }];
+    if (path.indexOf('/post/') === 0) {
+      var h = d.querySelector('#__nuxt h1');
+      var title = (h && h.textContent.trim()) || d.title.replace(/\s*\|[^|]*$/, '');
+      items.push({ name: 'Blog', url: BLOG });
+      if (title) items.push({ name: title });
+    } else if (path === BLOG) {
+      items.push({ name: 'Blog' });
+    } else {
+      items.push({ name: 'Blog', url: BLOG });
+    }
+    var key = JSON.stringify(items);
+    var box = d.getElementById('scf-crumbs');
+    if (box && box.getAttribute('data-k') === key) return;
+    if (!box) {
+      box = d.createElement('nav');
+      box.id = 'scf-crumbs'; box.className = 'cl'; box.setAttribute('aria-label', 'Breadcrumb');
+      top.parentNode.insertBefore(box, top.nextSibling);
+    }
+    box.setAttribute('data-k', key);
+    box.innerHTML = '<div class="cl-wrap"><ol class="scf-crumbs-list">' + items.map(function (it) {
+      return it.url ? '<li><a href="' + it.url + '">' + esc(it.name) + '</a></li>'
+                    : '<li><span aria-current="page">' + esc(it.name) + '</span></li>';
+    }).join('') + '</ol></div>';
+    var ld = d.getElementById('scf-crumbs-ld');
+    if (!ld) { ld = d.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'scf-crumbs-ld'; d.head.appendChild(ld); }
+    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: items.map(function (it, i) {
+        return { '@type': 'ListItem', position: i + 1, name: it.name, item: location.origin + (it.url || path) };
+      }) });
+  }
+
   function tidy() {
+    crumbs();
+    /* the blog's search box has no label of its own */
+    each(d.querySelectorAll('input.searchBar'), function (i) { if (!i.getAttribute('aria-label')) i.setAttribute('aria-label', 'Search the blog'); });
     /* the old site's header, wherever a blog page still has one */
     each(d.querySelectorAll('#__nuxt [id^="section-"]'), function (s) {
       if (s.querySelector('.nav-menu-body')) s.style.display = 'none';
@@ -59,6 +100,7 @@
 
   function start() {
     shell();
+    crumbs();
     /* let the blog finish loading before touching its content, then follow page changes */
     setTimeout(tidy, 600);
     var root = d.getElementById('__nuxt');

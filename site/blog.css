@@ -3,6 +3,17 @@
 #section-9bkq1SJhXt,#__nuxt [id^="section-"]:has(.nav-menu-body){display:none!important}
 #scf-foot{margin-top:24px}
 .cl-links a[aria-current="page"]::after{transform:scaleX(1)}
+/* breadcrumb under the fixed menu; it takes over the space the menu needs */
+#scf-crumbs{padding:104px 0 0;background:#FFFFFF}
+#scf-crumbs + #__nuxt{padding-top:4px}
+.scf-crumbs-list{display:flex;align-items:center;gap:10px;list-style:none;margin:0;padding:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px;line-height:1.4;color:#5E6E74}
+.scf-crumbs-list li{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.scf-crumbs-list li:last-child{flex:1 1 auto;min-width:0}
+.scf-crumbs-list li+li::before{content:"\203A";color:#8A9A9F;font-size:16px}
+.scf-crumbs-list a{color:#0B6E7F;font-weight:600;text-decoration:none;border-radius:4px}
+.scf-crumbs-list a:hover{text-decoration:underline;text-underline-offset:3px}
+.scf-crumbs-list a:focus-visible{outline:2px solid #0B6E7F;outline-offset:3px}
+.scf-crumbs-list [aria-current]{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2E434B}
 /* blog home, category and author pages */
 .c-heading h1,.c-heading h2{font-family:'Raleway',sans-serif!important;font-weight:600!important;font-size:clamp(36px,5vw,56px)!important;line-height:1.08!important;letter-spacing:-0.015em!important;color:#0F2730!important}
 .c-category-navigation,.c-category-navigation div,.c-category-navigation a,.c-category-navigation span,.c-category-navigation input{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important}
@@ -25,4 +36,4 @@
 .c-blog-content p,.c-blog-content li{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;font-size:18px!important;line-height:1.7!important;color:#2E434B!important}
 .c-blog-content a{color:#0B6E7F!important;text-underline-offset:3px}
 .c-blog-content img{border-radius:20px}
-@media (max-width:760px){#__nuxt{padding-top:76px}.c-blog-content p,.c-blog-content li{font-size:17px!important}}
+@media (max-width:760px){#__nuxt{padding-top:76px}#scf-crumbs{padding-top:92px}.c-blog-content p,.c-blog-content li{font-size:17px!important}}
