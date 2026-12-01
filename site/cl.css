@@ -179,6 +179,24 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 .cl-btn-line{background:transparent;color:#FFFFFF;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}
 .cl-hero-perk{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:#FFFFFF;font-weight:600;text-underline-offset:4px}
 .cl-ridecheck{margin-top:28px;max-width:560px;padding:20px;border-radius:18px;background:#F7F2EA}
+.cl-gate{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:0;border:0;border-radius:24px;background:#FFFFFF;color:#0F2730;box-shadow:0 24px 64px rgba(15,39,48,.28)}
+.cl-gate::backdrop{background:rgba(15,39,48,.55)}
+.cl-gate-form{position:relative;display:grid;gap:16px;padding:32px 28px 24px}
+.cl-gate-x{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#44555C;cursor:pointer}
+.cl-gate-x:hover{background:#F4EEE4;color:#0F2730}
+.cl-gate-h{font-size:28px;line-height:1.15;padding-right:40px}
+.cl .cl-gate-p{margin:0;color:#44555C;font-size:16px;line-height:1.55}
+.cl-gate-for{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:14px;background:#F7F2EA;font-weight:700;font-size:15px;line-height:1.4}
+.cl-gate-go{width:100%;background:#0B6E7F;color:#FFFFFF}
+.cl-gate-fine{margin:0;font-size:13px;color:#5E6E74;text-align:center}
+.cl-gate-fine a{color:inherit;text-underline-offset:3px}
+.cl-opt{font-weight:500;color:#5E6E74}
+.cl-check[hidden]{display:none}
+.cl .cl-gate-status{margin:0 0 16px;font-size:15px;color:#44555C}
+.cl-gate-status b{color:#0F2730;word-break:break-all}
+.cl-gate-reset{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#0B6E7F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.cl-gate[open]{animation:cl-gate-in .22s cubic-bezier(.2,.7,.2,1)}}
+@keyframes cl-gate-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #ride-check,#fit,#homes,#about,#sell,#contact{scroll-margin-top:88px}
 @media (max-width:1100px){.cl-links{gap:18px}}
 @media (prefers-reduced-motion:reduce){.cl-dot,.cl-tier{transition:none}}

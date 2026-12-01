@@ -244,13 +244,13 @@
       <div>
         <h2 id="cl-ride-h" class="cl-h2 cl-rv">From the dock to open water</h2>
         <p class="cl-lead cl-rv" style="margin-top: 14px">Every Cape Coral canal has its own way out. For every home I show you, I map the ride: each bridge, its clearance and the boat time.</p>
-        <form class="cl-rv cl-ridecheck" id="ride-check" action="/open-water" method="get">
+        <div class="cl-rv cl-ridecheck" id="ride-check" role="search" aria-label="Boat time for an address">
           <label class="cl-label" for="cl-addr">Try any Cape Coral address</label>
           <div style="display: flex; flex-wrap: wrap; gap: 10px">
-            <input id="cl-addr" name="address" class="cl-input" type="text" required placeholder="e.g. 1150 SE 36th St" autocomplete="street-address" style="flex: 1 1 240px; width: auto">
-            <button type="submit" class="cl-btn" style="background: #0B6E7F; color: #FFFFFF">Get boat time</button>
+            <input id="cl-addr" class="cl-input" type="text" placeholder="e.g. 1150 SE 36th St" autocomplete="street-address" enterkeyhint="go" style="flex: 1 1 240px; width: auto">
+            <button type="button" id="cl-addr-go" class="cl-btn" style="background: #0B6E7F; color: #FFFFFF">Get boat time</button>
           </div>
-        </form>
+        </div>
         <ol class="cl-steps">
           <li class="cl-step cl-rv">
             <h3 style="font-size: 24px; line-height: 1.2">Leave the dock</h3>

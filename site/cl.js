@@ -10,6 +10,137 @@
   function ready(fn) { if (d.readyState !== 'loading') fn(); else d.addEventListener('DOMContentLoaded', fn); }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
 
+  /* GHL's tracking script records a form as soon as its submit button is clicked, even when a required
+     field is still empty, which leaves blank contacts in GHL. Keep those clicks from reaching it; the
+     browser still shows its own "please fill in this field" message. Only our own forms, inside .cl. */
+  window.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button[type="submit"], input[type="submit"]') : null;
+    var f = b && b.form;
+    if (f && !f.noValidate && f.closest('.cl') && f.checkValidity && !f.checkValidity()) e.stopPropagation();
+  }, true);
+
+  /* Boat-time gate. The map and the route are free; the boat time, bridges and clearances unlock with an
+     email, remembered on this device (a polite gate, not a password). GHL's tracking script records two
+     forms that share the GHL form name "boat-time-map" (one name, so one workflow filter covers both):
+     the unlock (email, optional phone, the address) and the lookup log (each address checked after
+     that, batched so one burst of clicks is one record). GHL's "Boat-time map leads" workflow alerts
+     Soline once per new lead; "Website leads" skips boat-time-map. */
+  /* The frame can report in before this page has finished loading, so hold its messages until it has. */
+  var frameMsgs = [], onFrameMsg = null;
+  window.addEventListener('message', function (e) {
+    if (e.origin !== TOOL_ORIGIN || !e.data) return;
+    if (onFrameMsg) onFrameMsg(e); else frameMsgs.push(e);
+  });
+  var GATE_KEY = 'scf_bt';
+  var ICON_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg>';
+  var ICON_PIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"></path></svg>';
+  function boatGate(frame, address) {
+    var root = frame.closest('.cl') || d.body, rec = read(), due = 0, last = 0, pending = null;
+    function read() { try { var r = JSON.parse(localStorage.getItem(GATE_KEY)); return r && r.e ? r : null; } catch (e) { return null; } }
+    function write() { try { if (rec) localStorage.setItem(GATE_KEY, JSON.stringify(rec)); else localStorage.removeItem(GATE_KEY); } catch (e) {} }
+    function add(h, a, r) {
+      h = (h || []).filter(function (x) { return x.a !== a; });
+      h.unshift({ a: a, r: r });
+      return h.slice(0, 20);
+    }
+    function lines(h) { return h.map(function (x) { return x.r ? x.a + ': ' + x.r : x.a; }).join('\n'); }
+
+    var dlg = d.createElement('dialog');
+    dlg.className = 'cl-gate';
+    dlg.setAttribute('aria-labelledby', 'cl-gate-h');
+    dlg.innerHTML =
+      '<form name="boat-time-map" class="cl-gate-form">' +
+      '<button type="button" class="cl-gate-x" aria-label="Close">' + ICON_X + '</button>' +
+      '<h2 id="cl-gate-h" class="cl-gate-h">See the boat time and bridges</h2>' +
+      '<p class="cl-gate-p">Add your email once, then check any Cape Coral address on this device. Soline sees which homes you check, so she can help.</p>' +
+      '<p class="cl-gate-for">' + ICON_PIN + '<span id="cl-gate-for"></span></p>' +
+      '<input class="cl-sr" name="boat_time_address" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>' +
+      '<textarea class="cl-sr" name="boat_time_homes" tabindex="-1" aria-hidden="true" readonly></textarea>' +
+      '<div><label class="cl-label" for="cl-g-email">Email</label><input id="cl-g-email" class="cl-input" name="email" type="email" autocomplete="email" required></div>' +
+      '<div><label class="cl-label" for="cl-g-phone">Phone <span class="cl-opt">(optional)</span></label><input id="cl-g-phone" class="cl-input" name="phone" type="tel" autocomplete="tel"></div>' +
+      '<label class="cl-check" hidden><input type="checkbox" name="sms_consent" value="yes"><span>Text me about my search. Message and data rates may apply. Reply STOP to opt out. Consent is not required to work with me.</span></label>' +
+      '<button type="submit" class="cl-btn cl-gate-go">Show boat time</button>' +
+      '<p class="cl-gate-fine">Free, and no spam. <a href="/privacy">Privacy policy</a></p>' +
+      '</form>';
+    root.appendChild(dlg);
+    var form = dlg.querySelector('form'), F = form.elements, sms = dlg.querySelector('.cl-check');
+
+    var log = d.createElement('form');
+    log.setAttribute('name', 'boat-time-map');
+    log.className = 'cl-sr';
+    log.setAttribute('aria-hidden', 'true');
+    log.innerHTML = '<input name="email" type="email" tabindex="-1" autocomplete="off">' +
+      '<input name="boat_time_address" type="text" tabindex="-1" autocomplete="off">' +
+      '<textarea name="boat_time_homes" tabindex="-1"></textarea>';
+    root.appendChild(log);
+    log.addEventListener('submit', function (e) { e.preventDefault(); });
+
+    var status = d.createElement('p');
+    status.className = 'cl-gate-status';
+    status.innerHTML = 'Boat times unlocked for <b></b>. <button type="button" class="cl-gate-reset">Not you?</button>';
+    frame.parentNode.insertBefore(status, frame);
+
+    function show() {
+      status.hidden = !rec;
+      if (rec) status.querySelector('b').textContent = rec.e;
+    }
+    function send() {
+      if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'scf-state', gate: true, unlocked: !!rec, address: address }, TOOL_ORIGIN);
+    }
+    function close() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+    function ask(a, r) {
+      var other = read();
+      if (other) { rec = other; show(); send(); note(a, r); return; }
+      pending = { a: a, r: r };
+      d.getElementById('cl-gate-for').textContent = a;
+      F.boat_time_address.value = a;
+      F.boat_time_homes.value = lines(add([], a, r));
+      if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+      F.email.focus();
+    }
+    function flush() {
+      clearTimeout(due); due = 0;
+      if (!rec || !rec.h || !rec.h.length) return;
+      last = Date.now();
+      log.elements.email.value = rec.e;
+      log.elements.boat_time_address.value = rec.h[0].a;
+      log.elements.boat_time_homes.value = lines(rec.h);
+      if (log.requestSubmit) log.requestSubmit(); else log.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+    function note(a, r) {
+      if (!rec || !a) return;
+      rec.h = add(rec.h, a, r);
+      write();
+      if (!due) due = setTimeout(flush, Math.max(0, last + 5000 - Date.now()));
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) { if (form.reportValidity) form.reportValidity(); return; }
+      rec = { e: F.email.value.trim(), h: pending ? add([], pending.a, pending.r) : [] };
+      write(); show(); send();
+      last = Date.now() + 55000;   // first lookup log at least a minute after the unlock, so GHL has tagged the new lead
+      if (window.dataLayer) window.dataLayer.push({ event: 'lead_form', form: 'Boat time unlock' });
+      close();
+    });
+    F.phone.addEventListener('input', function () {
+      var has = F.phone.value.trim() !== '';
+      sms.hidden = !has;
+      if (!has) F.sms_consent.checked = false;
+    });
+    dlg.querySelector('.cl-gate-x').addEventListener('click', close);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    status.querySelector('.cl-gate-reset').addEventListener('click', function () {
+      clearTimeout(due); due = 0;
+      rec = null; write(); show(); send();
+      form.reset(); sms.hidden = true;
+    });
+    window.addEventListener('storage', function (e) { if (e.key === GATE_KEY) { rec = read(); show(); send(); } });
+    d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden' && due) flush(); });
+    show();
+    return { send: send, ask: ask, note: note };
+  }
+
   ready(function () {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var hasIO = 'IntersectionObserver' in window;
@@ -160,20 +291,33 @@
       });
     }
 
-    /* boat-time tool: pass ?address= through and size the frame to its content */
+    /* home page address box: opens the boat-time map for that address. A plain box, not a form,
+       so GHL's tracking script does not turn every address into a blank contact. */
+    var rin = d.getElementById('cl-addr'), rgo = d.getElementById('cl-addr-go');
+    if (rin && rgo) {
+      var goMap = function () {
+        var v = rin.value.trim();
+        if (!v) { rin.focus(); return; }
+        location.href = '/open-water?address=' + encodeURIComponent(v);
+      };
+      rgo.addEventListener('click', goMap);
+      rin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goMap(); } });
+    }
+
+    /* boat-time tool: hand it ?address= (by message: changing the frame's src races its first load),
+       size the frame to its content, and gate the answer */
     var frame = d.getElementById('scf-frame');
     if (frame) {
-      var addr = new URLSearchParams(location.search).get('address');
-      if (addr) {
-        var u = new URL(frame.getAttribute('src'));
-        u.searchParams.set('address', addr);
-        frame.setAttribute('src', u.toString());
-      }
-      window.addEventListener('message', function (e) {
-        if (e.origin === TOOL_ORIGIN && e.data && e.data.type === 'scf-height') {
-          frame.style.height = e.data.height + 'px';
-        }
-      });
+      var gate = boatGate(frame, new URLSearchParams(location.search).get('address') || '');
+      onFrameMsg = function (e) {
+        var m = e.data;
+        if (e.source !== frame.contentWindow) return;
+        if (m.type === 'scf-height') frame.style.height = m.height + 'px';
+        else if (m.type === 'scf-ready') gate.send();
+        else if (m.type === 'scf-gate') gate.ask(String(m.address || ''), String(m.result || ''));
+        else if (m.type === 'scf-lookup') gate.note(String(m.address || ''), String(m.result || ''));
+      };
+      each(frameMsgs.splice(0), onFrameMsg);
     }
 
     /* contact form: prefill from the boat-time tool's "talk to Soline" link */
