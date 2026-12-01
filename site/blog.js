@@ -36,6 +36,10 @@
     each(d.querySelectorAll('#__nuxt [id^="section-"]'), function (s) {
       if (s.querySelector('.nav-menu-body')) s.style.display = 'none';
     });
+    /* posts saved without a publish date show "Invalid Date" under the title */
+    each(d.querySelectorAll('.c-blog-content span, .c-blog-content p, .c-blog-content div'), function (e) {
+      if (!e.children.length && e.textContent.trim() === 'Invalid Date') e.style.display = 'none';
+    });
     /* card excerpts: drop markdown heading marks and emphasis stars */
     each(d.querySelectorAll('.blog-description'), function (p) {
       var t = p.textContent, c = t.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(^|\s)\*([^*\s][^*]*?)\*(?=[\s.,;:!?)]|$)/g, '$1$2');

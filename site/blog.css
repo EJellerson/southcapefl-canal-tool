@@ -13,7 +13,7 @@
 .blog-title,.blog-title a{font-family:'Raleway',sans-serif!important;font-weight:600!important;font-size:22px!important;line-height:1.25!important;letter-spacing:-0.01em!important;text-transform:none!important;color:#0F2730!important}
 .blog-title a:hover{color:#0B6E7F!important}
 .blog-author,.blog-author span,.blog-publish-date{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;font-size:13px!important;color:#5E6E74!important}
-.blog-description{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;font-size:15px!important;line-height:1.6!important;color:#44555C!important}
+.blog-description{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;font-size:15px!important;line-height:1.6!important;color:#44555C!important;text-transform:none!important}
 .blog-button{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;font-weight:700!important;color:#0B6E7F!important}
 .pagination-button{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;border-radius:10px!important;color:#0F2730!important}
 .pagination-button.active{background:#0B6E7F!important;border-color:#0B6E7F!important;color:#FFFFFF!important}
