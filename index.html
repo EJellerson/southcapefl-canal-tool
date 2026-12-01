@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boat Time to Open Water | Cape Coral Canal Map</title>
 <meta name="description" content="Enter a Cape Coral waterfront address and watch the canal route and boat time to open water.">
+<link rel="canonical" href="https://southcapeflorida.com/open-water">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
@@ -175,6 +176,9 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
 .scf-cta:hover { background: #2E3F49; }
 .scf-cta:active { transform: scale(.985); }
 .scf-ctanote { margin: 8px 0 0; font-size: .85rem; color: var(--scf-ink-2); }
+.scf-cta svg { margin-right: 8px; flex: none; }
+.scf-bar { display: inline-block; height: 14px; border-radius: 7px; background: #DDE1DA; vertical-align: -1px; }
+.scf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .scf-note { margin: 22px 0 0; font-size: .82rem; line-height: 1.55; color: var(--scf-ink-2); max-width: 900px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .scf-tool * { transition: none !important; animation-duration: 0.001s !important; } }
@@ -232,6 +236,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   var CONFIG = {
     dataUrl: "data.json",
     signupUrl: "https://southcapeflorida.com/#contact", // contact form on the site; address, minutes, exit and water ride along as query params
+    siteUrl: "https://southcapeflorida.com/open-water", // the map on Soline's site, where visitors unlock the boat time
     mph: 6.5,               // locked average canal speed (not shown to visitors)
     bins: [10, 20, 30, 45], // minutes
     ramp: ["#E98A3E", "#D46B24", "#B84F16", "#8C370E", "#5A2309"],
@@ -249,6 +254,12 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var D = null;
+  // The route is free. The boat time, bridges and clearances stay locked until the host page says the visitor
+  // gave an email (scf-state message). Standalone, the tool is always locked and sends people to Soline's site.
+  var embedded = window.parent !== window;
+  var gate = { on: !embedded, open: false };
+  function locked() { return gate.on && !gate.open; }
+  function tell(msg) { if (embedded) window.parent.postMessage(msg, "*"); }
   var state = { mode: "city", sel: -1, anim: null, view: null, base: null, progress: 1, gesture: false, rebuild: null, raf: 0, fitS: 1 };
   var W = 0, H = 0, DPR = 1, minS = 0.005, maxS = 2.5, DOT_S = 0.2;
 
@@ -442,7 +453,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     c.restore();
     c.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (s >= DOT_S) { c.globalAlpha = city ? 1 : 0.5; drawHomeDots(c, s); c.globalAlpha = 1; }
-    if (city && s >= 0.05) drawBridgeMarks(c);
+    if (city && s >= 0.05 && !locked()) drawBridgeMarks(c);
     if (s < 0.06) {
       c.font = "700 12px Manrope, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
       var taken = [[W - 64, H - 112, W, H]];
@@ -569,7 +580,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       var ex = e0[0] > W - 90 ? e0[0] - ew : (e0[0] < 90 ? e0[0] : e0[0] - ew / 2);
       avoid.push([ex - 3, ey - 14, ex + ew + 3, ey + 4], [e0[0] - 10, e0[1] - 10, e0[0] + 10, e0[1] + 10]);
       c.font = "800 12px Manrope, system-ui, sans-serif"; c.textAlign = "left"; c.textBaseline = "middle";
-      routeBridges(i).forEach(function (id) {
+      if (!locked()) routeBridges(i).forEach(function (id) {
         var b = D.br[id]; if (!b) return;
         var q = toScreen(b[0], b[1]);
         c.fillStyle = C.halo; c.fillRect(q[0] - 7, q[1] - 4.5, 14, 9);
@@ -633,7 +644,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     var st = D.homes.s[i], minutes = homeMinutes(i);
     if (st === 2 || st === 3) { state.progress = 1; requestRender(); chip.hidden = true; return; }
     if (reduceMotion || st !== 0) { state.progress = 1; requestRender(); setChip(minutes); return; }
-    var dur = Math.min(7000, 2600 + minutes * 90), t0 = null;
+    var dur = locked() ? 4200 : Math.min(7000, 2600 + minutes * 90), t0 = null;
     state.progress = 0;
     function step(ts) {
       if (t0 === null) t0 = ts;
@@ -645,15 +656,17 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     state.anim = requestAnimationFrame(step);
   }
   function cancelAnim() { if (state.anim) cancelAnimationFrame(state.anim); state.anim = null; }
-  function setChip(m) { chip.hidden = false; chip.textContent = (m === 0 ? "0" : fmtMin(m)) + " min"; }
+  function setChip(m) { if (locked()) { chip.hidden = true; return; } chip.hidden = false; chip.textContent = (m === 0 ? "0" : fmtMin(m)) + " min"; }
 
   // ---------- panels ----------
   function cityIntro() {
     result.innerHTML = '<p class="scf-kicker">Every Gulf-access canal, one map</p>' +
-      '<p class="scf-intro">Each canal is shaded by its boat time to open water, darker means a longer ride. Search an address, or zoom in and tap a home to see its exact route.</p>';
+      '<p class="scf-intro">Each canal is shaded by its boat time to open water, darker means a longer ride. Search an address, or zoom in and tap a home to see its exact route.' +
+      (locked() ? ' Your email unlocks the boat time and every bridge.' : '') + '</p>';
   }
   function showResult(i) {
     var s = D.homes.s[i], addr = esc(fullAddr(i)), html;
+    if ((s === 0 || s === 1) && locked()) { lockedResult(i); return; }
     if (s === 0 || s === 1) {
       var meters = s === 1 ? 0 : homeMeters(i), info = s === 1 ? { list: [], low: 0, unknown: 0 } : routeBridgeInfo(i), nb = info.list.length;
       html = '<p class="scf-kicker">Boat time to open water</p>' +
@@ -684,6 +697,36 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     });
     canvas.setAttribute("aria-label", s <= 1 ? "Map of the canal route from " + fullAddr(i) + " to " + theExit(i) + ", about " + fmtMin(homeMinutes(i)) + " minutes by boat." : "Map showing " + fullAddr(i) + ".");
   }
+  var LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"></path><path d="M8 11v-4a4 4 0 1 1 8 0v4"></path></svg>';
+  function lockedResult(i) {
+    var bar = function (w) { return '<span class="scf-bar" style="width:' + w + '"></span><span class="scf-sr">Locked</span>'; };
+    var href = CONFIG.siteUrl + "?address=" + encodeURIComponent(fullAddr(i));
+    result.innerHTML = '<p class="scf-kicker">Route to open water</p>' +
+      '<p class="scf-where">From ' + esc(fullAddr(i)) + " to " + esc(theExit(i)) + ".</p>" +
+      '<dl class="scf-facts"><div><dt>Boat time</dt><dd>' + bar("4.5em") + "</dd></div>" +
+      "<div><dt>Bridges to pass under</dt><dd>" + bar("2em") + "</dd></div>" +
+      "<div><dt>Lowest clearance</dt><dd>" + bar("3.5em") + "</dd></div>" +
+      "<div><dt>Canal distance</dt><dd>" + bar("3em") + "</dd></div></dl>" +
+      '<a class="scf-cta" id="scf-unlock" href="' + esc(href) + '" target="_top">' + LOCK + "See boat time and bridges</a>" +
+      '<p class="scf-ctanote">Free. Add your email once, then check any Cape Coral address.</p>';
+    $("scf-unlock").addEventListener("click", function (e) {
+      if (!embedded) return;
+      e.preventDefault();
+      tell({ type: "scf-gate", address: fullAddr(i), result: summary(i) });
+    });
+    canvas.setAttribute("aria-label", "Map of the canal route from " + fullAddr(i) + " to " + theExit(i) + ".");
+  }
+  // one line for Soline: what this address gets, in plain words
+  function summary(i) {
+    var s = D.homes.s[i];
+    if (s === 2) return "freshwater canal, no Gulf access";
+    if (s === 3) return "salt canal, route not mapped";
+    if (s === 1) return "on open water, no bridges";
+    var info = routeBridgeInfo(i), nb = info.list.length;
+    return fmtMin(homeMinutes(i)) + " min to " + theExit(i) + ", " +
+      (nb ? nb + " bridge" + (nb > 1 ? "s" : "") + (info.low ? ", lowest " + plainClr(info.low) : "") : "no bridges");
+  }
   function bridgeList(info) {
     var listed = info.list.filter(function (it) { return it.listed; }), other = info.list.length - listed.length;
     return '<ul class="scf-bridges" aria-label="Bridges on this route, from the dock out">' + listed.map(function (it) {
@@ -712,7 +755,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     var b = CONFIG.bins, labels = ["Under " + b[0] + " min", b[0] + " to " + b[1], b[1] + " to " + b[2], b[2] + " to " + b[3], b[3] + "+ min"];
     keys.innerHTML = labels.map(function (l, k) { return '<li><span class="scf-sw" style="background:' + CONFIG.ramp[k] + '"></span>' + l + "</li>"; }).join("") +
       '<li><span class="scf-sw scf-fresh" style="background:' + CONFIG.colors.fresh + '"></span>Freshwater canal, no Gulf access</li>' +
-      '<li><span class="scf-sw scf-bridge"></span>Bridge, with clearance when zoomed in</li>';
+      (locked() ? '' : '<li><span class="scf-sw scf-bridge"></span>Bridge, with clearance when zoomed in</li>');
   }
 
   // ---------- selection ----------
@@ -722,6 +765,19 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     err.hidden = true; closeList(); cityBtn.hidden = false;
     fit(routeBox(i), 46, 0.7); clampView(); invalidate();
     showResult(i); animate(i);
+    if (gate.on && gate.open) tell({ type: "scf-lookup", address: fullAddr(i), result: summary(i) });
+  }
+  function applyGate(on, open) {
+    var was = locked(), known = gate.on;
+    gate.on = on; gate.open = open;
+    if (!D) return;
+    // a home picked before the host page answered still counts as a lookup
+    if (!known && on && open && state.sel >= 0) tell({ type: "scf-lookup", address: fullAddr(state.sel), result: summary(state.sel) });
+    if (was === locked()) return;
+    buildLegend(); invalidate();
+    if (state.sel < 0) { cityIntro(); return; }
+    showResult(state.sel);
+    if (D.homes.s[state.sel] <= 1 && !state.anim) setChip(homeMinutes(state.sel));
   }
   function showCity() {
     cancelAnim(); state.mode = "city"; state.sel = -1; chip.hidden = true; cityBtn.hidden = true;
@@ -857,7 +913,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     });
     return out.slice(0, 8);
   }
-  function tag(i) { var s = D.homes.s[i]; return s === 0 ? fmtMin(homeMinutes(i)) + " min" : s === 1 ? "On open water" : s === 2 ? "Freshwater" : "Not mapped"; }
+  function tag(i) { var s = D.homes.s[i]; return s === 0 ? (locked() ? "Gulf access" : fmtMin(homeMinutes(i)) + " min") : s === 1 ? "On open water" : s === 2 ? "Freshwater" : "Not mapped"; }
   function renderList() {
     if (!matches.length) { closeList(); return; }
     list.innerHTML = matches.map(function (i, k) {
@@ -890,6 +946,22 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   });
 
   // ---------- boot ----------
+  // an address to open with: from this page's link, or handed over by the host page
+  var asked = new URLSearchParams(location.search).get("address") || "", askedDone = false;
+  function pickAsked() {
+    if (askedDone || !asked || !D) return;
+    askedDone = true;
+    if (state.sel >= 0) return;
+    input.value = asked; var m = search(asked); if (m.length) select(m[0], false);
+  }
+  window.addEventListener("message", function (e) {
+    var m = e.data;
+    if (!embedded || e.source !== window.parent || !m || m.type !== "scf-state") return;
+    if (m.address && !asked) asked = String(m.address);
+    applyGate(!!m.gate, !!m.unlocked);
+    pickAsked();
+  });
+  tell({ type: "scf-ready" });
   function postHeight() { if (window.parent !== window) window.parent.postMessage({ type: "scf-height", height: Math.ceil(root.getBoundingClientRect().height) + 8 }, "*"); }
   if (window.ResizeObserver) { new ResizeObserver(function () { resize(); }).observe(wrap); new ResizeObserver(postHeight).observe(root); }
   window.addEventListener("resize", resize);
@@ -899,8 +971,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     W = 0; resize();
     loading.hidden = true; legend.hidden = false; buildLegend(); showCity();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { invalidate(); });
-    var q = new URLSearchParams(location.search).get("address");
-    if (q) { input.value = q; var m = search(q); if (m.length) select(m[0], false); }
+    pickAsked();
     postHeight();
   }).catch(function () { loading.innerHTML = "<span>The map did not load. Refresh the page to try again.</span>"; });
 })();
