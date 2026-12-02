@@ -1,36 +1,33 @@
 """Collier County parcels for the Naples and Marco Island tool: site address, ZIP and lot polygon.
 
-    python3 pipeline/collier_parcels.py            # writes data/naples_parcels.parquet
+    python3 pipeline/collier_parcels.py            # data/naples_parcels.parquet and data/naples_addresses.parquet
 
 Inputs, downloaded by hand from the Collier County Property Appraiser (Data Downloads page) into data/:
-  parcel_polygon_shape_file.zip   lot polygons keyed by folio
+  parcel_polygon_shape_file.zip   lot polygons (PARCEL_POLYGON.shp, WGS84) keyed by folio (FLN)
   int_parcels_csv.zip             one row per folio with the site address
 
-Only the folio, site address and ZIP are read. Owner names and mailing addresses are never loaded.
+Only the folio, the site address, city and ZIP, and the use code are read. Owner names, mailing addresses,
+values and exemptions are never loaded. The routes run on the lots (one per polygon); the addresses join them
+in coast_export.py through GisFlnNum, the lot each address sits on, so every unit of a condo building shares
+its building's route. Without the CSV the routes still run; the addresses join later.
 """
 import glob
 import io
 import os
-import re
 import sys
 import tempfile
 import zipfile
 
 import geopandas as gpd
 import pandas as pd
+import pyogrio
 
-import region
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import region  # noqa: E402
 
 POLY_ZIP = "data/parcel_polygon_shape_file.zip"
 CSV_ZIP = "data/int_parcels_csv.zip"
-# candidate column names, most specific first
-FOLIO = ["FOLIO", "FOLIOID", "FOLIO_ID", "PARCELID", "PARCEL_ID", "STRAP"]
-SITE_NUM = ["SITE_NUM", "SITENUM", "SITE_STNUM", "STNUM", "SITE_HOUSE", "HOUSE_NO"]
-SITE_STREET = ["SITE_STREET", "SITESTREET", "SITE_STNAME", "STNAME", "SITE_ST"]
-SITE_ADDR = ["SITE_ADDRESS", "SITEADDRESS", "SITE_ADDR", "SITEADDR", "SITE_ADD", "PROPERTY_ADDRESS", "LOCATION"]
-SITE_ZIP = ["SITE_ZIP", "SITEZIP", "SITE_ZIPCODE", "ZIP_SITE"]
-SITE_CITY = ["SITE_CITY", "SITECITY"]
-NEVER = re.compile(r"NAME|OWNER|MAIL|ATTN|CARE", re.I)
+FOLIO = ["FLN", "FOLIO"]       # the lot polygons' folio column
 
 
 def pick(cols, wanted):
@@ -41,26 +38,23 @@ def pick(cols, wanted):
     return None
 
 
+ADDR_COLS = {"GisFlnNum": "fln", "SiteStreetAddress": "addr", "SiteCity": "city", "SiteZipCode": "zip",
+             "UseCode": "use"}
+
+
 def read_csv(path):
     with zipfile.ZipFile(path) as z:
-        name = next(n for n in z.namelist() if n.lower().endswith((".csv", ".txt")))
+        name = next(n for n in z.namelist() if n.lower().endswith(".csv"))
         with z.open(name) as f:
-            head = io.TextIOWrapper(f, encoding="latin-1").readline()
-        sep = "|" if head.count("|") > head.count(",") else ","
-        cols = [c.strip().strip('"') for c in head.strip().split(sep)]
-        print(f"{name}: {len(cols)} columns (owner and mailing columns skipped): "
-              f"{[c for c in cols if not NEVER.search(c)]}")
-        use = {k: pick(cols, v) for k, v in (("folio", FOLIO), ("num", SITE_NUM), ("street", SITE_STREET),
-                                              ("addr", SITE_ADDR), ("zip", SITE_ZIP), ("city", SITE_CITY))}
-        use = {k: v for k, v in use.items() if v and not NEVER.search(v)}
-        if "folio" not in use or not ({"addr"} <= set(use) or {"num", "street"} <= set(use)):
-            sys.exit(f"could not find folio and site address columns: {use}; update the lists at the top")
+            head = io.TextIOWrapper(f, encoding="utf-8-sig").readline()
+        cols = [c.strip().strip('"') for c in head.strip().split(",")]
+        missing = [c for c in ADDR_COLS if c not in cols]
+        if missing:
+            sys.exit(f"{name}: columns {missing} not found; the appraiser changed the layout, update ADDR_COLS")
         with z.open(name) as f:
-            df = pd.read_csv(f, sep=sep, usecols=list(use.values()), dtype=str, encoding="latin-1")
-    df = df.rename(columns={v: k for k, v in use.items()})
-    if "addr" not in df:
-        df["addr"] = (df.num.fillna("").str.strip() + " " + df.street.fillna("").str.strip()).str.strip()
-    return df
+            df = pd.read_csv(f, usecols=list(ADDR_COLS), dtype=str, encoding="utf-8-sig")
+    print(f"{name}: {len(df):,} rows (address columns only)")
+    return df.rename(columns=ADDR_COLS)
 
 
 def read_polys(path):
@@ -68,29 +62,35 @@ def read_polys(path):
     with zipfile.ZipFile(path) as z:
         z.extractall(tmp)
     shp = sorted(glob.glob(os.path.join(tmp, "**", "*.shp"), recursive=True), key=os.path.getsize)[-1]
-    g = gpd.read_file(shp)
-    print(f"{os.path.basename(shp)}: {len(g):,} polygons, crs {g.crs}, columns {list(g.columns)}")
-    fcol = pick(g.columns, FOLIO)
+    cols = list(pyogrio.read_info(shp)["fields"])
+    fcol = pick(cols, FOLIO)
     if not fcol:
-        sys.exit(f"no folio column in {list(g.columns)}")
-    return g[[fcol, "geometry"]].rename(columns={fcol: "folio"}).to_crs(26917)
+        sys.exit(f"no folio column in {cols}")
+    g = gpd.read_file(shp, columns=[fcol], engine="pyogrio")     # the folio only: no other attributes
+    print(f"{os.path.basename(shp)}: {len(g):,} polygons, crs {g.crs}")
+    return g.rename(columns={fcol: "folio"}).to_crs(26917)
 
 
 def main(key="naples"):
     rg = region.get(key)
+    norm = lambda col: col.astype(str).str.replace(r"\D", "", regex=True).str.lstrip("0")
     polys = read_polys(POLY_ZIP)
-    polys = polys.cx[rg.x0:rg.x1, rg.y0:rg.y1]
-    attrs = read_csv(CSV_ZIP)
-    norm = lambda s: s.astype(str).str.replace(r"\D", "", regex=True).str.lstrip("0")
-    polys["k"], attrs["k"] = norm(polys.folio), norm(attrs.folio)
-    df = polys.merge(attrs.drop(columns="folio").drop_duplicates("k"), on="k", how="left")
-    df["addr"] = df.addr.fillna("").str.replace(r"\s+", " ", regex=True).str.strip().str.upper()
-    df = df[df.addr.str.match(r"^\d")]          # parcels with a street number
-    df["zip"] = df.get("zip", pd.Series("", index=df.index)).fillna("").str[:5]
-    out = gpd.GeoDataFrame(df[["folio", "addr", "zip"] + (["city"] if "city" in df else [])],
-                           geometry=df.geometry, crs=26917)
-    out.to_parquet(f"data/{rg.key}_parcels.parquet")
-    print(f"{len(out):,} addressed parcels in the {rg.title} grid -> data/{rg.key}_parcels.parquet")
+    polys = polys[polys.folio.notna()].cx[rg.x0:rg.x1, rg.y0:rg.y1].reset_index(drop=True)
+    polys["folio"] = norm(polys.folio)
+    polys.to_parquet(f"data/{rg.key}_parcels.parquet")
+    print(f"{len(polys):,} lots in the {rg.title} grid -> data/{rg.key}_parcels.parquet")
+    if not os.path.exists(CSV_ZIP):
+        print(f"{CSV_ZIP} not found: the routes can run; rerun once it is in data/ to add addresses")
+        return
+    a = read_csv(CSV_ZIP)
+    a["fln"] = norm(a.fln)
+    a["addr"] = a.addr.fillna("").str.replace(r"\s+", " ", regex=True).str.strip().str.upper()
+    a = a[a.addr.str.match(r"^\d+[A-Z]? ") & a.fln.isin(set(polys.folio))]
+    a["city"] = a.city.fillna("").str.strip().str.title()
+    a["zip"] = a["zip"].fillna("").str.strip().str[:5]
+    a = a.drop_duplicates(["fln", "addr", "city"])
+    a.to_parquet(f"data/{rg.key}_addresses.parquet")
+    print(f"{len(a):,} street addresses on {a.fln.nunique():,} lots -> data/{rg.key}_addresses.parquet")
 
 
 if __name__ == "__main__":
