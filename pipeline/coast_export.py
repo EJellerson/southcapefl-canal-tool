@@ -23,7 +23,9 @@ from shapely.geometry.polygon import orient
 import region
 from coast_route import CLASS_NAMES, CRUISE, MPH
 
-STATUS = {"route": 0, "gulf": 1, "lake": 2, "unreached": 3}
+STATUS = {"route": 0, "gulf": 1, "unreached": 3}      # 2 was Cape Coral's freshwater canals; lake lots stay out
+ZIP_CITY = {"34145": "Marco Island", "34146": "Marco Island", "34140": "Goodland", "34134": "Bonita Springs",
+            "34135": "Bonita Springs"}                  # every other Collier ZIP in the grid is Naples
 
 
 def enc(cs, x0, y0):
@@ -111,15 +113,25 @@ def main(key="naples"):
         tree = json.load(open(f"{rg.out}/tree.json"))
         res = pd.read_parquet(f"{rg.out}/parcel_results.parquet")
         res = res[res.status.isin(STATUS)].copy()
-        res["a"] = res.addr.map(pretty)
-        res["rank"] = res.status.map({"route": 0, "gulf": 1, "lake": 2, "unreached": 3})
-        res = res.sort_values(["a", "rank", "minutes"]).drop_duplicates("a")
-        names = tree["names"]
+        addr_path = f"data/{rg.key}_addresses.parquet"
+        if os.path.exists(addr_path):              # every street address on each routed lot (condo units share it)
+            addrs = pd.read_parquet(addr_path)
+            res = res.merge(addrs, left_on="folio", right_on="fln", how="inner")
+            res["a"] = res.addr.map(pretty)
+        else:                                      # addresses not joined yet: label lots by folio (test build)
+            res["a"] = "Parcel " + res.folio.astype(str)
+            res["zip"], res["city"] = "", ""
+            out["meta"]["test"] = "no addresses yet"
+        res["zip"] = res["zip"].fillna("").astype(str).str[:5]
+        res["city"] = [c if c else ZIP_CITY.get(z, "Naples") for c, z in zip(res.city.fillna(""), res["zip"])]
+        res["rank"] = res.status.map({"route": 0, "gulf": 1, "unreached": 3})
+        res = res.sort_values(["a", "rank", "minutes"]).drop_duplicates(["a", "city"])
+        cities = sorted(res.city.unique())
+        out["meta"]["cities"] = cities
         out["tree"] = {"v": np.round(np.array(tree["verts"])).astype(int).ravel().tolist(), "p": tree["parent"],
-                       "k": tree["key"], "d": np.round(tree["dist"]).astype(int).tolist(),
-                       "roots": tree["roots"], "names": names, "b": tree["bridges"]}
+                       "k": tree["key"], "roots": tree["roots"], "names": tree["names"], "b": tree["bridges"]}
         out["homes"] = {
-            "a": res.a.tolist(), "z": res["zip"].fillna("").astype(str).str[:5].tolist(),
+            "a": res.a.tolist(), "z": res["zip"].tolist(), "c": [cities.index(c) for c in res.city],
             "x": np.round(res.hx - rg.x0).astype(int).tolist(), "y": np.round(res.hy - rg.y0).astype(int).tolist(),
             "v": res.vertex.astype(int).tolist(), "s": res.status.map(STATUS).astype(int).tolist(),
         }
