@@ -372,7 +372,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   function breakdown(i) {
     var rows = [], m = [0, 0, 0, 0, 0, 0, 0], sp = speeds(), v = D.homes.v[i];
     while (v >= 0 && D.par[v] >= 0) { m[D.key[v] & 7] += D.seg[v]; v = D.par[v]; }
-    for (var k = 0; k < 7; k++) if (m[k] > 30) rows.push({ k: k, meters: m[k], minutes: m[k] / sp[k] / 60 });
+    for (var k = 0; k < 7; k++) if (m[k] >= 80) rows.push({ k: k, meters: m[k], minutes: m[k] / sp[k] / 60 });   // skip slivers at zone edges
     return rows;
   }
   function exitName(i) { var v = D.homes.v[i], p = v >= 0 ? D.pass[v] : -1; return p >= 0 ? D.names[p] : "the Gulf"; }
