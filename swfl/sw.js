@@ -1,5 +1,6 @@
-/* Soline Jellerson, Southwest Florida (solinesellsswfl.com): menu, area matcher, boat-time address box,
-   the boat-time map and its email gate, lead forms. Vanilla JS, no dependencies; every page reads fine without it. */
+/* Soline Jellerson, Southwest Florida (solinesellsswfl.com): menu, hero video, area matcher, boat-time address box,
+   boat time by area, photo strip, the boat-time map and its email gate, lead forms. Vanilla JS, no dependencies;
+   every page reads fine without it. */
 (function () {
   var d = document;
   function ready(fn) { if (d.readyState !== 'loading') fn(); else d.addEventListener('DOMContentLoaded', fn); }
@@ -295,6 +296,46 @@
       };
       rgo.addEventListener('click', go);
       rin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    }
+
+    /* home hero video: a pause button (it loops for as long as the page is open), and no autoplay
+       for visitors who ask for reduced motion (the CSS shows the still photo instead) */
+    var vid = d.getElementById('sw-video'), vbtn = d.getElementById('sw-vpause');
+    if (vid) {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { vid.removeAttribute('autoplay'); vid.pause(); }
+      if (vbtn) {
+        vbtn.addEventListener('click', function () {
+          var paused = vbtn.classList.contains('sw-paused');
+          if (paused) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } else vid.pause();
+          vbtn.classList.toggle('sw-paused', !paused);
+          vbtn.setAttribute('aria-label', paused ? 'Pause the video' : 'Play the video');
+        });
+      }
+    }
+
+    /* boat time by area: each button carries its area's numbers (area_stats.py writes them) */
+    var areaBtns = d.querySelectorAll('.sw-chip[data-zip]');
+    each(areaBtns, function (b) {
+      b.addEventListener('click', function () {
+        var g = function (k) { return b.getAttribute('data-' + k); };
+        var set = function (id, text) { var el = d.getElementById(id); if (el) el.textContent = text; };
+        each(areaBtns, function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        set('sw-a-median', g('median') + ' min');
+        set('sw-a-range', g('range'));
+        set('sw-a-nobridge', g('nobridge') + '%');
+        set('sw-a-pass', g('pass'));
+        set('sw-a-note', g('homes') + ' waterfront addresses in ' + g('zip') + ': ' + g('where') + '. Times at 25 mph in open water.');
+      });
+    });
+
+    /* life on the water: pause the photo strip */
+    var stripBtn = d.getElementById('sw-pause'), track = d.querySelector('.sw-track');
+    if (stripBtn && track) {
+      stripBtn.addEventListener('click', function () {
+        var paused = track.style.animationPlayState === 'paused';
+        track.style.animationPlayState = paused ? 'running' : 'paused';
+        stripBtn.textContent = paused ? 'Pause photos' : 'Play photos';
+      });
     }
 
     /* boat-time map: hand it ?address= (by message: changing the frame's src races its first load),
