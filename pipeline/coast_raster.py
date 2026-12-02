@@ -1,0 +1,114 @@
+"""Rasterize a region's tidal water at 5 m and classify it for the boat-time routes.
+
+    python3 pipeline/coast_raster.py naples
+
+Tidal water is the OpenStreetMap coastline water (canals, bays, rivers and passes inside the coastline,
+plus the Gulf), cut wherever a mapped dam, weir or lock gate crosses it. Outputs in out/<region>/:
+
+  water.npy  uint8  0 land, 1 tidal water inside the coast, 2 the Gulf, 3 other water (lakes, ponds)
+  open.npy   bool   open water: the Gulf, plus tidal water at least OPEN_WIDTH_M wide in a sizable body
+  zone.npy   uint8  posted state speed zone (FWC manatee rule 68C-22): see ZONES
+
+The Gulf is the water a disk GULF_WIDTH_M across can roll into from the west or south edge of the grid
+(the south edge reaches Gullivan Bay below Goodland). Every pass is narrower than that, so the Gulf begins
+at the mouth of each pass.
+"""
+import sys
+
+import geopandas as gpd
+import numpy as np
+from rasterio import features
+from scipy import ndimage
+from shapely.geometry import box
+
+import region
+
+LAND, TIDAL, GULF, OTHER = 0, 1, 2, 3
+GULF_WIDTH_M = 800        # wider than any pass mouth on this coast
+OPEN_WIDTH_M = 120        # bays, rivers and passes; residential canals are narrower
+OPEN_MIN_M2 = 60000       # ignore wide spots too small to be a bay (turning basins)
+BARRIER_M = 4             # half-width of a dam or weir line when it cuts the water
+# FWC zone classes, coded by MASTER_CL. Smaller polygons are drawn last, so a marked channel (30 mph)
+# wins inside the slow-speed bay around it and a no-entry basin wins over everything.
+ZONES = {"IS": 1, "SS": 2, "20": 3, "25": 4, "30": 5, "NE": 6}
+ZONE_NAMES = {0: "none", 1: "idle", 2: "slow", 3: "20 mph", 4: "25 mph", 5: "30 mph", 6: "no entry"}
+
+
+def rasterize(rg, shapes, dtype="uint8", all_touched=False):
+    return features.rasterize(shapes, out_shape=(rg.H, rg.W), transform=rg.transform, fill=0,
+                              all_touched=all_touched, dtype=dtype)
+
+
+def opening(mask, width_m, res):
+    """Cells of mask that a disk width_m across can reach while staying inside mask (morphological opening)."""
+    r = width_m / 2 / res
+    core = ndimage.distance_transform_edt(mask) > r
+    if not core.any():
+        return np.zeros_like(mask)
+    return (ndimage.distance_transform_edt(~core) <= r) & mask
+
+
+def main(key="naples"):
+    rg = region.get(key)
+    frame = box(rg.x0, rg.y0, rg.x1, rg.y1)
+
+    coast = gpd.read_file(f"{rg.data}coastal.geojson").to_crs(26917)
+    shapes = [g.intersection(frame) for g in coast.geometry]
+    tidal = rasterize(rg, ((g, 1) for g in shapes if not g.is_empty)).astype(bool)
+
+    bar = gpd.read_file(f"{rg.data}osm_barriers.geojson").to_crs(26917)
+    bar = bar[bar.waterway.isin(["dam", "weir", "lock_gate", "sluice_gate"])
+              & ~bar.osm_id2.astype(str).isin(rg.ignore_barriers)]
+    cut = rasterize(rg, ((g.buffer(BARRIER_M), 1) for g in bar.geometry), all_touched=True).astype(bool)
+    print(f"barrier cells removed from tidal water: {int((cut & tidal).sum()):,} ({len(bar)} dams/weirs/gates)")
+    tidal &= ~cut
+
+    # the Gulf: the wide water touching the west or south edge of the grid
+    wide = opening(tidal, GULF_WIDTH_M, rg.res)
+    lab, n = ndimage.label(wide, structure=np.ones((3, 3), bool))
+    edge = np.unique(np.concatenate([lab[:, 0], lab[-1, :]]))
+    gulf = np.isin(lab, edge[edge > 0])
+    del lab, wide
+
+    osm = gpd.read_file(f"{rg.data}osm_water.geojson").to_crs(26917)
+    other = rasterize(rg, ((g, 1) for g in osm.geometry if g is not None)).astype(bool)
+
+    water = np.zeros((rg.H, rg.W), np.uint8)
+    water[other] = OTHER
+    water[tidal] = TIDAL
+    water[gulf] = GULF
+    np.save(f"{rg.out}/water.npy", water)
+
+    # open water: the Gulf plus sizable tidal water at least OPEN_WIDTH_M wide
+    ow = opening(tidal, OPEN_WIDTH_M, rg.res) & ~gulf
+    lab, n = ndimage.label(ow, structure=np.ones((3, 3), bool))
+    area = ndimage.sum(ow, lab, index=np.arange(1, n + 1)) * rg.res ** 2
+    keep = np.zeros(n + 1, bool)
+    keep[1:] = area >= OPEN_MIN_M2
+    openw = keep[lab] | gulf
+    del lab
+    np.save(f"{rg.out}/open.npy", openw)
+
+    z = gpd.read_file("data/fwc_manatee_zones.geojson").to_crs(26917)
+    z = z[z.intersects(frame) & z.MASTER_CL.isin(ZONES)].copy()
+    z = z.assign(a=z.area).sort_values("a", ascending=False)
+    zone = rasterize(rg, ((g, ZONES[c]) for g, c in zip(z.geometry, z.MASTER_CL)))
+    zone[~tidal] = 0
+    np.save(f"{rg.out}/zone.npy", zone)
+
+    inner = tidal & ~gulf
+    a = rg.res ** 2 / 1e6
+    print(f"grid {rg.W}x{rg.H} @ {rg.res} m | tidal inside the coast {inner.sum() * a:.1f} km2, "
+          f"Gulf {gulf.sum() * a:.1f} km2, other water {(water == OTHER).sum() * a:.1f} km2")
+    print(f"open water inside the coast {(openw & inner).sum() * a:.1f} km2 in {int(keep.sum())} bodies")
+    zc = np.bincount(zone[inner], minlength=7) * a
+    print("speed zones over inner tidal water (km2):",
+          {ZONE_NAMES[i]: round(float(v), 2) for i, v in enumerate(zc) if v > 0})
+    nav_lab, _ = ndimage.label(tidal, structure=np.ones((3, 3), bool))
+    g_lab = np.unique(nav_lab[gulf]); g_lab = g_lab[g_lab > 0]
+    conn = np.isin(nav_lab, g_lab) & inner
+    print(f"inner tidal water connected to the Gulf: {conn.sum() / inner.sum():.1%}")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
