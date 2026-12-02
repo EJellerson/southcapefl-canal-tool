@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boat Time to the Gulf | Naples and Marco Island Waterfront Map</title>
+<meta name="description" content="Enter a Naples or Marco Island waterfront address and watch the boat route through the pass to the Gulf, with the speed zones and every bridge.">
+<link rel="canonical" href="https://solinesellsswfl.com/boat-time">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>if (window.self !== window.top) document.documentElement.className = "scf-embedded";</script>
+<style>
+/* Standalone, the page paints its own background. Embedded in an iframe it stays transparent so the host page shows through. */
+body { margin: 0; }
+html:not(.scf-embedded) body { background: #F7F2EA; }
+html.scf-embedded .scf-head { display: none; }
+html.scf-embedded .scf-tool { padding: 0 0 12px; }
+</style>
+<style>
+.scf-tool {
+  --scf-ink: #0F2730;
+  --scf-ink-2: #3E4F55;
+  --scf-line: #DCD8CF;
+  --scf-surface: #FFFEFB;
+  --scf-land: #ECEDE7;
+  --scf-accent: #0B6E7F;
+  --scf-accent-press: #095C6A;
+  --scf-on-accent: #FFFEFB;
+  --scf-route: #B84F16;
+  --scf-focus: #0B6E7F;
+  --scf-radius: 14px;
+  --scf-radius-sm: 10px;
+  --scf-shadow: 0 1px 2px rgba(15, 39, 48, .06), 0 10px 28px rgba(15, 39, 48, .08);
+  --scf-ease: cubic-bezier(.2, .7, .2, 1);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--scf-ink);
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 16px 36px;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+.scf-tool *, .scf-tool *::before, .scf-tool *::after { box-sizing: border-box; }
+.scf-head { max-width: 680px; margin: 0 0 22px; }
+.scf-title { font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.4rem); line-height: 1.08; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 10px; text-wrap: balance; }
+.scf-sub { font-size: 1.05rem; line-height: 1.55; color: var(--scf-ink-2); margin: 0; font-weight: 500; }
+
+.scf-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "form" "map" "result"; }
+@media (min-width: 900px) {
+  .scf-grid { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); grid-template-areas: "form map" "result map"; grid-template-rows: auto 1fr; gap: 20px 26px; }
+}
+.scf-form { grid-area: form; }
+.scf-mapcol { grid-area: map; min-width: 0; }
+.scf-result { grid-area: result; }
+
+/* form */
+.scf-label { display: block; font-weight: 700; font-size: .95rem; margin: 0 0 8px; }
+.scf-row { display: flex; gap: 10px; }
+.scf-combo { position: relative; flex: 1; min-width: 0; }
+.scf-input {
+  width: 100%; height: 52px; padding: 0 14px; font-family: inherit; font-weight: 500; font-size: 1.02rem; color: var(--scf-ink);
+  background: var(--scf-surface); border: 1.5px solid #A9B4B4; border-radius: var(--scf-radius-sm);
+  transition: border-color .15s var(--scf-ease), box-shadow .15s var(--scf-ease);
+}
+.scf-input::placeholder { color: #5F6A71; opacity: 1; }
+.scf-input:hover { border-color: #7F8D8E; }
+.scf-input:focus { outline: none; border-color: var(--scf-focus); box-shadow: 0 0 0 3px rgba(11, 110, 127, .22); }
+.scf-btn {
+  height: 52px; padding: 0 20px; border: 0; border-radius: var(--scf-radius-sm); background: var(--scf-accent); color: var(--scf-on-accent);
+  font-family: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; white-space: nowrap;
+  transition: background-color .15s var(--scf-ease), transform .1s var(--scf-ease);
+}
+.scf-btn:hover { background: var(--scf-accent-press); }
+.scf-btn:active { transform: scale(.98); }
+.scf-btn:focus-visible, .scf-ctl:focus-visible, .scf-opt:focus-visible, .scf-cta:focus-visible, .scf-select:focus-visible { outline: 3px solid var(--scf-focus); outline-offset: 2px; }
+.scf-error { color: #A12A1E; font-weight: 600; font-size: .93rem; margin: 8px 0 0; }
+.scf-hint { color: var(--scf-ink-2); font-size: .92rem; margin: 8px 0 0; font-weight: 500; }
+.scf-list {
+  position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none;
+  background: var(--scf-surface); border: 1px solid var(--scf-line); border-radius: var(--scf-radius-sm);
+  box-shadow: var(--scf-shadow); max-height: 320px; overflow-y: auto;
+}
+.scf-opt { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.scf-opt[aria-selected="true"], .scf-opt:hover { background: #E8EEEE; }
+.scf-opt small { color: var(--scf-ink-2); font-weight: 600; font-size: .85rem; white-space: nowrap; }
+
+/* map */
+.scf-mapwrap { position: relative; border-radius: var(--scf-radius); overflow: hidden; background: var(--scf-land); box-shadow: var(--scf-shadow); aspect-ratio: 4 / 5; min-height: 340px; }
+@media (min-width: 600px) { .scf-mapwrap { aspect-ratio: auto; height: 600px; } }
+@media (min-width: 900px) { .scf-mapwrap { height: 680px; } }
+.scf-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-x pan-y; cursor: grab; }
+.scf-canvas.scf-dragging { cursor: grabbing; }
+.scf-chip {
+  position: absolute; left: 12px; top: 12px; padding: 8px 12px; background: rgba(255, 254, 251, .95); border-radius: 999px;
+  box-shadow: 0 1px 6px rgba(15, 39, 48, .14); font-weight: 800; font-size: 1rem; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.scf-ctl {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--scf-line); border-radius: 12px;
+  background: rgba(255, 254, 251, .97); color: var(--scf-ink); font-family: inherit; font-weight: 800; font-size: 1.35rem; line-height: 1;
+  cursor: pointer; box-shadow: 0 1px 6px rgba(15, 39, 48, .12); transition: background-color .15s var(--scf-ease);
+}
+.scf-ctl:hover { background: #EDEFEA; }
+.scf-ctl:active { transform: scale(.96); }
+.scf-zoom { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 8px; }
+.scf-city { position: absolute; right: 12px; top: 12px; width: auto; height: 40px; padding: 0 14px; font-size: .9rem; border-radius: 999px; }
+.scf-toast {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(15, 39, 48, .86); color: #FFFEFB;
+  padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: .92rem; pointer-events: none; opacity: 0;
+  transition: opacity .2s var(--scf-ease); text-align: center; max-width: 80%;
+}
+.scf-toast.scf-on { opacity: 1; }
+.scf-legend { margin: 12px 2px 0; font-size: .82rem; font-weight: 600; color: var(--scf-ink); }
+.scf-legend p { margin: 0 0 6px; font-weight: 700; font-size: .82rem; }
+.scf-keys { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.scf-keys li { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.scf-sw { width: 18px; height: 5px; border-radius: 3px; display: inline-block; }
+.scf-sw.scf-area { height: 10px; }
+.scf-sw.scf-bridge { width: 12px; height: 8px; border-radius: 2px; background: #0F2730; }
+.scf-loading { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: var(--scf-land); color: var(--scf-ink-2); font-weight: 700; }
+.scf-loading span::before {
+  content: ""; display: block; width: 28px; height: 28px; margin: 0 auto 10px; border-radius: 50%;
+  border: 3px solid #C9CFC7; border-top-color: var(--scf-accent); animation: scf-spin 0.9s linear infinite;
+}
+@keyframes scf-spin { to { transform: rotate(360deg); } }
+
+/* result */
+.scf-result { background: var(--scf-surface); border: 1px solid var(--scf-line); border-radius: var(--scf-radius); padding: 20px 20px 22px; align-self: start; }
+.scf-kicker { margin: 0 0 4px; font-size: .85rem; font-weight: 700; color: var(--scf-ink-2); }
+.scf-big { margin: 0; font-weight: 800; font-size: clamp(2.6rem, 2rem + 2vw, 3.4rem); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.scf-big small { font-size: .42em; letter-spacing: 0; margin-left: 4px; font-weight: 700; }
+.scf-where { margin: 10px 0 0; font-size: 1rem; line-height: 1.5; font-weight: 600; }
+.scf-intro { margin: 6px 0 0; font-size: .98rem; line-height: 1.55; font-weight: 500; color: var(--scf-ink); }
+.scf-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--scf-line); }
+.scf-facts div { min-width: 0; }
+.scf-facts dt { font-size: .8rem; font-weight: 700; color: var(--scf-ink-2); margin: 0 0 2px; }
+.scf-facts dd { margin: 0; font-weight: 800; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
+.scf-body { margin: 12px 0 0; line-height: 1.55; color: var(--scf-ink-2); font-weight: 500; font-size: .93rem; }
+.scf-h3 { margin: 18px 0 0; font-size: .85rem; font-weight: 700; color: var(--scf-ink-2); }
+.scf-rows, .scf-bridges { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--scf-line); }
+.scf-rows li, .scf-bridges li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--scf-line); font-size: .92rem; font-weight: 600; line-height: 1.35; }
+.scf-rows li span, .scf-bridges li span { min-width: 0; }
+.scf-rows li small, .scf-bridges li small { display: block; margin-top: 2px; color: var(--scf-ink-2); font-weight: 600; font-size: .8rem; }
+.scf-rows li b, .scf-bridges li b { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.scf-speed { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 0; font-size: .9rem; font-weight: 600; }
+.scf-select { height: 40px; padding: 0 10px; font: inherit; font-weight: 700; color: var(--scf-ink); background: var(--scf-surface); border: 1.5px solid #A9B4B4; border-radius: 8px; }
+.scf-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--scf-ink); color: #FFFEFB; font-style: normal; font-size: .72rem; font-weight: 800; vertical-align: 1px; }
+.scf-badge { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: #E1EEEF; color: #0B5560; font-weight: 800; font-size: .82rem; }
+.scf-cta {
+  display: inline-flex; align-items: center; justify-content: center; margin-top: 18px; width: 100%; height: 50px;
+  border-radius: var(--scf-radius-sm); background: var(--scf-ink); color: #FFFEFB; font-weight: 700; text-decoration: none; border: 0;
+  font-size: 1rem; font-family: inherit; cursor: pointer; transition: background-color .15s var(--scf-ease), transform .1s var(--scf-ease);
+}
+.scf-cta:hover { background: #22404B; }
+.scf-cta:active { transform: scale(.985); }
+.scf-ctanote { margin: 8px 0 0; font-size: .85rem; color: var(--scf-ink-2); }
+.scf-cta svg { margin-right: 8px; flex: none; }
+.scf-bar { display: inline-block; height: 14px; border-radius: 7px; background: #DDE1DA; vertical-align: -1px; }
+.scf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.scf-note { margin: 22px 0 0; font-size: .82rem; line-height: 1.55; color: var(--scf-ink-2); max-width: 900px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .scf-tool * { transition: none !important; animation-duration: 0.001s !important; } }
+</style>
+</head>
+<body>
+<div class="scf-tool" id="scf-tool">
+  <header class="scf-head">
+    <h1 class="scf-title">How far is the Gulf from your dock?</h1>
+    <p class="scf-sub">Enter any Naples or Marco Island waterfront address and watch the boat route through the pass to the Gulf.</p>
+  </header>
+
+  <div class="scf-grid">
+    <form class="scf-form" id="scf-form" role="search" autocomplete="off" novalidate>
+      <label class="scf-label" for="scf-addr">Waterfront address</label>
+      <div class="scf-row">
+        <div class="scf-combo">
+          <input class="scf-input" id="scf-addr" type="text" spellcheck="false" placeholder="e.g. 1234 Gordon Dr"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="scf-list" aria-describedby="scf-err">
+          <ul class="scf-list" id="scf-list" role="listbox" aria-label="Matching addresses" hidden></ul>
+        </div>
+        <button class="scf-btn" type="submit">Show route</button>
+      </div>
+      <p class="scf-error" id="scf-err" role="alert" hidden></p>
+      <p class="scf-hint" id="scf-hint">Or tap the map to zoom in, then tap a home.</p>
+    </form>
+
+    <div class="scf-mapcol">
+      <div class="scf-mapwrap" id="scf-mapwrap">
+        <canvas class="scf-canvas" id="scf-canvas" role="img" aria-label="Map of Naples and Marco Island waterways"></canvas>
+        <div class="scf-chip" id="scf-chip" hidden></div>
+        <button class="scf-ctl scf-city" id="scf-city" type="button" hidden>Whole map</button>
+        <div class="scf-zoom">
+          <button class="scf-ctl" id="scf-zin" type="button" aria-label="Zoom in">+</button>
+          <button class="scf-ctl" id="scf-zout" type="button" aria-label="Zoom out">&minus;</button>
+        </div>
+        <div class="scf-toast" id="scf-toast" aria-hidden="true"></div>
+        <div class="scf-loading" id="scf-loading"><span>Loading the map</span></div>
+      </div>
+      <div class="scf-legend" id="scf-legend" hidden>
+        <p>Boat time to the Gulf</p>
+        <ul class="scf-keys" id="scf-keys"></ul>
+      </div>
+    </div>
+
+    <section class="scf-result" id="scf-result" aria-live="polite"></section>
+  </div>
+
+  <p class="scf-note">Estimates only. Times follow the state’s manatee speed zones: 5 mph at idle speed, 6.5 mph at slow speed and in canals with no posted zone, the posted limit in 20 to 30 mph zones, and your cruising speed in open water. They leave out tides, weather, traffic and stops. Routes use the marked passes only, so Clam Pass, Little Marco Pass and Hurricane Pass are left out. Local zones and posted signs can be stricter. Bridge clearances come from the National Bridge Inventory where it publishes one, typically at mean high water. Check the water depth and measure your boat before you buy. Map data: OpenStreetMap contributors, Florida Fish and Wildlife Conservation Commission, the National Bridge Inventory and the Collier County Property Appraiser.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var CONFIG = {
+    dataUrl: "naples.json",
+    signupUrl: "https://solinesellsswfl.com/#talk", // contact form; address, minutes, exit and water ride along as query params
+    siteUrl: "https://solinesellsswfl.com/boat-time", // the map on Soline's site, where visitors unlock the boat time
+    cruise: 25,             // default open-water cruising speed, mph (the visitor can change it)
+    cruiseChoices: [15, 20, 25, 30, 35, 40],
+    bins: [10, 20, 30, 45], // minutes
+    ramp: ["#E98A3E", "#D46B24", "#B84F16", "#8C370E", "#5A2309"],
+    colors: { land: "#ECEDE7", gulf: "#86B9D4", tidal: "#A9D0E3", open: "#97C5DD", lake: "#CFDCC6", grayDot: "#9AA3A8",
+              ink: "#0F2730", route: "#B84F16", halo: "#FFFEFB", label: "#244E63" }
+  };
+  // speed classes, as exported by the pipeline (coast_route.py)
+  var CLASS_LABEL = ["Idle-speed zone", "Slow-speed zone", "Canals with no posted zone", "20 mph zone", "25 mph zone",
+                     "Marked channel, 30 mph zone", "Open water, no posted zone"];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var root = $("scf-tool"), canvas = $("scf-canvas"), wrap = $("scf-mapwrap"), input = $("scf-addr"),
+      list = $("scf-list"), err = $("scf-err"), result = $("scf-result"), chip = $("scf-chip"),
+      cityBtn = $("scf-city"), legend = $("scf-legend"), keys = $("scf-keys"), loading = $("scf-loading"),
+      toast = $("scf-toast");
+  var ctx = canvas.getContext("2d");
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var D = null, cruise = CONFIG.cruise;
+  // The route is free. The boat time, bridges and clearances stay locked until the host page says the visitor
+  // gave an email (scf-state message). Standalone, the tool is always locked and sends people to Soline's site.
+  var embedded = window.parent !== window;
+  var gate = { on: !embedded, open: false };
+  function locked() { return gate.on && !gate.open; }
+  function tell(msg) { if (embedded) window.parent.postMessage(msg, "*"); }
+  var state = { mode: "city", sel: -1, anim: null, view: null, base: null, progress: 1, gesture: false, rebuild: null, raf: 0, fitS: 1 };
+  var W = 0, H = 0, DPR = 1, minS = 0.005, maxS = 2.5, DOT_S = 0.2;
+
+  // ---------- data ----------
+  function pathFrom(arr, close) {
+    var p = new Path2D();
+    for (var i = 0; i < arr.length; i++) {
+      var r = arr[i], x = 0, y = 0;
+      for (var j = 0; j < r.length; j += 2) {
+        x += r[j]; y += r[j + 1];
+        if (j === 0) p.moveTo(x, y); else p.lineTo(x, y);
+      }
+      if (close) p.closePath();
+    }
+    return p;
+  }
+
+  var SUF = { STREET: "ST", AVENUE: "AVE", AV: "AVE", TERRACE: "TER", TERR: "TER", LANE: "LN", PLACE: "PL",
+    COURT: "CT", PARKWAY: "PKWY", PKY: "PKWY", BOULEVARD: "BLVD", DRIVE: "DR", CIRCLE: "CIR", ROAD: "RD",
+    POINT: "PT", COVE: "CV", TRAIL: "TRL", HIGHWAY: "HWY", SQUARE: "SQ", ISLE: "IS", ISLAND: "IS", WAY: "WAY" };
+  var DIRS = { NORTH: "N", SOUTH: "S", EAST: "E", WEST: "W", SOUTHWEST: "SW", SOUTHEAST: "SE", NORTHWEST: "NW", NORTHEAST: "NE" };
+  // place words a visitor may add after the street; only dropped at the end, since street names use them too
+  var TAIL = { NAPLES: 1, MARCO: 1, ISLAND: 1, GOODLAND: 1, BONITA: 1, SPRINGS: 1, FL: 1, FLA: 1, FLORIDA: 1, USA: 1 };
+  function tokens(s) {
+    var str = String(s).toUpperCase();
+    if (str.indexOf(",") > 0) str = str.slice(0, str.indexOf(","));      // "123 Main St, Naples, FL" keeps the street
+    var t = str.replace(/[.#]/g, " ").replace(/\s+/g, " ").trim().split(" ");
+    while (t.length > 1 && (TAIL[t[t.length - 1]] || /^\d{5}(-\d{4})?$/.test(t[t.length - 1]))) t.pop();
+    var out = [];
+    for (var i = 0; i < t.length; i++) {
+      var w = t[i];
+      if (!w) continue;
+      w = DIRS[w] || SUF[w] || w;
+      out.push(w.replace(/^(\d+)(ST|ND|RD|TH)$/, "$1"));
+    }
+    return out;
+  }
+
+  function bin(m) { for (var i = 0; i < CONFIG.bins.length; i++) if (m < CONFIG.bins[i]) return i; return CONFIG.bins.length; }
+
+  function decode(raw) {
+    var t = raw.tree, h = raw.homes, n = t.p.length, k;
+    var vx = new Float32Array(n), vy = new Float32Array(n), seg = new Float32Array(n), kids = new Uint16Array(n);
+    for (k = 0; k < n; k++) { vx[k] = t.v[2 * k]; vy[k] = t.v[2 * k + 1]; }
+    for (k = 0; k < n; k++) { var p = t.p[k]; if (p >= 0) { kids[p]++; seg[k] = Math.hypot(vx[k] - vx[p], vy[k] - vy[p]); } }
+    // the pass each vertex leaves by
+    var pass = new Int16Array(n).fill(-2), stack = [];
+    for (k = 0; k < n; k++) {
+      var j = k;
+      while (pass[j] === -2 && t.p[j] >= 0) { stack.push(j); j = t.p[j]; }
+      if (pass[j] === -2) pass[j] = t.roots[j] !== undefined ? t.roots[j] : -1;
+      while (stack.length) { var q = stack.pop(); pass[q] = pass[t.p[q]]; }
+    }
+    var cities = raw.meta.cities || ["Naples"];
+    var homes = { n: h.a.length, a: h.a, z: h.z, c: h.c, x: h.x, y: h.y, v: h.v, s: h.s, tok: [], cities: cities };
+    for (k = 0; k < homes.n; k++) homes.tok.push(tokens(h.a[k]));
+    // docks downstream of each vertex: drops the one-home stubs from mid-channel to a seawall and
+    // lets busy channels draw heavier than dead-end fingers
+    var cnt = new Uint32Array(n), pend = kids.slice(), queue = [], head = 0;
+    for (k = 0; k < homes.n; k++) if (h.v[k] >= 0) cnt[h.v[k]]++;
+    for (k = 0; k < n; k++) if (kids[k] === 0) queue.push(k);
+    while (head < queue.length) {
+      var u = queue[head++], pu = t.p[u];
+      if (pu >= 0) { cnt[pu] += cnt[u]; if (--pend[pu] === 0) queue.push(pu); }
+    }
+    var grid = new Map(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (k = 0; k < homes.n; k++) {
+      var key = ((h.x[k] / 200) | 0) + "," + ((h.y[k] / 200) | 0);
+      var b = grid.get(key); if (!b) { b = []; grid.set(key, b); } b.push(k);
+      if (h.x[k] < x0) x0 = h.x[k]; if (h.x[k] > x1) x1 = h.x[k];
+      if (h.y[k] < y0) y0 = h.y[k]; if (h.y[k] > y1) y1 = h.y[k];
+    }
+    return {
+      meta: raw.meta,
+      paths: { gulf: pathFrom(raw.base.gulf, true), tidal: pathFrom(raw.base.tidal, true), open: pathFrom(raw.base.open, true),
+               lakes: pathFrom(raw.base.lakes || [], true) },
+      labels: raw.labels, vx: vx, vy: vy, seg: seg, par: t.p, key: t.k, pass: pass, cnt: cnt, names: t.names, vb: t.b || {},
+      br: raw.bridges || [], bUsed: usedBridges(t.b || {}), homes: homes, grid: grid, T: null, net: null,
+      cityBox: [x0 - 300, y0 - 300, x1 + 300, y1 + 300], bounds: [x0 - 6000, y0 - 6000, x1 + 6000, y1 + 6000]
+    };
+  }
+
+  // meters per second for each speed class at the current cruising speed
+  function speeds() {
+    var mph = D.meta.mph, out = [];
+    for (var k = 0; k < 7; k++) out.push((k === 6 ? cruise : k >= 3 ? Math.min(mph[k], cruise) : mph[k]) * 0.44704);
+    return out;
+  }
+  function speedMph(k) { var mph = D.meta.mph; return k === 6 ? cruise : k >= 3 ? Math.min(mph[k], cruise) : mph[k]; }
+  // seconds from every vertex to the Gulf, then the shaded channel network
+  function computeTimes() {
+    var n = D.par.length, T = new Float32Array(n), done = new Uint8Array(n), sp = speeds(), stack = [], k;
+    for (k = 0; k < n; k++) {
+      var j = k;
+      while (!done[j] && D.par[j] >= 0) { stack.push(j); j = D.par[j]; }
+      done[j] = 1;
+      while (stack.length) { var q = stack.pop(); T[q] = T[D.par[q]] + D.seg[q] / sp[D.key[q] & 7]; done[q] = 1; }
+    }
+    D.T = T;
+    var net = [];
+    for (var cl = 0; cl < 3; cl++) { net.push([]); for (k = 0; k <= CONFIG.bins.length; k++) net[cl].push(new Path2D()); }
+    for (k = 0; k < n; k++) {
+      var p = D.par[k];
+      if (p < 0 || D.cnt[k] < 2) continue;
+      var path = net[D.cnt[k] >= 300 ? 2 : D.cnt[k] >= 30 ? 1 : 0][bin(T[k] / 60)];
+      path.moveTo(D.vx[k], D.vy[k]); path.lineTo(D.vx[p], D.vy[p]);
+    }
+    D.net = net;
+  }
+
+  function usedBridges(b) {
+    var used = {};
+    Object.keys(b).forEach(function (v) { b[v].forEach(function (id) { used[id] = true; }); });
+    return used;
+  }
+
+  // ---------- helpers ----------
+  function fmtMin(m) { return m < 1 ? "<1" : String(Math.round(m)); }
+  function fmtMiles(m) { var mi = m / 1609.344; return (mi < 10 ? mi.toFixed(1) : Math.round(mi)) + " mi"; }
+  function homeMinutes(i) { var v = D.homes.v[i]; return D.homes.s[i] === 0 && v >= 0 ? D.T[v] / 60 : 0; }
+  function homeMeters(i) { var m = 0, v = D.homes.v[i]; while (v >= 0 && D.par[v] >= 0) { m += D.seg[v]; v = D.par[v]; } return m; }
+  // minutes from the dock to where the route first reaches open water (0 when the dock is on it)
+  function openMinutes(i) {
+    var v = D.homes.v[i], t0 = v >= 0 ? D.T[v] : 0;
+    while (v >= 0 && !(D.key[v] & 8)) v = D.par[v];
+    return v >= 0 ? (t0 - D.T[v]) / 60 : 0;
+  }
+  // miles and minutes in each speed class, dock to Gulf
+  function breakdown(i) {
+    var rows = [], m = [0, 0, 0, 0, 0, 0, 0], sp = speeds(), v = D.homes.v[i];
+    while (v >= 0 && D.par[v] >= 0) { m[D.key[v] & 7] += D.seg[v]; v = D.par[v]; }
+    for (var k = 0; k < 7; k++) if (m[k] >= 80) rows.push({ k: k, meters: m[k], minutes: m[k] / sp[k] / 60 });   // skip slivers at zone edges
+    return rows;
+  }
+  function exitName(i) { var v = D.homes.v[i], p = v >= 0 ? D.pass[v] : -1; return p >= 0 ? D.names[p] : "the Gulf"; }
+  function city(i) { return D.homes.cities[D.homes.c ? D.homes.c[i] : 0] || "Naples"; }
+  function fullAddr(i) { return D.homes.a[i] + ", " + city(i) + (D.homes.z[i] ? " " + D.homes.z[i] : ""); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function routePoints(i) { var pts = [], v = D.homes.v[i]; while (v >= 0) { pts.push(D.vx[v], D.vy[v]); v = D.par[v]; } return pts; }
+  function fmtClr(inches) { return Math.floor(inches / 12) + "′" + (inches % 12) + "″"; }
+  function plainClr(inches) { return Math.floor(inches / 12) + "'" + (inches % 12) + '"'; }
+  // bridges from the dock out to the Gulf; spans of one named road count once, at the lower clearance
+  function routeBridgeInfo(i) {
+    var list = [], byName = {}, low = 0, unknown = 0;
+    routeBridges(i).forEach(function (id) {
+      var b = D.br[id]; if (!b) return;
+      var key = b[3] ? b[3] : "x" + id, prev = byName[key];
+      if (prev) { if (b[2] > 0 && (prev.clr <= 0 || b[2] < prev.clr)) prev.clr = b[2]; return; }
+      var item = { name: b[3] || (b[4] ? "Footbridge" : "Road bridge"), clr: b[2], foot: !!b[4] };
+      byName[key] = item; list.push(item);
+    });
+    list.forEach(function (it) { if (it.clr > 0) { if (!low || it.clr < low) low = it.clr; } else unknown++; });
+    return { list: list, low: low, unknown: unknown };
+  }
+  function routeBridges(i) {
+    var seen = {}, out = [], v = D.homes.v[i];
+    while (v >= 0) { var b = D.vb[v]; if (b) for (var k = 0; k < b.length; k++) if (!seen[b[k]]) { seen[b[k]] = 1; out.push(b[k]); } v = D.par[v]; }
+    return out;
+  }
+
+  // ---------- view ----------
+  function resize() {
+    var r = wrap.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    var nw = Math.max(1, Math.round(r.width)), nh = Math.max(1, Math.round(r.height));
+    if (nw === W && nh === H && canvas.width) return;
+    var keep = state.view && W ? toWorld(W / 2, H / 2) : null;
+    W = nw; H = nh;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    if (!D) return;
+    state.fitS = fitScale(D.cityBox, 14); minS = state.fitS * 0.7;
+    if (keep) { state.view.tx = W / 2 - keep[0] * state.view.s; state.view.ty = H / 2 + keep[1] * state.view.s; }
+    else fit(D.cityBox, 14);
+    invalidate();
+  }
+  function fitScale(box, pad) { return Math.min((W - 2 * pad) / Math.max(box[2] - box[0], 250), (H - 2 * pad) / Math.max(box[3] - box[1], 250)); }
+  function fit(box, pad, maxScale) {
+    var s = fitScale(box, pad); if (maxScale) s = Math.min(s, maxScale);
+    var cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
+    state.view = { s: s, tx: W / 2 - cx * s, ty: H / 2 + cy * s };
+  }
+  function toScreen(x, y) { var v = state.view; return [x * v.s + v.tx, -y * v.s + v.ty]; }
+  function toWorld(px, py) { var v = state.view; return [(px - v.tx) / v.s, -(py - v.ty) / v.s]; }
+  function zoomAt(px, py, factor) {
+    var v = state.view, s = Math.max(minS, Math.min(maxS, v.s * factor)), w = toWorld(px, py);
+    v.s = s; v.tx = px - w[0] * s; v.ty = py + w[1] * s; clampView();
+  }
+  function clampView() {
+    var v = state.view, b = D.bounds, c = toWorld(W / 2, H / 2);
+    var cx = Math.max(b[0], Math.min(b[2], c[0])), cy = Math.max(b[1], Math.min(b[3], c[1]));
+    v.tx = W / 2 - cx * v.s; v.ty = H / 2 + cy * v.s;
+  }
+  function routeBox(i) {
+    var pts = routePoints(i), x0 = D.homes.x[i], x1 = x0, y0 = D.homes.y[i], y1 = y0, n = pts.length;
+    for (var k = 0; k < n; k += 2) { x0 = Math.min(x0, pts[k]); x1 = Math.max(x1, pts[k]); y0 = Math.min(y0, pts[k + 1]); y1 = Math.max(y1, pts[k + 1]); }
+    if (n >= 4) {
+      var ex = pts[n - 2], ey = pts[n - 1], px = pts[Math.max(0, n - 8)], py = pts[Math.max(1, n - 7)];
+      var dx = ex - px, dy = ey - py, len = Math.hypot(dx, dy) || 1;
+      x0 = Math.min(x0, ex + dx / len * 400); x1 = Math.max(x1, ex + dx / len * 400);
+      y0 = Math.min(y0, ey + dy / len * 400); y1 = Math.max(y1, ey + dy / len * 400);
+    }
+    return [x0, y0, x1, y1];
+  }
+
+  // ---------- drawing ----------
+  function invalidate() { state.base = null; requestRender(); }
+  function requestRender() { if (!state.raf) state.raf = requestAnimationFrame(function () { state.raf = 0; render(); }); }
+
+  function buildBase() {
+    var off = document.createElement("canvas"); off.width = canvas.width; off.height = canvas.height;
+    var c = off.getContext("2d"), v = state.view, C = CONFIG.colors, s = v.s;
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.fillStyle = C.land; c.fillRect(0, 0, W, H);
+    c.save();
+    c.setTransform(s * DPR, 0, 0, -s * DPR, v.tx * DPR, v.ty * DPR);
+    c.fillStyle = C.lake; c.fill(D.paths.lakes);
+    c.fillStyle = C.gulf; c.fill(D.paths.gulf);
+    c.fillStyle = C.tidal; c.fill(D.paths.tidal);
+    c.fillStyle = C.open; c.fill(D.paths.open);
+    c.lineJoin = "round"; c.lineCap = "round";
+    var city = state.mode === "city";
+    // channel lines carry the time color until homes take over at street level
+    var fade = city ? Math.max(0, Math.min(1, (0.26 - s) / 0.1)) : 0;
+    if (fade > 0) {
+      var lw = Math.max(1.3, Math.min(3.2, 1.3 + (s - 0.012) * 20)), mult = [1, 1.35, 1.75];
+      c.globalAlpha = fade;
+      for (var cl = 0; cl < 3; cl++) {
+        c.lineWidth = lw * mult[cl] / s;
+        for (var b = D.net[cl].length - 1; b >= 0; b--) { c.strokeStyle = CONFIG.ramp[b]; c.stroke(D.net[cl][b]); }
+      }
+      c.globalAlpha = 1;
+    }
+    c.restore();
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (s >= DOT_S) { c.globalAlpha = city ? 1 : 0.5; drawHomeDots(c, s); c.globalAlpha = 1; }
+    if (city && s >= 0.05 && !locked()) drawBridgeMarks(c);
+    if (s < 0.08) {
+      c.font = "700 12px 'Plus Jakarta Sans', system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      var taken = [[W - 64, H - 112, W, H]];
+      if (!city || s > state.fitS * 1.15) taken.push([W - 150, 0, W, 58], [0, 0, 130, 58]);
+      D.labels.forEach(function (l) {
+        var hw = c.measureText(l[0]).width / 2 + 4;
+        for (var j = 0; j < l[1].length; j++) {
+          // pass names sit just off the beach, on the Gulf side
+          var p = toScreen(l[1][j][0], l[1][j][1]); p = [p[0] - hw - 10, p[1]];
+          var bx = [p[0] - hw, p[1] - 9, p[0] + hw, p[1] + 9];
+          if (bx[0] < 6 || bx[2] > W - 6 || bx[1] < 6 || bx[3] > H - 4) continue;
+          if (taken.some(function (o) { return !(bx[2] < o[0] || bx[0] > o[2] || bx[3] < o[1] || bx[1] > o[3]); })) continue;
+          taken.push(bx); halo(c, l[0], p[0], p[1], C.label); break;
+        }
+      });
+      c.textBaseline = "alphabetic";
+    }
+    state.base = { canvas: off, view: { s: v.s, tx: v.tx, ty: v.ty } };
+  }
+
+  function drawHomeDots(c, s) {
+    var h = D.homes, v = state.view, r = Math.max(2.2, Math.min(6, s * 8.5)), m = 12;
+    for (var i = 0; i < h.n; i++) {
+      var x = h.x[i] * v.s + v.tx, y = -h.y[i] * v.s + v.ty;
+      if (x < -m || y < -m || x > W + m || y > H + m) continue;
+      var st = h.s[i];
+      c.beginPath(); c.arc(x, y, r, 0, 6.2832);
+      c.fillStyle = st === 3 ? CONFIG.colors.grayDot : st === 1 ? CONFIG.ramp[0] : CONFIG.ramp[bin(homeMinutes(i))];
+      c.fill(); c.lineWidth = 1.2; c.strokeStyle = CONFIG.colors.halo; c.stroke();
+    }
+  }
+
+  // places a short label beside a marker: off the route line, inside the map, clear of other labels
+  function sideLabel(c, text, q, horizontal, avoid) {
+    var w = c.measureText(text).width, h = 14, spots;
+    var above = [q[0] - w / 2, q[1] - 14 - h / 2], below = [q[0] - w / 2, q[1] + 14 - h / 2];
+    var right = [q[0] + 10, q[1] - h / 2], left = [q[0] - 10 - w, q[1] - h / 2];
+    spots = horizontal ? [above, below, right, left] : [right, left, above, below];
+    var pick = null;
+    for (var k = 0; k < spots.length && !pick; k++) {
+      var b = [spots[k][0] - 2, spots[k][1] - 1, spots[k][0] + w + 2, spots[k][1] + h + 1];
+      if (b[0] < 4 || b[1] < 4 || b[2] > W - 4 || b[3] > H - 4) continue;
+      if ((avoid || []).some(function (o) { return !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]); })) continue;
+      pick = b;
+    }
+    if (!pick) pick = [spots[0][0] - 2, spots[0][1] - 1, spots[0][0] + w + 2, spots[0][1] + h + 1];
+    c.textAlign = "left"; c.textBaseline = "middle";
+    halo(c, text, pick[0] + 2, (pick[1] + pick[3]) / 2, CONFIG.colors.ink);
+    if (avoid) avoid.push(pick);
+    return pick;
+  }
+  function controlBoxes() {
+    var boxes = [[W - 64, H - 112, W, H]];
+    if (!cityBtn.hidden) boxes.push([W - 150, 0, W, 58]);
+    if (!chip.hidden) boxes.push([0, 0, 130, 58]);
+    return boxes;
+  }
+  // road bridges the routes pass under; a clearance shows only where one is published
+  function drawBridgeMarks(c) {
+    var drawn = [], C = CONFIG.colors, avoid = [[W - 64, H - 112, W, H], [W - 150, 0, W, 58]];
+    c.font = "800 11px 'Plus Jakarta Sans', system-ui, sans-serif"; c.textAlign = "left"; c.textBaseline = "middle";
+    for (var id = 0; id < D.br.length; id++) {
+      var b = D.br[id]; if (b[4] || !D.bUsed[id]) continue;
+      var q = toScreen(b[0], b[1]);
+      if (q[0] < -30 || q[1] < -20 || q[0] > W + 10 || q[1] > H + 20) continue;
+      if (drawn.some(function (p) { return Math.abs(p[0] - q[0]) < 30 && Math.abs(p[1] - q[1]) < 14; })) continue;
+      drawn.push(q);
+      c.fillStyle = C.halo; c.fillRect(q[0] - 6.5, q[1] - 4, 13, 8);
+      c.fillStyle = C.ink; c.fillRect(q[0] - 5, q[1] - 2.5, 10, 5);
+      if (b[2] > 0) sideLabel(c, fmtClr(b[2]), q, false, avoid);
+    }
+    c.textBaseline = "alphabetic";
+  }
+
+  function halo(c, text, x, y, color) {
+    c.lineWidth = 4; c.strokeStyle = CONFIG.colors.halo; c.lineJoin = "round";
+    c.strokeText(text, x, y); c.fillStyle = color; c.fillText(text, x, y);
+  }
+
+  function scheduleRebuild() {
+    clearTimeout(state.rebuild);
+    state.rebuild = setTimeout(function () { if (!state.gesture) invalidate(); }, 140);
+  }
+
+  function render() {
+    if (!D || !state.view) return;
+    if (!state.base) buildBase();
+    var b = state.base.view, v = state.view;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (b.s === v.s && b.tx === v.tx && b.ty === v.ty) {
+      ctx.drawImage(state.base.canvas, 0, 0);
+    } else {
+      // fast path while the map moves: reuse the last bitmap, then redraw crisply when it settles
+      var k = v.s / b.s;
+      ctx.fillStyle = CONFIG.colors.land; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(k, 0, 0, k, (v.tx - b.tx * k) * DPR, (v.ty - b.ty * k) * DPR);
+      ctx.drawImage(state.base.canvas, 0, 0);
+      scheduleRebuild();
+    }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (state.mode === "route" && state.sel >= 0) drawRoute(state.sel, state.progress);
+    var away = state.mode === "route" || v.s > state.fitS * 1.15;
+    if (cityBtn.hidden === away) cityBtn.hidden = !away;
+  }
+
+  function drawRoute(i, prog) {
+    var pts = routePoints(i), c = ctx, C = CONFIG.colors, sp = [], k;
+    var hp = toScreen(D.homes.x[i], D.homes.y[i]);
+    for (k = 0; k < pts.length; k += 2) sp.push(toScreen(pts[k], pts[k + 1]));
+    if (sp.length) {
+      c.save(); c.setLineDash([3, 4]); c.strokeStyle = C.ink; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(hp[0], hp[1]); c.lineTo(sp[0][0], sp[0][1]); c.stroke(); c.restore();
+    }
+    if (sp.length > 1) {
+      var segs = [], total = 0;
+      for (k = 1; k < sp.length; k++) { var d = Math.hypot(sp[k][0] - sp[k - 1][0], sp[k][1] - sp[k - 1][1]); segs.push(d); total += d; }
+      c.save(); c.lineJoin = "round"; c.lineCap = "round";
+      c.setLineDash([2, 7]); c.strokeStyle = "rgba(184, 79, 22, .55)"; c.lineWidth = 3;
+      polyline(c, sp, total, segs); c.stroke(); c.setLineDash([]);
+      var done = total * prog;
+      c.strokeStyle = C.halo; c.lineWidth = 8; polyline(c, sp, done, segs); c.stroke();
+      c.strokeStyle = C.route; c.lineWidth = 4.5; polyline(c, sp, done, segs); c.stroke();
+      c.restore();
+      var labelled = [], e0 = sp[sp.length - 1], avoid = controlBoxes(), exitLabel = exitName(i);
+      c.font = "800 13px 'Plus Jakarta Sans', system-ui, sans-serif";
+      var ew = c.measureText(exitLabel).width, ey = e0[1] - 14 < 16 ? e0[1] + 24 : e0[1] - 14;
+      var ex = e0[0] > W - 90 ? e0[0] - ew : (e0[0] < 90 ? e0[0] : e0[0] - ew / 2);
+      avoid.push([ex - 3, ey - 14, ex + ew + 3, ey + 4], [e0[0] - 10, e0[1] - 10, e0[0] + 10, e0[1] + 10]);
+      c.font = "800 12px 'Plus Jakarta Sans', system-ui, sans-serif"; c.textAlign = "left"; c.textBaseline = "middle";
+      if (!locked()) routeBridges(i).forEach(function (id) {
+        var b = D.br[id]; if (!b) return;
+        var q = toScreen(b[0], b[1]);
+        c.fillStyle = C.halo; c.fillRect(q[0] - 7, q[1] - 4.5, 14, 9);
+        c.fillStyle = C.ink; c.fillRect(q[0] - 5.5, q[1] - 3, 11, 6);
+        if (labelled.some(function (p) { return Math.abs(p[0] - q[0]) < 40 && Math.abs(p[1] - q[1]) < 16; })) return;
+        labelled.push(q);
+        var best = 1e9, dir = [1, 0];
+        for (var m = 1; m < sp.length; m++) {
+          var ax = sp[m - 1][0], ay = sp[m - 1][1], dx = sp[m][0] - ax, dy = sp[m][1] - ay, L2 = dx * dx + dy * dy || 1;
+          var u = Math.max(0, Math.min(1, ((q[0] - ax) * dx + (q[1] - ay) * dy) / L2)), ex2 = ax + u * dx - q[0], ey2 = ay + u * dy - q[1];
+          if (ex2 * ex2 + ey2 * ey2 < best) { best = ex2 * ex2 + ey2 * ey2; dir = [dx, dy]; }
+        }
+        sideLabel(c, b[2] > 0 ? fmtClr(b[2]) : "?", q, Math.abs(dir[0]) > Math.abs(dir[1]), avoid);
+      });
+      c.textBaseline = "alphabetic";
+      var e = sp[sp.length - 1];
+      c.beginPath(); c.arc(e[0], e[1], 7, 0, 6.2832); c.fillStyle = C.halo; c.fill();
+      c.lineWidth = 3; c.strokeStyle = C.route; c.stroke();
+      c.font = "800 13px 'Plus Jakarta Sans', system-ui, sans-serif";
+      c.textAlign = e[0] > W - 90 ? "right" : (e[0] < 90 ? "left" : "center");
+      halo(c, exitLabel, e[0], e[1] - 14 < 16 ? e[1] + 24 : e[1] - 14, C.ink);
+      var pos = pointAt(sp, segs, done);
+      drawBoat(c, pos[0], pos[1], pos[2]);
+    }
+    c.beginPath(); c.arc(hp[0], hp[1], 8, 0, 6.2832); c.fillStyle = C.ink; c.fill();
+    c.lineWidth = 3; c.strokeStyle = C.halo; c.stroke();
+    c.beginPath(); c.moveTo(hp[0] - 4, hp[1] + 1); c.lineTo(hp[0], hp[1] - 3.5); c.lineTo(hp[0] + 4, hp[1] + 1);
+    c.lineTo(hp[0] + 4, hp[1] + 4); c.lineTo(hp[0] - 4, hp[1] + 4); c.closePath(); c.fillStyle = C.halo; c.fill();
+  }
+  function polyline(c, sp, upto, segs) {
+    c.beginPath(); c.moveTo(sp[0][0], sp[0][1]);
+    for (var k = 1, acc = 0; k < sp.length; k++) {
+      var d = segs[k - 1];
+      if (acc + d >= upto) { var t = d > 0 ? (upto - acc) / d : 0; c.lineTo(sp[k - 1][0] + (sp[k][0] - sp[k - 1][0]) * t, sp[k - 1][1] + (sp[k][1] - sp[k - 1][1]) * t); return; }
+      c.lineTo(sp[k][0], sp[k][1]); acc += d;
+    }
+  }
+  function pointAt(sp, segs, dist) {
+    for (var k = 1, acc = 0; k < sp.length; k++) {
+      var d = segs[k - 1];
+      if (acc + d >= dist || k === sp.length - 1) {
+        var t = d > 0 ? Math.min(1, Math.max(0, (dist - acc) / d)) : 1;
+        return [sp[k - 1][0] + (sp[k][0] - sp[k - 1][0]) * t, sp[k - 1][1] + (sp[k][1] - sp[k - 1][1]) * t,
+                Math.atan2(sp[k][1] - sp[k - 1][1], sp[k][0] - sp[k - 1][0])];
+      }
+      acc += d;
+    }
+    return [sp[0][0], sp[0][1], 0];
+  }
+  function drawBoat(c, x, y, ang) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    c.beginPath(); c.moveTo(11, 0); c.quadraticCurveTo(4, -6, -8, -5); c.lineTo(-8, 5); c.quadraticCurveTo(4, 6, 11, 0); c.closePath();
+    c.fillStyle = "#FFFEFB"; c.fill(); c.lineWidth = 2; c.strokeStyle = CONFIG.colors.ink; c.stroke();
+    c.beginPath(); c.arc(-1, 0, 2.2, 0, 6.2832); c.fillStyle = CONFIG.colors.route; c.fill();
+    c.restore();
+  }
+
+  // ---------- animation ----------
+  function animate(i) {
+    cancelAnim();
+    var st = D.homes.s[i], minutes = homeMinutes(i);
+    if (st === 3) { state.progress = 1; requestRender(); chip.hidden = true; return; }
+    if (reduceMotion || st !== 0) { state.progress = 1; requestRender(); setChip(minutes); return; }
+    var dur = locked() ? 4200 : Math.min(7000, 2600 + minutes * 90), t0 = null;
+    state.progress = 0;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var u = Math.min(1, (ts - t0) / dur);
+      state.progress = u < 0.08 ? (u * u) / 0.08 : u;
+      setChip(minutes * state.progress); render();
+      if (u < 1) state.anim = requestAnimationFrame(step); else { state.anim = null; setChip(minutes); }
+    }
+    state.anim = requestAnimationFrame(step);
+  }
+  function cancelAnim() { if (state.anim) cancelAnimationFrame(state.anim); state.anim = null; }
+  function setChip(m) { if (locked()) { chip.hidden = true; return; } chip.hidden = false; chip.textContent = (m === 0 ? "0" : fmtMin(m)) + " min"; }
+
+  // ---------- panels ----------
+  function cityIntro() {
+    result.innerHTML = '<p class="scf-kicker">Wiggins Pass to Goodland, one map</p>' +
+      '<p class="scf-intro">Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. Search an address, or zoom in and tap a home to see its exact route.' +
+      (locked() ? ' Your email unlocks the boat time, the speed zones and every bridge.' : '') + '</p>';
+  }
+  function speedSelect() {
+    return '<label class="scf-speed" for="scf-cruise"><span>Your cruising speed in open water</span><select class="scf-select" id="scf-cruise">' +
+      CONFIG.cruiseChoices.map(function (m) { return '<option value="' + m + '"' + (m === cruise ? " selected" : "") + ">" + m + " mph</option>"; }).join("") +
+      "</select></label>";
+  }
+  function showResult(i) {
+    var s = D.homes.s[i], addr = esc(fullAddr(i)), html;
+    if (s === 0 && locked()) { lockedResult(i); return; }
+    if (s === 0) {
+      var meters = homeMeters(i), info = routeBridgeInfo(i), nb = info.list.length, om = openMinutes(i), rows = breakdown(i);
+      html = '<p class="scf-kicker">Boat time to the Gulf</p>' +
+        '<p class="scf-big"><span>' + fmtMin(homeMinutes(i)) + "</span><small>min</small></p>" +
+        '<p class="scf-where">From ' + addr + " through " + esc(exitName(i)) + " to the Gulf.</p>" +
+        (nb === 0 ? '<span class="scf-badge">No bridges: sailboat access</span>' : "") +
+        '<dl class="scf-facts"><div><dt>Open water</dt><dd>' + (om < 0.5 ? "At the dock" : fmtMin(om) + " min") + "</dd></div>" +
+        "<div><dt>Distance</dt><dd>" + fmtMiles(meters) + "</dd></div>" +
+        "<div><dt>Bridges to pass under</dt><dd>" + (nb === 0 ? "None" : nb) + "</dd></div>" +
+        (nb > 0 ? "<div><dt>Lowest clearance</dt><dd>" + (info.low ? fmtClr(info.low) : "Not published") + "</dd></div>" : "") + "</dl>" +
+        '<p class="scf-h3">How the time adds up</p><ul class="scf-rows" aria-label="Route by speed zone">' + rows.map(function (r) {
+          return "<li><span>" + esc(CLASS_LABEL[r.k]) + "<small>" + fmtMiles(r.meters) + " at " + speedMph(r.k) + " mph</small></span><b>" + fmtMin(r.minutes) + " min</b></li>";
+        }).join("") + "</ul>" + speedSelect() +
+        (nb > 0 ? '<p class="scf-h3">Bridges on the way out</p>' + bridgeList(info) +
+          '<p class="scf-body">' + (info.unknown ? "The state publishes no clearance for some of these bridges. " : "") +
+          "Clearances are usually at mean high water and shrink at high tide. Measure your boat before you buy.</p>" : "") +
+        ctaHtml(i, "Find homes like this", "Get new listings with a similar run to the Gulf.");
+    } else if (s === 1) {
+      html = '<p class="scf-kicker">On the Gulf</p><p class="scf-big" style="font-size:2.2rem">Gulf-front</p>' +
+        '<p class="scf-where">' + addr + " faces the Gulf across the beach.</p>" +
+        '<p class="scf-body">There is no canal or dock route from this lot. Boaters keep their boat at a nearby marina or launch from a ramp.</p>' +
+        ctaHtml(i, "Find homes with a dock", "Get listings with a boat route to the Gulf.");
+    } else {
+      html = '<p class="scf-kicker">Route not mapped</p><p class="scf-where">' + addr + " is on tidal water, but we could not trace a boat route to the Gulf from it.</p>" +
+        '<p class="scf-body">This water may reach the Gulf only through a pass boats cannot use, such as Clam Pass, or our map is missing a link. Ask and we will check it for you.</p>' +
+        ctaHtml(i, "Ask about this home", "");
+    }
+    result.innerHTML = html;
+    var sel = $("scf-cruise");
+    if (sel) sel.addEventListener("change", function () { setCruise(+sel.value); });
+    var cta = $("scf-cta");
+    if (cta) cta.addEventListener("click", function (e) {
+      // unlocked on Soline's site: one tap asks her for homes like this, with nothing to retype
+      if (embedded && gate.on && gate.open) {
+        e.preventDefault();
+        tell({ type: "scf-homes", kind: ["gulf", "beach", "lake", "unmapped"][s], address: fullAddr(i), result: summary(i) });
+        return;
+      }
+      if (!CONFIG.signupUrl) { e.preventDefault(); $("scf-ctanote").textContent = "Signup is not connected in this preview yet."; }
+    });
+    canvas.setAttribute("aria-label", s === 0 ? "Map of the boat route from " + fullAddr(i) + " through " + exitName(i) + " to the Gulf, about " + fmtMin(homeMinutes(i)) + " minutes." : "Map showing " + fullAddr(i) + ".");
+  }
+  function setCruise(mph) {
+    cruise = mph; computeTimes(); invalidate(); buildLegend();
+    if (state.sel >= 0) { showResult(state.sel); setChip(homeMinutes(state.sel)); var s2 = $("scf-cruise"); if (s2) s2.focus(); }
+  }
+  var LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"></path><path d="M8 11v-4a4 4 0 1 1 8 0v4"></path></svg>';
+  function lockedResult(i) {
+    var bar = function (w) { return '<span class="scf-bar" style="width:' + w + '"></span><span class="scf-sr">Locked</span>'; };
+    var href = CONFIG.siteUrl + "?address=" + encodeURIComponent(fullAddr(i));
+    result.innerHTML = '<p class="scf-kicker">Route to the Gulf</p>' +
+      '<p class="scf-where">From ' + esc(fullAddr(i)) + " through " + esc(exitName(i)) + " to the Gulf.</p>" +
+      '<dl class="scf-facts"><div><dt>Boat time</dt><dd>' + bar("4.5em") + "</dd></div>" +
+      "<div><dt>Open water</dt><dd>" + bar("3em") + "</dd></div>" +
+      "<div><dt>Bridges to pass under</dt><dd>" + bar("2em") + "</dd></div>" +
+      "<div><dt>Speed zones</dt><dd>" + bar("3.5em") + "</dd></div></dl>" +
+      '<a class="scf-cta" id="scf-unlock" href="' + esc(href) + '" target="_top">' + LOCK + "See boat time and bridges</a>" +
+      '<p class="scf-ctanote">Free. Add your email once, then check any Naples or Marco Island address.</p>';
+    $("scf-unlock").addEventListener("click", function (e) {
+      if (!embedded) return;
+      e.preventDefault();
+      tell({ type: "scf-gate", address: fullAddr(i), result: summary(i) });
+    });
+    canvas.setAttribute("aria-label", "Map of the boat route from " + fullAddr(i) + " through " + exitName(i) + " to the Gulf.");
+  }
+  // one line for Soline: what this address gets, in plain words
+  function summary(i) {
+    var s = D.homes.s[i];
+    if (s === 1) return "Gulf-front, no dock route";
+    if (s === 3) return "tidal water, route not mapped";
+    var info = routeBridgeInfo(i), nb = info.list.length, om = openMinutes(i);
+    return fmtMin(homeMinutes(i)) + " min to the Gulf through " + exitName(i) + " at " + cruise + " mph cruise, open water in " +
+      (om < 0.5 ? "0" : fmtMin(om)) + " min, " +
+      (nb ? nb + " bridge" + (nb > 1 ? "s" : "") + (info.low ? ", lowest " + plainClr(info.low) : "") : "no bridges");
+  }
+  function bridgeList(info) {
+    return '<ul class="scf-bridges" aria-label="Bridges on this route, from the dock out">' + info.list.map(function (it) {
+      var isLow = it.clr > 0 && it.clr === info.low && info.list.length > 1;
+      return "<li><span>" + esc(it.name) + (it.foot ? "<small>Footbridge</small>" : "") + "</span><b>" + (it.clr > 0 ? fmtClr(it.clr) : "Not published") +
+        (isLow ? '<em class="scf-tag">Lowest</em>' : "") + "</b></li>";
+    }).join("") + "</ul>";
+  }
+  function ctaHtml(i, label, note) {
+    var href = "#";
+    if (CONFIG.signupUrl) {
+      var s = D.homes.s[i], u = new URL(CONFIG.signupUrl, location.href);
+      u.searchParams.set("address", fullAddr(i));
+      if (s === 0) {
+        u.searchParams.set("minutes", fmtMin(homeMinutes(i))); u.searchParams.set("exit", exitName(i));
+        var inf = routeBridgeInfo(i); u.searchParams.set("bridges", inf.list.length);
+        if (inf.low) u.searchParams.set("clearance", plainClr(inf.low));
+      }
+      u.searchParams.set("water", ["gulf", "beach", "lake", "unmapped"][s]);
+      href = u.toString();
+    }
+    return '<a class="scf-cta" id="scf-cta" href="' + esc(href) + '" target="_top">' + label + '</a><p class="scf-ctanote" id="scf-ctanote">' + note + "</p>";
+  }
+  function buildLegend() {
+    var b = CONFIG.bins, labels = ["Under " + b[0] + " min", b[0] + " to " + b[1], b[1] + " to " + b[2], b[2] + " to " + b[3], b[3] + "+ min"];
+    keys.innerHTML = labels.map(function (l, k) { return '<li><span class="scf-sw" style="background:' + CONFIG.ramp[k] + '"></span>' + l + "</li>"; }).join("") +
+      '<li><span class="scf-sw scf-area" style="background:' + CONFIG.colors.lake + '"></span>Lake or pond, no boat access</li>' +
+      (locked() ? "" : '<li><span class="scf-sw scf-bridge"></span>Bridge on a route</li>');
+    legend.querySelector("p").textContent = "Boat time to the Gulf, at " + cruise + " mph in open water";
+  }
+
+  // ---------- selection ----------
+  function select(i, fromSearch) {
+    state.sel = i; state.mode = "route";
+    if (!fromSearch) input.value = fullAddr(i);
+    err.hidden = true; closeList(); cityBtn.hidden = false;
+    fit(routeBox(i), 46, 0.7); clampView(); invalidate();
+    showResult(i); animate(i);
+    if (gate.on && gate.open) tell({ type: "scf-lookup", address: fullAddr(i), result: summary(i) });
+  }
+  function applyGate(on, open) {
+    var was = locked(), known = gate.on;
+    gate.on = on; gate.open = open;
+    if (!D) return;
+    // a home picked before the host page answered still counts as a lookup
+    if (!known && on && open && state.sel >= 0) tell({ type: "scf-lookup", address: fullAddr(state.sel), result: summary(state.sel) });
+    if (was === locked()) return;
+    buildLegend(); invalidate();
+    if (state.sel < 0) { cityIntro(); return; }
+    showResult(state.sel);
+    if (D.homes.s[state.sel] === 0 && !state.anim) setChip(homeMinutes(state.sel));
+  }
+  function showCity() {
+    cancelAnim(); state.mode = "city"; state.sel = -1; chip.hidden = true; cityBtn.hidden = true;
+    fit(D.cityBox, 14); invalidate(); cityIntro();
+    canvas.setAttribute("aria-label", "Map of Naples and Marco Island waterways shaded by boat time to the Gulf");
+  }
+  function nearestHome(px, py) {
+    var w = toWorld(px, py), rad = 18 / state.view.s, best = -1, bd = rad * rad;
+    var gx = (w[0] / 200) | 0, gy = (w[1] / 200) | 0, reach = Math.ceil(rad / 200);
+    for (var dx = -reach; dx <= reach; dx++) for (var dy = -reach; dy <= reach; dy++) {
+      var b = D.grid.get((gx + dx) + "," + (gy + dy)); if (!b) continue;
+      for (var k = 0; k < b.length; k++) {
+        var i = b[k], d2 = Math.pow(D.homes.x[i] - w[0], 2) + Math.pow(D.homes.y[i] - w[1], 2);
+        if (d2 < bd) { bd = d2; best = i; }
+      }
+    }
+    return best;
+  }
+
+  // ---------- gestures: mouse drag, ctrl/cmd + wheel, two-finger touch ----------
+  var toastTimer = 0;
+  function hint(text) {
+    toast.textContent = text; toast.classList.add("scf-on");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toast.classList.remove("scf-on"); }, 1300);
+  }
+  function localXY(e) { var r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function tapAt(px, py) {
+    if (!D) return;
+    if (state.view.s >= DOT_S) {
+      var i = nearestHome(px, py);
+      if (i >= 0) select(i, false); else hint("Tap a home to see its route");
+      return;
+    }
+    animateZoom(px, py, 2.6);
+  }
+  var zoomAnim = 0;
+  function animateZoom(px, py, factor) {
+    if (!D) return;
+    var v = state.view, s0 = v.s, s1 = Math.max(minS, Math.min(maxS, s0 * factor)), w = toWorld(px, py), t0 = null;
+    if (Math.abs(s1 - s0) < 1e-9) { hint(factor > 1 ? "Fully zoomed in" : "Fully zoomed out"); return; }
+    function setZoom(sc) { v.s = sc; v.tx = px - w[0] * sc; v.ty = py + w[1] * sc; clampView(); }
+    cancelAnimationFrame(zoomAnim);
+    if (reduceMotion) { setZoom(s1); invalidate(); return; }
+    state.gesture = true;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var u = Math.min(1, (ts - t0) / 260), e = 1 - Math.pow(1 - u, 3);
+      setZoom(s0 * Math.pow(s1 / s0, e)); render();
+      if (u < 1) zoomAnim = requestAnimationFrame(step); else { zoomAnim = 0; state.gesture = false; invalidate(); }
+    }
+    zoomAnim = requestAnimationFrame(step);
+  }
+
+  var drag = null, lastTouch = 0;
+  canvas.addEventListener("mousedown", function (e) {
+    if (!D || e.button !== 0 || Date.now() - lastTouch < 800) return;
+    var p = localXY(e); drag = { x: p[0], y: p[1], tx: state.view.tx, ty: state.view.ty, moved: false };
+  });
+  window.addEventListener("mousemove", function (e) {
+    if (!drag) return;
+    var p = localXY(e), dx = p[0] - drag.x, dy = p[1] - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true; state.gesture = true; canvas.classList.add("scf-dragging");
+    state.view.tx = drag.tx + dx; state.view.ty = drag.ty + dy; clampView(); requestRender();
+  });
+  window.addEventListener("mouseup", function (e) {
+    if (!drag) return;
+    var d = drag; drag = null; state.gesture = false; canvas.classList.remove("scf-dragging");
+    if (d.moved) scheduleRebuild(); else { var p = localXY(e); tapAt(p[0], p[1]); }
+  });
+  canvas.addEventListener("wheel", function (e) {
+    if (!D) return;
+    if (!(e.ctrlKey || e.metaKey)) { hint(/Mac|iP/.test(navigator.platform) ? "Hold ⌘ and scroll to zoom" : "Hold Ctrl and scroll to zoom"); return; }
+    e.preventDefault();
+    var p = localXY(e); zoomAt(p[0], p[1], Math.exp(-e.deltaY * 0.0022)); requestRender();
+  }, { passive: false });
+
+  var pinch = null, tap = null;
+  function tpos(t) { var r = canvas.getBoundingClientRect(); return [t.clientX - r.left, t.clientY - r.top]; }
+  canvas.addEventListener("touchstart", function (e) {
+    if (!D) return;
+    lastTouch = Date.now();
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      var a = tpos(e.touches[0]), b = tpos(e.touches[1]);
+      var mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s: state.view.s, w: toWorld(mid[0], mid[1]) };
+      tap = null; state.gesture = true;
+    } else if (e.touches.length === 1) {
+      var p = tpos(e.touches[0]); tap = { x: p[0], y: p[1], t: Date.now(), moved: false };
+    }
+  }, { passive: false });
+  canvas.addEventListener("touchmove", function (e) {
+    if (pinch && e.touches.length === 2) {
+      e.preventDefault();
+      var a = tpos(e.touches[0]), b = tpos(e.touches[1]), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      var s = Math.max(minS, Math.min(maxS, pinch.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d));
+      state.view.s = s; state.view.tx = mid[0] - pinch.w[0] * s; state.view.ty = mid[1] + pinch.w[1] * s;
+      clampView(); requestRender();
+    } else if (tap && e.touches.length === 1) {
+      var p = tpos(e.touches[0]);
+      if (!tap.moved && Math.hypot(p[0] - tap.x, p[1] - tap.y) > 10) { tap.moved = true; hint("Use two fingers to move the map"); }
+    }
+  }, { passive: false });
+  canvas.addEventListener("touchend", function (e) {
+    lastTouch = Date.now();
+    if (pinch && e.touches.length < 2) { pinch = null; state.gesture = false; scheduleRebuild(); return; }
+    if (tap && e.touches.length === 0) {
+      var t = tap; tap = null;
+      if (!t.moved && Date.now() - t.t < 500) { e.preventDefault(); tapAt(t.x, t.y); }
+    }
+  }, { passive: false });
+
+  $("scf-zin").addEventListener("click", function () { animateZoom(W / 2, H / 2, 2); });
+  $("scf-zout").addEventListener("click", function () { animateZoom(W / 2, H / 2, 0.5); });
+  cityBtn.addEventListener("click", showCity);
+  canvas.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+
+  // ---------- search ----------
+  var matches = [], active = -1;
+  function search(q) {
+    var qt = tokens(q); if (!qt.length) return [];
+    var h = D.homes, out = [];
+    for (var i = 0; i < h.n && out.length < 400; i++) {
+      var at = h.tok[i], p = 0, k = 0;
+      while (k < qt.length && p < at.length) { if (at[p].indexOf(qt[k]) === 0) k++; p++; }
+      if (k === qt.length) out.push(i);
+    }
+    var first = qt[0];
+    out.sort(function (a, b) {
+      var ea = h.tok[a][0] === first ? 0 : 1, eb = h.tok[b][0] === first ? 0 : 1;
+      return ea - eb || h.a[a].length - h.a[b].length || (h.a[a] < h.a[b] ? -1 : 1);
+    });
+    return out.slice(0, 8);
+  }
+  function tag(i) { var s = D.homes.s[i]; return s === 0 ? (locked() ? "Gulf access" : fmtMin(homeMinutes(i)) + " min") : s === 1 ? "Gulf-front" : "Not mapped"; }
+  function renderList() {
+    if (!matches.length) { closeList(); return; }
+    list.innerHTML = matches.map(function (i, k) {
+      return '<li class="scf-opt" role="option" id="scf-opt-' + k + '" aria-selected="' + (k === active) + '" data-i="' + i + '"><span>' +
+        esc(D.homes.a[i]) + " <small>" + esc(city(i)) + "</small></span><small>" + esc(tag(i)) + "</small></li>";
+    }).join("");
+    list.hidden = false; input.setAttribute("aria-expanded", "true");
+    if (active >= 0) input.setAttribute("aria-activedescendant", "scf-opt-" + active); else input.removeAttribute("aria-activedescendant");
+  }
+  function closeList() { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); active = -1; }
+  input.addEventListener("input", function () { if (!D) return; err.hidden = true; matches = search(input.value); active = -1; renderList(); });
+  input.addEventListener("keydown", function (e) {
+    if (list.hidden) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); active = (active + 1) % matches.length; renderList(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); active = (active - 1 + matches.length) % matches.length; renderList(); }
+    else if (e.key === "Escape") closeList();
+    else if (e.key === "Enter" && active >= 0) { e.preventDefault(); input.value = fullAddr(matches[active]); select(matches[active], true); }
+  });
+  list.addEventListener("mousedown", function (e) { e.preventDefault(); });
+  list.addEventListener("click", function (e) {
+    var li = e.target.closest(".scf-opt"); if (!li) return;
+    var i = +li.getAttribute("data-i"); input.value = fullAddr(i); select(i, true);
+  });
+  input.addEventListener("blur", function () { setTimeout(closeList, 120); });
+  $("scf-form").addEventListener("submit", function (e) {
+    e.preventDefault(); if (!D) return;
+    var m = search(input.value);
+    if (m.length) { input.value = fullAddr(m[0]); select(m[0], true); input.blur(); }
+    else {
+      err.textContent = "We could not find that address on tidal water. Try the house number and street, like 1234 Gordon Dr. Homes on lakes and ponds have no boat access, so they are not on this map.";
+      err.hidden = false; input.focus();
+    }
+  });
+
+  // ---------- boot ----------
+  // an address to open with: from this page's link, or handed over by the host page
+  var asked = new URLSearchParams(location.search).get("address") || "", askedDone = false;
+  function pickAsked() {
+    if (askedDone || !asked || !D) return;
+    askedDone = true;
+    if (state.sel >= 0) return;
+    input.value = asked; var m = search(asked); if (m.length) select(m[0], false);
+  }
+  window.addEventListener("message", function (e) {
+    var m = e.data;
+    if (!embedded || e.source !== window.parent || !m || m.type !== "scf-state") return;
+    if (m.address && !asked) asked = String(m.address);
+    applyGate(!!m.gate, !!m.unlocked);
+    pickAsked();
+  });
+  tell({ type: "scf-ready" });
+  function postHeight() { if (window.parent !== window) window.parent.postMessage({ type: "scf-height", height: Math.ceil(root.getBoundingClientRect().height) + 8 }, "*"); }
+  if (window.ResizeObserver) { new ResizeObserver(function () { resize(); }).observe(wrap); new ResizeObserver(postHeight).observe(root); }
+  window.addEventListener("resize", resize);
+  resize(); cityIntro();
+  fetch(CONFIG.dataUrl).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (raw) {
+    D = decode(raw); computeTimes();
+    W = 0; resize();
+    loading.hidden = true; legend.hidden = false; buildLegend(); showCity();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { invalidate(); });
+    pickAsked();
+    postHeight();
+  }).catch(function () { loading.innerHTML = "<span>The map did not load. Refresh the page to try again.</span>"; });
+})();
+</script>
+</body>
+</html>
