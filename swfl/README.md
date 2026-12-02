@@ -66,9 +66,50 @@ It opens `/boat-time?address=…`.
   under "Earlier guides" (the list is in `blog.src.js`), and their old addresses here, `/post/<slug>`, 301-redirect
   to the same post on southcapeflorida.com. A new post must never reuse one of those 38 slugs, or the redirect
   will hide it.
+- The blog home's SEO is set in the blog builder (Blog Home page > SEO): title "Southwest Florida Waterfront Blog |
+  Soline Jellerson", the description below, the social image above, canonical `https://solinesellsswfl.com/blog`.
+  Description: "Area comparisons and waterfront guides for Naples, Marco Island, Bonita Springs, Fort Myers and
+  Sanibel, from Soline Jellerson."
+
+Fields for posting to this blog (the weekly blog agent):
+
+| Field | Value |
+|---|---|
+| `blogId` | `S8h8JR488ACSGQ0PQGtG` |
+| `author` | `698a687f9a341356a2b5de6d` (Soline Jellerson) |
+| `categories` | `["6b10936934c02899963e3cbd"]` (Southwest Florida Areas, `/blog/category/swfl-areas`) |
+| `canonicalLink` | `https://solinesellsswfl.com/post/<urlSlug>` |
+| `rawHTML` | The post body as HTML, not markdown |
+
+Authors and categories are shared across the sub-account. The other category, `698a680bb8cea695c8e6eb41`
+(Relocation to Southwest Florida), holds the earlier Cape Coral posts. Don't use it here.
+
+## Domain setup in GHL
+
+- solinesellsswfl.com serves this website and its blog. The default page (the root) is Home, and
+  `www.solinesellsswfl.com/*` redirects to the root.
+- Domain > Manage > Connected Products: the default page, `robots.txt` and `llms.txt`. The XML sitemap is made from
+  the domain's ⋮ menu > XML Sitemap. It lists the six pages and the blog home, and GHL adds blog posts as they go
+  live.
+- DNS records in GHL: the Google Search Console TXT record and the Bing CNAME record. The mail records are
+  unchanged.
+- Until launch the whole domain forwarded to southcapeflorida.com. These old addresses now 301-redirect
+  (Settings > Domains & URL Redirects > URL Redirects):
+
+| Old path | Goes to |
+|---|---|
+| `/post/<slug>` (the 38 earlier posts) | `https://southcapeflorida.com/post/<slug>` |
+| `/southwest-florida-real-estate` (the old blog home) | `https://solinesellsswfl.com/blog` |
+| `/open-water`, `/1150-se-36th-st`, `/1425-nw-41st-pl`, `/2237-nw-6th-st`, `/1621-se-19th-ln` | The same path on southcapeflorida.com |
+
+- The old blog's category and author pages (`/southwest-florida-real-estate/...`) return 404. There's nothing
+  to point them to.
+- Unlinked from the domain at launch, still in GHL and easy to relink: the website "Real Estate Seller-003-1.2.w"
+  and the funnels "Real Estate" and "Real Estate Services".
 
 ## Still to come
 
 - The Naples listing page, published the day the listing is in the MLS, then its card at the top of "Homes I'm representing"
+- A look at the post page with the first real post (`blog.css` styles GHL's post template, which has no posts to show yet)
 
 The site shows the Bonita Springs office (3409 Pelican Landing Pkwy #1), as on the French site.
