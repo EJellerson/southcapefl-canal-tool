@@ -1,0 +1,311 @@
+"""Route every waterfront parcel in a region to the Gulf through its tidal water, at posted speeds.
+
+    python3 pipeline/coast_route.py naples costs    # fastest-time field from the passes (no parcels needed)
+    python3 pipeline/coast_route.py naples tree     # docks, route tree and per-parcel results
+
+Each route leaves through one of the region's passes (region.py). The search minimizes travel time with
+these default speeds, then stores every route segment with its speed class so the page can recompute times
+with a visitor's own cruise speed:
+
+  class  water                                         mph (default)
+  0      idle-speed zone                               5
+  1      slow-speed zone                               6.5
+  2      unposted canal or creek (narrower than open)  6.5  (counted as slow speed)
+  3      20 mph zone                                   20, or cruise if lower
+  4      25 mph zone                                   25, or cruise if lower
+  5      30 mph zone (marked channels)                 30, or cruise if lower
+  6      unposted open water                           cruise (25)
+
+A segment is also flagged when it runs through open water (coast_raster.py), which gives each route its
+"open water" milestone. Zones come from FWC's state manatee protection rule; local zones and posted signs
+can be stricter.
+
+Inputs : out/<region>/water.npy, open.npy, zone.npy, crossing_ids.npy, crossings.json,
+         data/<region>_parcels.parquet (tree step: one row per parcel, columns addr, zip, geometry)
+Outputs: out/<region>/mcp_*.npy (costs step); tree.json, parcel_results.parquet (tree step)
+"""
+import json
+import sys
+from collections import defaultdict
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from pyproj import Transformer
+from rasterio import features
+from scipy import ndimage
+from shapely.geometry import LineString
+from skimage.graph import MCP_Geometric
+
+import region
+
+MPH = [5.0, 6.5, 6.5, 20.0, 25.0, 30.0, 25.0]
+CRUISE = 25.0
+CLASS_NAMES = ["idle", "slow", "canal", "20 mph", "25 mph", "30 mph", "open"]
+DOCK_MAX_M = 12.0     # a parcel within this distance of tidal water has a dock frontage
+GULF_MAX_M = 150.0    # Gulf-front parcels: the beach lies between the lot and the water
+SIMPLIFY_M = 3.0
+MIN_RUN = 3           # class runs shorter than this many cells take the class before them
+
+
+def speeds(cruise=CRUISE):
+    s = [min(m, cruise) if k >= 3 else m for k, m in enumerate(MPH)]
+    s[6] = cruise
+    return np.array(s)
+
+
+def classes(rg):
+    """Speed class per cell (255 = not navigable) and the open-water flag."""
+    water = np.load(f"{rg.out}/water.npy")
+    openw = np.load(f"{rg.out}/open.npy")
+    zone = np.load(f"{rg.out}/zone.npy")
+    inner = water == 1
+    cls = np.full(water.shape, 255, np.uint8)
+    for z, k in ((1, 0), (2, 1), (3, 3), (4, 4), (5, 5)):
+        cls[inner & (zone == z)] = k
+    unposted = inner & (zone == 0)
+    cls[unposted & ~openw] = 2
+    cls[unposted & openw] = 6
+    return water, openw, cls
+
+
+def gates(rg, water):
+    """Gulf cells touching inner water at the region's passes, with the pass index of each."""
+    to_utm = Transformer.from_crs(4326, 26917, always_xy=True)
+    edge = (water == 2) & ndimage.binary_dilation(water == 1, structure=np.ones((3, 3), bool))
+    rr, cc = np.nonzero(edge)
+    x, y = rg.x0 + (cc + 0.5) * rg.res, rg.y1 - (rr + 0.5) * rg.res
+    which = np.full(len(rr), -1)
+    best = np.full(len(rr), np.inf)
+    for i, (name, lon, lat, rad) in enumerate(rg.passes):
+        px, py = to_utm.transform(lon, lat)
+        d = np.hypot(x - px, y - py)
+        m = (d <= rad) & (d < best)
+        which[m], best[m] = i, d[m]
+    keep = which >= 0
+    return rr[keep], cc[keep], which[keep]
+
+
+def costs(rg):
+    water, openw, cls = classes(rg)
+    rr, cc, which = gates(rg, water)
+    names = [p[0] for p in rg.passes]
+    print("gate cells per pass:", {n: int((np.array(names)[which] == n).sum()) for n in dict.fromkeys(names)})
+    nav = cls < 255
+    nav[rr, cc] = True
+    cls[rr, cc] = 6
+    sec_per_cell = rg.res / (speeds()[np.minimum(cls, 6)] * 0.44704)    # MCP steps are in cells
+    inner = ndimage.distance_transform_edt(nav)
+    cost = np.full(water.shape, np.inf)
+    cost[nav] = sec_per_cell[nav] * (1.0 + 0.6 / (1.0 + inner[nav]))   # mild pull toward mid-channel
+    del inner, sec_per_cell
+    mcp = MCP_Geometric(cost, fully_connected=True)
+    cum, tb = mcp.find_costs(np.stack([rr, cc], 1).tolist())
+    reach = np.isfinite(cum) & (water == 1)
+    print(f"inner tidal cells reached from the passes: {reach.sum() / (water == 1).sum():.1%}")
+    np.save(f"{rg.out}/mcp_cum.npy", cum.astype(np.float32))
+    np.save(f"{rg.out}/mcp_tb.npy", tb.astype(np.int8))
+    np.save(f"{rg.out}/mcp_offsets.npy", np.asarray(mcp.offsets))
+    np.save(f"{rg.out}/mcp_gates.npy", np.stack([rr, cc, which], 1))
+    m = cum[reach] / 60
+    print("minutes to the Gulf over inner tidal cells (pulled cost):",
+          {q: round(float(np.percentile(m, q)), 1) for q in (10, 50, 90, 99)})
+
+
+def walk(starts, tb, offsets, W):
+    """Parent of every cell on the routes from starts back to a gate (-1 at the gate)."""
+    tbf = tb.ravel()
+    parent = {}
+    for s in starts:
+        pos = int(s)
+        while pos not in parent:
+            k = tbf[pos]
+            if k < 0:
+                parent[pos] = -1
+                break
+            r, c = divmod(pos, W)
+            nxt = (r - int(offsets[k][0])) * W + (c - int(offsets[k][1]))
+            parent[pos] = nxt
+            pos = nxt
+    return parent
+
+
+def build_tree(rg, starts, tb, offsets, key, xids):
+    """Simplified route tree. A vertex starts a segment of one speed class and open-water state."""
+    W = rg.W
+    parent = walk(starts, tb, offsets, W)
+    kf = key.ravel()
+    nodes = np.fromiter(parent.keys(), np.int64)
+    ckey = {int(n): int(kf[n]) for n in nodes}
+    # smooth flicker: along each chain, a class run shorter than MIN_RUN cells takes its parent's class
+    nchild = defaultdict(int)
+    for n, p in parent.items():
+        if p >= 0:
+            nchild[p] += 1
+    leaves = [n for n in parent if nchild[n] == 0]
+    for leaf in leaves:
+        chain = [leaf]
+        while parent[chain[-1]] >= 0:
+            chain.append(parent[chain[-1]])
+        i = 0
+        while i < len(chain):
+            j = i
+            while j + 1 < len(chain) and ckey[chain[j + 1]] == ckey[chain[i]]:
+                j += 1
+            if j - i + 1 < MIN_RUN and j + 1 < len(chain):
+                for t in range(i, j + 1):
+                    ckey[chain[t]] = ckey[chain[j + 1]]
+            i = j + 1
+    keep = set(int(s) for s in starts) | {n for n, p in parent.items() if p < 0} | \
+        {n for n, k in nchild.items() if k >= 2} | \
+        {p for n, p in parent.items() if p >= 0 and ckey[n] != ckey[p]}
+    order = sorted(keep)
+    vid = {n: i for i, n in enumerate(order)}
+    vx, vy = rg.xy(np.array(order, dtype=np.int64))
+    verts = [[float(x), float(y)] for x, y in zip(vx, vy)]
+    vpar = [-1] * len(verts)
+    vkey = [ckey[n] for n in order]
+    vbr = {}
+    xflat = xids.ravel()
+    for n in order:
+        if parent[n] < 0:
+            continue
+        chain = [n]
+        p = parent[n]
+        while p not in keep:
+            chain.append(p)
+            p = parent[p]
+        chain.append(p)
+        hit = np.unique(xflat[np.array(chain[:-1], dtype=np.int64)])
+        hit = [int(h) - 1 for h in hit if h > 0]
+        if hit:
+            vbr[vid[n]] = hit
+        xs, ys = rg.xy(np.array(chain, dtype=np.int64))
+        line = LineString(list(zip(xs, ys))).simplify(SIMPLIFY_M, preserve_topology=False)
+        prev = vid[n]
+        for (x, y) in list(line.coords)[1:-1]:
+            verts.append([x, y])
+            vpar.append(-1)
+            vkey.append(vkey[vid[n]])
+            vpar[prev] = len(verts) - 1
+            prev = len(verts) - 1
+        vpar[prev] = vid[p]
+    # cumulative distance and default-speed time to the Gulf
+    sp = speeds() * 0.44704
+    vdist, vtime = [None] * len(verts), [None] * len(verts)
+    for i in range(len(verts)):
+        stack, j = [], i
+        while vdist[j] is None and vpar[j] >= 0:
+            stack.append(j)
+            j = vpar[j]
+        if vdist[j] is None:
+            vdist[j], vtime[j] = 0.0, 0.0
+        while stack:
+            k = stack.pop()
+            px, py = verts[vpar[k]]
+            seg = float(np.hypot(verts[k][0] - px, verts[k][1] - py))
+            vdist[k] = vdist[vpar[k]] + seg
+            vtime[k] = vtime[vpar[k]] + seg / sp[vkey[k] & 7]
+    return verts, vpar, vkey, vdist, vtime, vid, parent, vbr
+
+
+def tree(rg):
+    water, openw, cls = classes(rg)
+    cum = np.load(f"{rg.out}/mcp_cum.npy")
+    tb = np.load(f"{rg.out}/mcp_tb.npy")
+    offsets = np.load(f"{rg.out}/mcp_offsets.npy")
+    g = np.load(f"{rg.out}/mcp_gates.npy")
+    xids = np.load(f"{rg.out}/crossing_ids.npy")
+    key = np.minimum(cls, 6).astype(np.uint8) + np.where(openw, 8, 0).astype(np.uint8)
+    key[g[:, 0], g[:, 1]] = 6 + 8
+
+    parcels = gpd.read_parquet(f"data/{rg.key}_parcels.parquet")
+    parcels = parcels[parcels.geometry.notna()].reset_index(drop=True)
+    lab = features.rasterize(((geo, i + 1) for i, geo in enumerate(parcels.geometry)), out_shape=(rg.H, rg.W),
+                             transform=rg.transform, fill=0, all_touched=False, dtype="int32")
+    rr, cc = np.nonzero(lab)
+    pid = lab[rr, cc] - 1
+    del lab
+
+    inner = water == 1
+    dist, (ir, ic) = ndimage.distance_transform_edt(~inner, return_indices=True)
+    d = dist[rr, cc] * rg.res
+    m = d <= DOCK_MAX_M
+    tr, tc = ir[rr[m], cc[m]], ic[rr[m], cc[m]]
+    del dist, ir, ic
+    df = pd.DataFrame({"pid": pid[m], "flat": tr * rg.W + tc, "cost": cum[tr, tc].astype(float),
+                       "open": openw[tr, tc], "d": d[m]})
+    df = df.sort_values(["pid", "cost", "d"]).drop_duplicates("pid")
+    gd = ndimage.distance_transform_edt(water != 2) * rg.res
+    gulf_pids = np.unique(pid[gd[rr, cc] <= GULF_MAX_M])
+    del gd
+    od = ndimage.distance_transform_edt(water != 3) * rg.res
+    other_pids = np.unique(pid[od[rr, cc] <= DOCK_MAX_M])
+    del od
+
+    routed = df[np.isfinite(df.cost)]
+    verts, vpar, vkey, vdist, vtime, vid, parent, vbr = build_tree(rg, routed.flat.values, tb, offsets, key, xids)
+
+    # each root is a gate cell: name it by its pass
+    gate_pass = {int(r) * rg.W + int(c): int(w) for r, c, w in g}
+    names = list(dict.fromkeys(p[0] for p in rg.passes))
+    root_name = {vid[f]: names.index(rg.passes[gate_pass[f]][0]) for f in vid if parent[f] < 0}
+
+    res = parcels.drop(columns="geometry").copy()
+    res["status"] = "dry"
+    res.loc[res.index.isin(other_pids), "status"] = "lake"
+    res.loc[res.index.isin(gulf_pids), "status"] = "gulf"
+    sd = df.set_index("pid")
+    res.loc[sd.index, "status"] = np.where(np.isfinite(sd.cost), "route", "unreached")
+    res["vertex"] = -1
+    rv = routed.set_index("pid")
+    res.loc[rv.index, "vertex"] = [vid[int(f)] for f in rv.flat]
+    res["meters"] = np.nan
+    res.loc[rv.index, "meters"] = [vdist[vid[int(f)]] for f in rv.flat]
+    res["minutes"] = np.nan
+    res.loc[rv.index, "minutes"] = [vtime[vid[int(f)]] / 60 for f in rv.flat]
+
+    def root_of(v):
+        while vpar[v] >= 0:
+            v = vpar[v]
+        return v
+
+    def first_open(v):
+        """Minutes from v to where the route first enters open water (0 if it starts there)."""
+        t0 = vtime[v]
+        while v >= 0 and not (vkey[v] & 8):
+            v = vpar[v]
+        return (t0 - vtime[v]) / 60 if v >= 0 else np.nan
+
+    def nbridges(v):
+        seen = set()
+        while v >= 0:
+            seen.update(vbr.get(v, []))
+            v = vpar[v]
+        return len(seen)
+
+    res["exit"] = None
+    res.loc[rv.index, "exit"] = [names[root_name[root_of(vid[int(f)])]] for f in rv.flat]
+    res["open_min"] = np.nan
+    res.loc[rv.index, "open_min"] = [first_open(vid[int(f)]) for f in rv.flat]
+    res["bridges"] = -1
+    res.loc[rv.index, "bridges"] = [nbridges(vid[int(f)]) for f in rv.flat]
+    cent = parcels.geometry.representative_point()
+    res["hx"], res["hy"] = cent.x.values, cent.y.values
+    res.to_parquet(f"{rg.out}/parcel_results.parquet")
+    json.dump({"origin": [rg.x0, rg.y0], "verts": [[round(x - rg.x0, 1), round(y - rg.y0, 1)] for x, y in verts],
+               "parent": vpar, "key": vkey, "dist": [round(v, 1) for v in vdist],
+               "roots": {str(k): v for k, v in root_name.items()}, "names": names,
+               "bridges": {str(k): v for k, v in vbr.items()}},
+              open(f"{rg.out}/tree.json", "w"))
+    print(res.status.value_counts().to_string())
+    r = res[res.status == "route"]
+    print("minutes to the Gulf:", r.minutes.describe(percentiles=[.1, .25, .5, .75, .9]).round(1).to_dict())
+    print("minutes to open water:", r.open_min.describe(percentiles=[.1, .25, .5, .75, .9]).round(1).to_dict())
+    print("exits:", r.exit.value_counts().to_dict())
+    print("bridges on route:", r.bridges.value_counts().sort_index().head(8).to_dict(), "| verts:", len(verts))
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    {"costs": costs, "tree": tree}[args[1] if len(args) > 1 else "costs"](region.get(args[0] if args else "naples"))
