@@ -10,10 +10,14 @@ Custom Code elements, and the CSS and JS load from GitHub Pages.
 | `head.html` | GHL site head code (fonts, `sw.css`, `sw.js`) |
 | `home.html` | Home page, one full-width Custom Code element |
 | `sw.css` | Styles. Every class starts with `sw-`, and the resets carry no specificity, so nothing leaks into GHL's own CSS |
-| `sw.js` | Menu, area matcher, boat-time address box, lead forms. Vanilla JS; pages read fine without it |
+| `sw.js` | Menu, area matcher, boat-time address box, the boat-time map's email gate, lead forms. Vanilla JS; pages read fine without it |
+| `build_pages.py` | Writes the subpages below from `home.html`'s header and footer |
+| `boat-time.html`, `book.html`, `privacy.html`, `terms.html`, `accessibility.html` | Subpage bodies (generated) |
+| `tool/index.html`, `tool/naples.json` | The Naples and Marco Island boat-time map, embedded on `/boat-time` |
 
-This branch stays off `main` until launch, because `main` feeds the live Cape Coral site. `sw.css` and `sw.js`
-are served from `https://ejellerson.github.io/southcapefl-canal-tool/swfl/` once it merges.
+Everything here is served from `https://ejellerson.github.io/southcapefl-canal-tool/swfl/`. Nothing in this folder
+is used by the Cape Coral site, so changes here can't break southcapeflorida.com. `naples.json` comes from
+`pipeline/coast_export.py naples`.
 
 ## Home page settings in GHL
 
@@ -29,18 +33,18 @@ thank-you shown in place. The form names tell the workflows which site a lead ca
 |---|---|
 | `SWFL contact` | name, email, phone, interest, area, message, sms_consent |
 | `SWFL valuation` | address, email, phone |
+| `swfl-boat-time-map` | unlock: email, phone, sms_consent, boat_time_address, boat_time_homes, boat_time_link; lookup log: email, boat_time_address, boat_time_homes |
+| `swfl-homes-like-this` | email, phone, boat_time_address, homes_request |
+
+The boat-time forms reuse the Cape Coral site's contact fields (`boat_time_address`, `boat_time_homes`,
+`boat_time_link`, `homes_request`) but have their own names, so the two sites' workflows never mix.
 
 The boat-time address box is not a form (on purpose: GHL would turn every typed address into a blank contact).
 It opens `/boat-time?address=…`.
 
-## Pages still to build
+## Still to come
 
-- `/boat-time`: the Naples and Marco Island boat-time tool (waits on the Collier parcels)
-- `/book` (calendar), `/privacy`, `/terms`, `/accessibility`, and the blog page for the new blog ID
+- The blog page for the site's own blog ID
 - The Naples listing page, published the day the listing is in the MLS, then its card at the top of "Homes I'm representing"
 
-## To confirm before launch
-
-- Office address: the Bonita Springs office (3409 Pelican Landing Pkwy #1) is the one on the French site. The Cape
-  Coral site shows the Del Prado office.
-- Listing cards: the four current Cape Coral listings, linking to their pages on southcapeflorida.com.
+The site shows the Bonita Springs office (3409 Pelican Landing Pkwy #1), as on the French site.

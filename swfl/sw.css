@@ -164,6 +164,45 @@ textarea.sw-input{min-height:120px;resize:vertical}
   font-size:14px;color:var(--sw-label)}
 .sw-legal a{margin-left:auto;text-decoration:none}
 
+/* subpages: boat-time map, booking calendar, legal text */
+.sw-sub{padding:64px 0 24px}
+.sw-sub .sw-h1{font-size:clamp(38px,5vw,60px)}
+.sw-tool{display:block;width:100%;min-height:900px;border:0}
+.sw-book-frame{display:block;width:100%;min-height:720px;border:0}
+.sw-legal-body{max-width:760px}
+.sw-legal-body h2{margin-top:36px;font-family:var(--sw-serif);font-weight:400;font-size:28px;line-height:1.2}
+.sw-legal-body p{margin-top:12px;color:var(--sw-body)}
+.sw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* boat-time email gate: dialogs on the /boat-time page */
+.sw-gate{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:0;border:0;border-radius:20px;
+  background:var(--sw-paper);color:var(--sw-ink);box-shadow:0 24px 64px rgba(15,39,48,.28)}
+.sw-gate::backdrop{background:rgba(15,39,48,.55)}
+.sw-gate-form{position:relative;display:grid;gap:16px;padding:32px 28px 24px}
+.sw-gate-x{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;
+  background:transparent;color:var(--sw-body);cursor:pointer}
+.sw-gate-x:hover{background:var(--sw-bg);color:var(--sw-ink)}
+.sw-gate-h{font-family:var(--sw-serif);font-weight:400;font-size:30px;line-height:1.15;padding-right:40px}
+.sw-gate-p{color:var(--sw-body);font-size:16px;line-height:1.55}
+.sw-gate-for{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--sw-bg);font-weight:600;font-size:15px;line-height:1.4}
+.sw-gate-for small{display:block;margin-top:2px;font-weight:500;color:var(--sw-body)}
+.sw-gate-go{width:100%}
+.sw-gate-fine{font-size:13px;color:var(--sw-label);text-align:center}
+.sw-gate-fine a{color:inherit;text-underline-offset:3px}
+.sw-opt{font-weight:500;color:var(--sw-label)}
+.sw-check[hidden],.sw-homes-ask[hidden],.sw-homes-done[hidden]{display:none}
+.sw-homes-ask,.sw-homes-done{display:grid;gap:16px}
+.sw-homes-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sw-gate-back{justify-self:center;border:0;background:none;padding:8px;font:inherit;font-weight:600;color:var(--sw-accent);
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sw-gate-status{margin:0 0 16px;font-size:15px;color:var(--sw-body)}
+.sw-gate-status b{color:var(--sw-ink);word-break:break-all}
+.sw-gate-reset{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--sw-accent);text-decoration:underline;
+  text-underline-offset:3px;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.sw-gate[open]{animation:sw-gate-in .22s var(--sw-ease)}}
+@keyframes sw-gate-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:480px){.sw-homes-row{grid-template-columns:1fr}}
+
 @media (max-width:1100px){
   .sw-areas{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sw-cards{grid-template-columns:minmax(0,1fr)}
