@@ -10,10 +10,11 @@ Custom Code elements, and the CSS and JS load from GitHub Pages.
 | `head.html` | GHL site head code (fonts, `sw.css`, `sw.js`) |
 | `home.html` | Home page, one full-width Custom Code element |
 | `sw.css` | Styles. Every class starts with `sw-`, and the resets carry no specificity, so nothing leaks into GHL's own CSS |
-| `sw.js` | Menu, area matcher, boat-time address box, the boat-time map's email gate, lead forms. Vanilla JS; pages read fine without it |
+| `sw.js` | Menu, hero video pause, area matcher, boat-time address box, boat time by area, photo strip pause, the boat-time map's email gate, lead forms. Vanilla JS; pages read fine without it |
 | `build_pages.py` | Writes the subpages below and `blog.js` from `home.html`'s header and footer |
 | `boat-time.html`, `book.html`, `privacy.html`, `terms.html`, `accessibility.html` | Subpage bodies (generated) |
 | `tool/index.html`, `tool/naples.json` | The Naples and Marco Island boat-time map, embedded on `/boat-time` |
+| `area_stats.py` | Prints the home page's "Boat time by area" buttons from `tool/naples.json` (typical ride, middle half, share with no bridge, main pass, per ZIP code). Rerun and paste them in when the map data is rebuilt |
 | `assets/og-image.jpg` | Social share image (1200 x 630, the Sanibel lighthouse photo), set as each page's image in GHL's SEO settings |
 | `blog-head.html` | Head tracking code of the site's GHL blog (see "Blog" below) |
 | `blog.css` | The site's look for GHL's blog pages, loaded after `sw.css` |
@@ -22,6 +23,21 @@ Custom Code elements, and the CSS and JS load from GitHub Pages.
 Everything here is served from `https://ejellerson.github.io/southcapefl-canal-tool/swfl/`. Nothing in this folder
 is used by the Cape Coral site, so changes here can't break southcapeflorida.com. `naples.json` comes from
 `pipeline/coast_export.py naples`.
+
+The home page does use some of the Cape Coral site's files in `site/assets/`: the Sanibel boat video (`hero-wide.mp4`,
+`hero-tall.mp4` and its still, `hero-wide.jpg`), Soline's portrait (`luxury-portrait.webp`), the two faces, the boat-day
+photos and the listing photos. Keep those in place.
+
+## Home page
+
+In order: the Sanibel boat video (full width, with a pause button; a still photo for visitors who ask for reduced motion),
+the proof row (Zillow, TF1's 50' Inside, bilingual), how the areas compare, "Which coast fits you?", boat time with the
+area numbers, Meet Soline (her portrait, a short bio and the TF1 segment), client reviews, Life on the water, listings
+(a private-search offer for Naples, Bonita, Marco and Fort Myers first, then her current listings), selling with the
+valuation form, and the contact form.
+
+Naples, Bonita Springs, Marco Island and Fort Myers lead everywhere on this site. Cape Coral comes after them, always with
+a link to southcapeflorida.com.
 
 ## Page settings in GHL
 
