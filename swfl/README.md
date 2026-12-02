@@ -14,15 +14,25 @@ Custom Code elements, and the CSS and JS load from GitHub Pages.
 | `build_pages.py` | Writes the subpages below from `home.html`'s header and footer |
 | `boat-time.html`, `book.html`, `privacy.html`, `terms.html`, `accessibility.html` | Subpage bodies (generated) |
 | `tool/index.html`, `tool/naples.json` | The Naples and Marco Island boat-time map, embedded on `/boat-time` |
+| `assets/og-image.jpg` | Social share image (1200 x 630, the Sanibel lighthouse photo), set as each page's image in GHL's SEO settings |
 
 Everything here is served from `https://ejellerson.github.io/southcapefl-canal-tool/swfl/`. Nothing in this folder
 is used by the Cape Coral site, so changes here can't break southcapeflorida.com. `naples.json` comes from
 `pipeline/coast_export.py naples`.
 
-## Home page settings in GHL
+## Page settings in GHL
 
-- Title: `Soline Jellerson | Southwest Florida Waterfront Real Estate`
-- Description: `Naples, Marco Island, Bonita Springs, Fort Myers, Sanibel and Cape Coral waterfront homes with Soline Jellerson, REALTOR®, in English or French.`
+Website "Soline Jellerson, Southwest Florida". Every page's social image is
+`https://ejellerson.github.io/southcapefl-canal-tool/swfl/assets/og-image.jpg`.
+
+| Path | Page | SEO title | SEO description |
+|---|---|---|---|
+| `/` | Home | Soline Jellerson \| Southwest Florida Waterfront Real Estate | Naples, Marco Island, Bonita Springs, Fort Myers, Sanibel and Cape Coral waterfront homes with Soline Jellerson, REALTOR®, in English or French. |
+| `/boat-time` | Boat time | Naples and Marco Island Boat Times to the Gulf \| Soline Jellerson | Search a Naples or Marco Island waterfront address to see its route through the pass to the Gulf, the speed zones and every bridge. |
+| `/book` | Book a call | Book a Free Call \| Soline Jellerson, Southwest Florida | A free 30-minute call with Soline Jellerson about buying or selling on the water in Southwest Florida. Phone or video, in English or French. |
+| `/privacy` | Privacy | Privacy Policy \| Soline Jellerson, Southwest Florida | How solinesellsswfl.com collects and uses your information, including text messages and the boat-time map. |
+| `/terms` | Terms | Terms of Use \| Soline Jellerson, Southwest Florida | Terms for using solinesellsswfl.com, including listing information, boat-time estimates and bridge clearances. |
+| `/accessibility` | Accessibility | Accessibility \| Soline Jellerson, Southwest Florida | How solinesellsswfl.com works toward WCAG 2.1 AA, and how to reach Soline if anything on the site is hard to use. |
 
 ## Forms
 
