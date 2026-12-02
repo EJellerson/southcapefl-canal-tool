@@ -11,6 +11,7 @@ where FDOT reports one, the navigation clearance (item 39, meters).
 Outputs in out/<region>/: crossing_ids.npy (int32, crossing id + 1), crossings.json
 """
 import json
+import re
 import sys
 
 import geopandas as gpd
@@ -28,12 +29,47 @@ NBI_NEAR_M = 25       # an NBI point this close to tidal water counts as over it
 NBI_DISK_M = 15       # footprint for an NBI bridge OSM does not map
 
 
+SUFFIX = {"Drive": "Dr", "Avenue": "Ave", "Boulevard": "Blvd", "Court": "Ct", "Street": "St", "Road": "Rd",
+          "Lane": "Ln", "Place": "Pl", "Parkway": "Pkwy", "Circle": "Cir", "Terrace": "Ter", "South": "S", "North": "N",
+          "East": "E", "West": "W"}
+WATER = {"Mooring Bay": "Moorings Bay", "Doctor Pass Inlet": "Doctors Pass", "Mcilvane Bay": "McIlvane Bay",
+         "Naples Park Canal": "the Naples Park canal", "Tidal Canal": ""}
+# NBI structure number -> the name boaters use, where NBI's road field is a route number
+NAMES = {"034176": "Vanderbilt Dr", "034182": "Vanderbilt Dr", "030148": "Jolley Bridge, SR 951",
+         "030293": "Jolley Bridge, SR 951", "030184": "Stan Gober Bridge, San Marco Rd", "030149": "Bluebill Ave",
+         "030017": "US 41", "030306": "US 41", "030300": "US 41", "030301": "US 41"}
+
+
 def nice(s):
-    s = " ".join(w.capitalize() if not w[:1].isdigit() else w.upper() for w in str(s).replace("  ", " ").split())
-    for a, b in ((" Cr ", " CR "), ("Cr-", "CR "), ("Cr ", "CR "), ("Sr-", "SR "), ("Us ", "US "),
-                 ("Us-", "US "), (" Sr ", " SR "), (" Nb", " NB"), (" Sb", " SB"), ("(sr", "(SR")):
-        s = s.replace(a, b)
-    return s.strip()
+    """Plain road or water name: title case, short suffixes, no periods, no NB/SB or route-number tags."""
+    s = re.sub(r"\(.*?\)", " ", str(s))                       # (SR-45), (collier)
+    s = re.sub(r"\b(NB|SB)\b", " ", s, flags=re.I).replace(".", " ")
+    s = re.sub(r"\b(CR|SR|US)-?(\d+)", lambda m: m.group(1).upper() + " " + m.group(2), s, flags=re.I)
+    s = re.sub(r"\bCr(\d+)\b", r"CR \1", s)
+    words = s.split()
+    route = [i for i, w in enumerate(words) if w.upper() in ("CR", "SR", "US") and i + 1 < len(words) and words[i + 1].isdigit()]
+    if route and len(words) > 2 * len(route):                  # "Bluebill Ave CR 846": the street name is enough
+        drop = {j for i in route for j in (i, i + 1)}
+        words = [w for j, w in enumerate(words) if j not in drop]
+    out = []
+    for k, w in enumerate(words):
+        if re.fullmatch(r"(US|SR|CR|NE|NW|SE|SW|[NSEW])", w, re.I):
+            out.append(w.upper())
+        elif w.capitalize() in ("South", "North", "East", "West") and k == len(words) - 1:
+            out.append(SUFFIX[w.capitalize()])                 # "Gulfstar Drive South", not "South Seas Court"
+        else:
+            out.append(SUFFIX.get(w.capitalize(), w.capitalize()) if w.capitalize() not in ("South", "North", "East", "West") else w.capitalize())
+    return " ".join(out)
+
+
+def bridge_name(nbi, osm_names):
+    if nbi:
+        road = NAMES.get(nbi[0]["structure"]) or nice(nbi[0]["facility"])
+        water = WATER.get(nice(nbi[0]["over"]), nice(nbi[0]["over"]))
+        if road.startswith(("Jolley", "Stan Gober")) or not water:
+            return road
+        return f"{road} over {'the ' if water.endswith('River') else ''}{water}"
+    return nice(sorted(osm_names)[0]) if osm_names else ""
 
 
 def main(key="naples"):
@@ -86,7 +122,7 @@ def main(key="naples"):
         r, c = rg.cell(x, y)
         if not (rad <= r < rg.H - rad and rad <= c < rg.W - rad) or dist[r, c] > NBI_NEAR_M:
             continue
-        info = {"facility": nice(b.FACILITY_CARRIED_007), "over": nice(b.FEATURES_DESC_006A),
+        info = {"facility": str(b.FACILITY_CARRIED_007), "over": str(b.FEATURES_DESC_006A),
                 "year": int(b.YEAR_BUILT_027 or 0), "structure": str(b.STRUCTURE_NUMBER_008).strip(),
                 "nav_m": float(b.NAV_VERT_CLR_MT_039 or 0)}
         # match to the nearest cell of an OSM bridge footprint: long bridges have their NBI point far from
@@ -113,7 +149,7 @@ def main(key="naples"):
     for j, c in enumerate(crossings):
         nb = c["nbi"]
         clear_m = [i["nav_m"] for i in nb if i["nav_m"] > 0]
-        name = f"{nb[0]['facility']} over {nb[0]['over']}" if nb else (sorted(c["names"])[0] if c["names"] else "")
+        name = bridge_name(nb, c["names"])
         out.append({"id": j, "x": round(c["x"] - rg.x0), "y": round(c["y"] - rg.y0), "name": name,
                     "kind": "road" if "road" in c["kinds"] else "foot", "src": sorted(c["src"]),
                     "clearance_in": round(min(clear_m) / 0.0254) if clear_m else None,
