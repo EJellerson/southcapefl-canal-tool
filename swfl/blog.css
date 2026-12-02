@@ -1,5 +1,6 @@
 /* solinesellsswfl.com look for Soline's GHL blog. Loaded only on blog pages, after sw.css. */
 #__nuxt{background:#F7F2EA}
+#__nuxt .c-section{background:transparent!important}
 #sw-blog-foot .sw-foot{margin-top:0}
 .sw-links a[aria-current="page"]{color:var(--sw-accent)}
 .sw-mpanel a[aria-current="page"]{color:var(--sw-accent)}
@@ -13,6 +14,12 @@
 .sw-crumbs-list a{color:#0B6E7F;font-weight:600;text-decoration:none;border-radius:4px}
 .sw-crumbs-list a:hover{text-decoration:underline;text-underline-offset:3px}
 .sw-crumbs-list [aria-current]{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3E4F55}
+
+/* blog home: heading, and the note shown while the blog has no posts */
+.sw-blog-intro{padding:40px 0 4px}
+.sw-blog-empty-note{display:none;margin-top:14px;font-size:16px;color:var(--sw-body)}
+.sw-blog-is-empty .sw-blog-empty-note{display:block}
+.sw-blog-is-empty #__nuxt .pagination-button{display:none!important}
 
 /* blog home, category and author pages */
 .c-heading h1,.c-heading h2{font-family:'Newsreader',Georgia,serif!important;font-weight:400!important;font-size:clamp(40px,5vw,60px)!important;line-height:1.06!important;letter-spacing:-0.015em!important;color:#0F2730!important}

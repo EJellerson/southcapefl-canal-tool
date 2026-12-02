@@ -122,6 +122,28 @@
       }) });
   }
 
+  /* blog home only: a heading and a line on what the blog covers (GHL's blog home template has neither) */
+  function intro() {
+    var crumbs = d.getElementById('sw-crumbs');
+    if (path() !== BLOG || !crumbs || d.getElementById('sw-blog-intro')) return;
+    var box = d.createElement('div');
+    box.id = 'sw-blog-intro'; box.className = 'sw';
+    box.innerHTML = '<section class="sw-blog-intro"><div class="sw-wrap">' +
+      '<h1 class="sw-h1">Southwest Florida waterfront blog</h1>' +
+      '<p class="sw-lead" style="margin-top: 18px">Area comparisons and waterfront guides for Naples, Marco Island, ' +
+      'Bonita Springs, Fort Myers and Sanibel.</p>' +
+      '<p class="sw-blog-empty-note">The first regional guides are on their way. Soline’s earlier guides are below.</p>' +
+      '</div></section>';
+    crumbs.parentNode.insertBefore(box, crumbs.nextSibling);
+  }
+
+  /* blog home with no posts yet: hide GHL's empty pagination and show the note instead */
+  function empty() {
+    var root = d.getElementById('__nuxt');
+    var none = path() === BLOG && !!root && !root.querySelector('a[href*="/post/"]');
+    d.documentElement.classList.toggle('sw-blog-is-empty', none);
+  }
+
   /* blog home only: Soline's earlier guides, which stay at their southcapeflorida.com addresses */
   function archive() {
     var foot = d.getElementById('sw-blog-foot');
@@ -145,6 +167,8 @@
 
   function tidy() {
     crumbs();
+    intro();
+    empty();
     /* the blog's search box has no label of its own */
     each(d.querySelectorAll('input.searchBar'), function (i) { if (!i.getAttribute('aria-label')) i.setAttribute('aria-label', 'Search the blog'); });
     /* posts saved without a publish date show "Invalid Date" under the title */
@@ -171,6 +195,7 @@
   function start() {
     shell();
     crumbs();
+    intro();
     archive();
     /* let the blog finish loading before touching its content, then follow page changes */
     setTimeout(tidy, 600);
