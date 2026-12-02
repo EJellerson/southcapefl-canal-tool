@@ -1,0 +1,339 @@
+/* Soline Jellerson, Southwest Florida (solinesellsswfl.com): menu, area matcher, boat-time address box,
+   the boat-time map and its email gate, lead forms. Vanilla JS, no dependencies; every page reads fine without it. */
+(function () {
+  var d = document;
+  function ready(fn) { if (d.readyState !== 'loading') fn(); else d.addEventListener('DOMContentLoaded', fn); }
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+
+  /* GHL's tracking script records a form as soon as its submit button is clicked, even with a required
+     field still empty, which leaves blank contacts. Keep those clicks from reaching it; the browser still
+     shows its own "please fill in this field" message. Only our own forms, inside .sw. */
+  window.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button[type="submit"], input[type="submit"]') : null;
+    var f = b && b.form;
+    if (f && !f.noValidate && f.closest('.sw') && f.checkValidity && !f.checkValidity()) e.stopPropagation();
+  }, true);
+
+  /* Boat-time gate, ported from the Cape Coral site (cl.js) with this site's own GHL form names, so its
+     workflows never mix with southcapeflorida.com's. The map and the route are free; the boat time, the speed
+     zones and the bridges unlock with an email, remembered on this device (a polite gate, not a password).
+     GHL records two forms named "swfl-boat-time-map": the unlock (email, optional phone, the address) and the
+     lookup log (each address checked after that, batched so one burst of clicks is one record).
+     "swfl-homes-like-this" is the one-tap request for similar homes. */
+  var TOOL_ORIGIN = 'https://ejellerson.github.io', SITE = 'https://solinesellsswfl.com';
+  var frameMsgs = [], onFrameMsg = null;      /* the frame can report in before this page has loaded */
+  window.addEventListener('message', function (e) {
+    if (e.origin !== TOOL_ORIGIN || !e.data) return;
+    if (onFrameMsg) onFrameMsg(e); else frameMsgs.push(e);
+  });
+  var GATE_KEY = 'sw_bt';
+  var ICON_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg>';
+  var ICON_PIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"></path></svg>';
+  function boatGate(frame, address) {
+    var root = frame.closest('.sw') || d.body, rec = read(), due = 0, last = 0, pending = null;
+    function read() { try { var r = JSON.parse(localStorage.getItem(GATE_KEY)); return r && r.e ? r : null; } catch (e) { return null; } }
+    function write() { try { if (rec) localStorage.setItem(GATE_KEY, JSON.stringify(rec)); else localStorage.removeItem(GATE_KEY); } catch (e) {} }
+    function add(h, a, r) {
+      h = (h || []).filter(function (x) { return x.a !== a; });
+      h.unshift({ a: a, r: r });
+      return h.slice(0, 20);
+    }
+    function lines(h) { return h.map(function (x) { return x.r ? x.a + ': ' + x.r : x.a; }).join('\n'); }
+
+    /* The route link in Soline's emails (?unlock=their email) unlocks the map on whatever device opens it,
+       then the email is taken back out of the address bar. */
+    var q = new URLSearchParams(location.search);
+    if (q.has('unlock')) {
+      var via = (q.get('unlock') || '').replace(/ /g, '+').trim();
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(via) && !(rec && rec.e.toLowerCase() === via.toLowerCase())) { rec = { e: via, h: [] }; write(); }
+      q.delete('unlock');
+      try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); } catch (e) {}
+    }
+    function routeLink(a, em) { return SITE + '/boat-time?address=' + encodeURIComponent(a) + '&unlock=' + encodeURIComponent(em); }
+
+    var dlg = d.createElement('dialog');
+    dlg.className = 'sw-gate';
+    dlg.setAttribute('aria-labelledby', 'sw-gate-h');
+    dlg.innerHTML =
+      '<form name="swfl-boat-time-map" class="sw-gate-form">' +
+      '<button type="button" class="sw-gate-x" aria-label="Close">' + ICON_X + '</button>' +
+      '<h2 id="sw-gate-h" class="sw-gate-h">See the boat time and bridges</h2>' +
+      '<p class="sw-gate-p">Add your email once, then check any Naples or Marco Island address on this device. Soline sees which homes you check, so she can help.</p>' +
+      '<p class="sw-gate-for">' + ICON_PIN + '<span id="sw-gate-for"></span></p>' +
+      '<input class="sw-sr" name="boat_time_address" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>' +
+      '<textarea class="sw-sr" name="boat_time_homes" tabindex="-1" aria-hidden="true" readonly></textarea>' +
+      '<input class="sw-sr" name="boat_time_link" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>' +
+      '<div><label class="sw-label" for="sw-g-email">Email</label><input id="sw-g-email" class="sw-input" name="email" type="email" autocomplete="email" required></div>' +
+      '<div><label class="sw-label" for="sw-g-phone">Phone <span class="sw-opt">(optional)</span></label><input id="sw-g-phone" class="sw-input" name="phone" type="tel" autocomplete="tel"></div>' +
+      '<label class="sw-check" hidden><input type="checkbox" name="sms_consent" value="yes"><span>Text me about my search. Message and data rates may apply. Reply STOP to opt out. Consent is not required to work with me.</span></label>' +
+      '<button type="submit" class="sw-btn sw-gate-go">Show boat time</button>' +
+      '<p class="sw-gate-fine">Free, and no spam. <a href="/privacy">Privacy policy</a></p>' +
+      '</form>';
+    root.appendChild(dlg);
+    var form = dlg.querySelector('form'), F = form.elements, sms = dlg.querySelector('.sw-check');
+
+    var log = d.createElement('form');
+    log.setAttribute('name', 'swfl-boat-time-map');
+    log.className = 'sw-sr';
+    log.setAttribute('aria-hidden', 'true');
+    log.innerHTML = '<input name="email" type="email" tabindex="-1" autocomplete="off">' +
+      '<input name="boat_time_address" type="text" tabindex="-1" autocomplete="off">' +
+      '<textarea name="boat_time_homes" tabindex="-1"></textarea>';
+    root.appendChild(log);
+    log.addEventListener('submit', function (e) { e.preventDefault(); });
+
+    var status = d.createElement('p');
+    status.className = 'sw-gate-status';
+    status.innerHTML = 'Boat times unlocked for <b></b>. <button type="button" class="sw-gate-reset">Not you?</button>';
+    frame.parentNode.insertBefore(status, frame);
+
+    function show() {
+      status.hidden = !rec;
+      if (rec) status.querySelector('b').textContent = rec.e;
+    }
+    function send() {
+      if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'scf-state', gate: true, unlocked: !!rec, address: address }, TOOL_ORIGIN);
+    }
+    function close() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+    function ask(a, r) {
+      var other = read();
+      if (other) { rec = other; show(); send(); note(a, r); return; }
+      pending = { a: a, r: r };
+      d.getElementById('sw-gate-for').textContent = a;
+      F.boat_time_address.value = a;
+      F.boat_time_homes.value = lines(add([], a, r));
+      if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+      F.email.focus();
+    }
+    function flush() {
+      clearTimeout(due); due = 0;
+      if (!rec || !rec.h || !rec.h.length) return;
+      last = Date.now();
+      log.elements.email.value = rec.e;
+      log.elements.boat_time_address.value = rec.h[0].a;
+      log.elements.boat_time_homes.value = lines(rec.h);
+      if (log.requestSubmit) log.requestSubmit(); else log.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+    function note(a, r) {
+      if (!rec || !a) return;
+      rec.h = add(rec.h, a, r);
+      write();
+      if (!due) due = setTimeout(flush, Math.max(0, last + 5000 - Date.now()));
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) { if (form.reportValidity) form.reportValidity(); return; }
+      rec = { e: F.email.value.trim(), p: F.phone.value.trim(), h: pending ? add([], pending.a, pending.r) : [] };
+      write(); show(); send();
+      last = Date.now() + 55000;   // first lookup log at least a minute after the unlock, so GHL has tagged the new lead
+      if (window.dataLayer) window.dataLayer.push({ event: 'lead_form', form: 'Boat time unlock (SWFL)' });
+      close();
+    });
+    F.phone.addEventListener('input', function () {
+      var has = F.phone.value.trim() !== '';
+      sms.hidden = !has;
+      if (!has) F.sms_consent.checked = false;
+    });
+    dlg.querySelector('.sw-gate-x').addEventListener('click', close);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    status.querySelector('.sw-gate-reset').addEventListener('click', function () {
+      clearTimeout(due); due = 0;
+      rec = null; write(); show(); send();
+      form.reset(); sms.hidden = true;
+    });
+
+    /* "Find homes like this": one tap from the map once unlocked, nothing to retype */
+    var KINDS = {
+      gulf: { h: 'Homes like this one', p: 'Soline will send you listings with a similar run to the Gulf as they come on the market.', b: 'Send me homes like this' },
+      beach: { h: 'Homes with a dock nearby', p: 'This home faces the Gulf across the beach. Soline will send you listings nearby with a boat route to the Gulf.', b: 'Send me homes with a dock' },
+      unmapped: { h: 'Ask Soline about this home', p: 'Soline will check this home’s route to the Gulf and get back to you.', b: 'Ask Soline' }
+    };
+    var PRICES = ['Under $1M', '$1M to $2M', '$2M to $3M', '$3M to $5M', '$5M and up'];
+    var hdlg = d.createElement('dialog');
+    hdlg.className = 'sw-gate';
+    hdlg.setAttribute('aria-labelledby', 'sw-homes-h');
+    hdlg.innerHTML =
+      '<form name="swfl-homes-like-this" class="sw-gate-form">' +
+      '<button type="button" class="sw-gate-x" aria-label="Close">' + ICON_X + '</button>' +
+      '<div class="sw-homes-ask">' +
+      '<h2 id="sw-homes-h" class="sw-gate-h"></h2>' +
+      '<p class="sw-gate-p" id="sw-homes-p"></p>' +
+      '<p class="sw-gate-for">' + ICON_PIN + '<span><b id="sw-homes-a"></b><small id="sw-homes-r"></small></span></p>' +
+      '<input class="sw-sr" name="boat_time_address" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>' +
+      '<textarea class="sw-sr" name="homes_request" tabindex="-1" aria-hidden="true" readonly></textarea>' +
+      '<div class="sw-homes-row">' +
+      '<div><label class="sw-label" for="sw-h-price">Price range <span class="sw-opt">(optional)</span></label><select id="sw-h-price" class="sw-input"><option value="">Any</option>' +
+      PRICES.map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="sw-label" for="sw-h-beds">Bedrooms <span class="sw-opt">(optional)</span></label><select id="sw-h-beds" class="sw-input"><option value="">Any</option><option>2+</option><option>3+</option><option>4+</option><option>5+</option></select></div>' +
+      '</div>' +
+      '<div><label class="sw-label" for="sw-h-email">Email</label><input id="sw-h-email" class="sw-input" name="email" type="email" autocomplete="email" required></div>' +
+      '<div><label class="sw-label" for="sw-h-phone">Phone <span class="sw-opt">(optional)</span></label><input id="sw-h-phone" class="sw-input" name="phone" type="tel" autocomplete="tel"></div>' +
+      '<button type="submit" class="sw-btn sw-gate-go" id="sw-homes-go"></button>' +
+      '</div>' +
+      '<div class="sw-homes-done" hidden>' +
+      '<h2 class="sw-gate-h" tabindex="-1">Done. Soline has your request.</h2>' +
+      '<p class="sw-gate-p">She’ll be in touch soon. Want to talk it through sooner?</p>' +
+      '<a class="sw-btn sw-gate-go" href="/book">Book a free call</a>' +
+      '<button type="button" class="sw-gate-back">Back to the map</button>' +
+      '</div>' +
+      '</form>';
+    root.appendChild(hdlg);
+    var hform = hdlg.querySelector('form'), H = hform.elements, hreq = null;
+    function pick(id) { var el = d.getElementById(id); return el && el.value ? el.value : 'Any'; }
+    function request() {
+      if (!hreq) return '';
+      var w = hreq.kind === 'beach' ? 'Homes with a dock near ' + hreq.address + ' (this one is Gulf-front, no dock route)'
+        : hreq.kind === 'unmapped' ? 'Check the route for ' + hreq.address + ' (not on the map yet)'
+        : 'Homes like ' + hreq.address + (hreq.result ? ': ' + hreq.result : '');
+      return w + '. Price: ' + pick('sw-h-price') + '. Bedrooms: ' + pick('sw-h-beds') + '.';
+    }
+    function hclose() { if (hdlg.close) hdlg.close(); else hdlg.removeAttribute('open'); }
+    function homes(m) {
+      var k = KINDS[m.kind] ? m.kind : 'gulf', t = KINDS[k];
+      hreq = { kind: k, address: String(m.address || ''), result: String(m.result || '') };
+      d.getElementById('sw-homes-h').textContent = t.h;
+      d.getElementById('sw-homes-p').textContent = t.p;
+      d.getElementById('sw-homes-go').textContent = t.b;
+      d.getElementById('sw-homes-a').textContent = hreq.address;
+      d.getElementById('sw-homes-r').textContent = hreq.result;
+      H.boat_time_address.value = hreq.address;
+      H.homes_request.value = request();
+      if (rec) { H.email.value = rec.e; if (rec.p && !H.phone.value) H.phone.value = rec.p; }
+      hdlg.querySelector('.sw-homes-ask').hidden = false;
+      hdlg.querySelector('.sw-homes-done').hidden = true;
+      if (hdlg.showModal) { if (!hdlg.open) hdlg.showModal(); } else hdlg.setAttribute('open', '');
+      d.getElementById('sw-h-price').focus();
+    }
+    each(['sw-h-price', 'sw-h-beds'], function (id) {
+      d.getElementById(id).addEventListener('change', function () { H.homes_request.value = request(); });
+    });
+    hform.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!hform.checkValidity()) { if (hform.reportValidity) hform.reportValidity(); return; }
+      var ph = H.phone.value.trim();
+      if (rec && ph) { rec.p = ph; write(); }
+      if (window.dataLayer) window.dataLayer.push({ event: 'lead_form', form: 'Homes like this (SWFL)' });
+      hdlg.querySelector('.sw-homes-ask').hidden = true;
+      var done = hdlg.querySelector('.sw-homes-done');
+      done.hidden = false;
+      done.querySelector('h2').focus();
+    });
+    hdlg.querySelector('.sw-gate-x').addEventListener('click', hclose);
+    hdlg.querySelector('.sw-gate-back').addEventListener('click', hclose);
+    hdlg.addEventListener('click', function (e) { if (e.target === hdlg) hclose(); });
+
+    /* Fields computed at the moment of submitting, before GHL's tracker reads the form (window capture runs first). */
+    window.addEventListener('submit', function (e) {
+      if (e.target === form) F.boat_time_link.value = routeLink(F.boat_time_address.value, F.email.value.trim());
+      else if (e.target === hform) H.homes_request.value = request();
+    }, true);
+
+    window.addEventListener('storage', function (e) { if (e.key === GATE_KEY) { rec = read(); show(); send(); } });
+    d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden' && due) flush(); });
+    show();
+    return { send: send, ask: ask, note: note, homes: homes };
+  }
+
+  ready(function () {
+    /* mobile menu */
+    var nav = d.querySelector('.sw-nav'), menu = d.querySelector('.sw-menu-btn');
+    if (nav && menu) {
+      menu.addEventListener('click', function () {
+        var open = nav.classList.toggle('sw-menu-open');
+        menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      each(nav.querySelectorAll('.sw-mpanel a'), function (a) {
+        a.addEventListener('click', function () { nav.classList.remove('sw-menu-open'); menu.setAttribute('aria-expanded', 'false'); });
+      });
+    }
+
+    /* "Which coast fits you?": the areas with the most picked tags light up */
+    var match = d.getElementById('sw-match');
+    if (match) {
+      var chips = match.querySelectorAll('.sw-chip'), cards = match.querySelectorAll('.sw-area');
+      var say = match.querySelector('.sw-mstat p'), clear = match.querySelector('.sw-clear');
+      var picked = [];
+      var update = function () {
+        var best = 0, scores = [];
+        each(cards, function (c, i) {
+          var tags = c.getAttribute('data-tags').split(' ');
+          scores[i] = picked.filter(function (p) { return tags.indexOf(p) >= 0; }).length;
+          best = Math.max(best, scores[i]);
+        });
+        each(cards, function (c, i) { c.classList.toggle('sw-on', picked.length > 0 && best > 0 && scores[i] === best); });
+        each(chips, function (b) { b.setAttribute('aria-pressed', picked.indexOf(b.getAttribute('data-tag')) >= 0 ? 'true' : 'false'); });
+        match.classList.toggle('sw-picking', picked.length > 0);
+        clear.hidden = picked.length === 0;
+        var winners = [];
+        each(cards, function (c, i) { if (best > 0 && scores[i] === best) winners.push(c.querySelector('h3').textContent); });
+        var one = winners.length === 1;
+        say.textContent = !picked.length ? 'Pick one or more to see which areas fit.'
+          : best === picked.length ? (one ? winners[0] + ' has everything you picked.' : 'These areas have everything you picked.')
+          : best > 0 ? (one ? 'No area has all of these. ' + winners[0] + ' comes closest.' : 'No single area has all of these. These come closest.')
+          : 'No area matches that yet.';
+      };
+      each(chips, function (b) {
+        b.addEventListener('click', function () {
+          var t = b.getAttribute('data-tag'), k = picked.indexOf(t);
+          if (k >= 0) picked.splice(k, 1); else picked.push(t);
+          update();
+        });
+      });
+      clear.addEventListener('click', function () { picked = []; update(); chips[0].focus(); });
+      update();
+    }
+
+    /* boat-time address box: opens the map for that address. A plain box, not a form, so GHL's
+       tracking script does not turn every typed address into a blank contact. */
+    var rin = d.getElementById('sw-addr'), rgo = d.getElementById('sw-addr-go');
+    if (rin && rgo) {
+      var go = function () {
+        var v = rin.value.trim();
+        if (!v) { rin.focus(); return; }
+        location.href = '/boat-time?address=' + encodeURIComponent(v);
+      };
+      rgo.addEventListener('click', go);
+      rin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    }
+
+    /* boat-time map: hand it ?address= (by message: changing the frame's src races its first load),
+       size the frame to its content, and gate the answer */
+    var frame = d.getElementById('scf-frame');
+    if (frame) {
+      var gate = boatGate(frame, new URLSearchParams(location.search).get('address') || '');
+      onFrameMsg = function (e) {
+        var m = e.data;
+        if (e.source !== frame.contentWindow) return;
+        if (m.type === 'scf-height') frame.style.height = m.height + 'px';
+        else if (m.type === 'scf-ready') gate.send();
+        else if (m.type === 'scf-gate') gate.ask(String(m.address || ''), String(m.result || ''));
+        else if (m.type === 'scf-lookup') gate.note(String(m.address || ''), String(m.result || ''));
+        else if (m.type === 'scf-homes') gate.homes(m);
+      };
+      each(frameMsgs.splice(0), onFrameMsg);
+    }
+
+    /* contact form: prefill from the boat-time tool's "talk to Soline" link */
+    var params = new URLSearchParams(location.search), msg = d.getElementById('sw-m');
+    if (msg && params.get('address') && !msg.value) {
+      var line = 'I’d like to talk about ' + params.get('address');
+      if (params.get('minutes')) line += ' (' + params.get('minutes') + ' min to the Gulf' + (params.get('exit') ? ' through ' + params.get('exit') : '') + ')';
+      msg.value = line + '.';
+    }
+
+    /* lead forms: GHL's tracking script records the submission; the thank-you shows in place */
+    each(d.querySelectorAll('form.sw-lead'), function (f) {
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (f.checkValidity && !f.checkValidity()) { if (f.reportValidity) f.reportValidity(); return; }
+        if (window.dataLayer) window.dataLayer.push({ event: 'lead_form', form: f.getAttribute('name') });
+        setTimeout(function () {
+          f.classList.add('sw-sent');
+          var ok = f.querySelector('.sw-ok');
+          if (ok) { ok.setAttribute('tabindex', '-1'); ok.focus(); }
+        }, 350);
+      });
+    });
+  });
+})();
