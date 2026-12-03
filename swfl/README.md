@@ -55,7 +55,7 @@ Website "Soline Jellerson, Southwest Florida". Every page's social image is
 | Path | Page | SEO title | SEO description |
 |---|---|---|---|
 | `/` | Home | Soline Jellerson \| Southwest Florida Waterfront Real Estate | Naples, Marco Island, Bonita Springs, Fort Myers, Sanibel and Cape Coral waterfront homes with Soline Jellerson, REALTOR®, in English or French. |
-| `/boat-time` | Boat time | Southwest Florida Boat Times to the Gulf \| Soline Jellerson | Search a waterfront address from Fort Myers and Sanibel to Naples and Marco Island to see its route through the pass to the Gulf, the speed zones and every bridge. |
+| `/boat-time` | Boat time | Southwest Florida Boat Times to the Gulf \| Soline Jellerson | Search a waterfront address from Fort Myers and Sanibel to Naples and Marco Island to see its route to the Gulf, the speed zones and every bridge. |
 | `/book` | Book a call | Book a Free Call \| Soline Jellerson, Southwest Florida | A free 30-minute call with Soline Jellerson about buying or selling on the water in Southwest Florida. Phone or video, in English or French. |
 | `/privacy` | Privacy | Privacy Policy \| Soline Jellerson, Southwest Florida | How solinesellsswfl.com collects and uses your information, including text messages and the boat-time map. |
 | `/terms` | Terms | Terms of Use \| Soline Jellerson, Southwest Florida | Terms for using solinesellsswfl.com, including listing information, boat-time estimates and bridge clearances. |
