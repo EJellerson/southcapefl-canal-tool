@@ -242,7 +242,7 @@ FR_CALENDAR = "soline-florida-consultation-fr"      # the "Consultation avec Sol
 
 
 def page(main, after=""):
-    return f'<div class="sw sw-fr">\n\n{HEADER}\n\n  <main>\n{main}\n  </main>\n\n{FOOTER}\n</div>\n{after}'
+    return f'<div class="sw sw-fr" lang="fr">\n\n{HEADER}\n\n  <main>\n{main}\n  </main>\n\n{FOOTER}\n</div>\n{after}'
 
 
 def intro(h1, lead, extra=""):
