@@ -209,6 +209,7 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 @media (prefers-reduced-motion:reduce){.cl-dot,.cl-tier{transition:none}}
 @media (max-width:1040px){.cl-quotes{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.cl-stats.cl-stats3,.cl-quotes{grid-template-columns:1fr}}
+@media (min-width:761px) and (max-width:980px){.cl-stats.cl-stats3 .cl-num{font-size:32px!important}}
 @media (max-width:1040px){.cl-grid3{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.cl-grid3{grid-template-columns:1fr}}
 @media (max-width:760px){.cl-hero{height:auto;min-height:660px}.cl-hero-in{height:auto;min-height:660px;padding-top:128px}.cl-hero h1{font-size:38px!important}.cl-lhead>div:last-child{text-align:left!important}}
