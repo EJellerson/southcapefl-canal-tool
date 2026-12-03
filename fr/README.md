@@ -16,7 +16,7 @@ Everything French is generated from the English sources by one script, so the tw
 | `home.html` | `home.src.html`, with the icons and the 16 "boat time by area" buttons taken from `swfl/home.html` | GHL home page, one full-width Custom Code element |
 | `fr.js` | `swfl/sw.js`, through a translation table | loaded by every page (`head.html`) |
 | `tool/index.html` | `swfl/tool/index.html`, through a translation table; reads `swfl/tool/swfl.json` | the map, framed on `/temps-en-bateau` |
-| `temps-en-bateau.html`, `rendez-vous.html`, `confidentialite.html`, `conditions.html`, `accessibilite.html` | `build_fr.py`, with `home.html`'s header and footer | GHL subpages, one Custom Code element each |
+| `temps-en-bateau.html`, `rendez-vous.html`, `politique-de-confidentialite.html`, `mentions-legales.html`, `accessibilite.html` | `build_fr.py`, with `home.html`'s header and footer | GHL subpages, one Custom Code element each |
 | `head.html` | written by hand | GHL site head code |
 
 - **The translation tables** in `build_fr.py` list every English string and the number of times it must appear. If
@@ -34,6 +34,11 @@ Everything French is generated from the English sources by one script, so the tw
 - The menu folds into the menu button up to 1219 px (the French labels are longer); the Premiere Plus logo shows in the
   header at every width above phones, and in the footer.
 
+## GHL
+Website "Soline Jellerson, Sud-Ouest de la Floride (FR)" (id `rWAuchU5AbYmK9J57eMZ`), no domain yet, path `/swflimmobilier`. Pages:
+`/accueil` (home), `/temps-en-bateau`, `/rendez-vous`, `/politique-de-confidentialite`, `/mentions-legales`, `/accessibilite`.
+GHL's page form calls paths starting with "c" reserved, so privacy and terms avoid them.
+
 ## Forms (GHL names them by id or name)
 | Form | Where | Fields |
 |---|---|---|
@@ -46,7 +51,6 @@ The values the visitor sees and the request text Soline receives are in French. 
 `https://swflimmobilier.com/temps-en-bateau?address=…&unlock=…`, so it only works once the domain points at GHL.
 
 ## Before the switch
-- Fill in the "Consultation avec Soline" booking slug (`FR_CALENDAR` in `build_fr.py`).
 - French workflows (unlock email, next-morning email, homes request, contact reply), twins of the SWFL ones.
 - Move the 12 GoDaddy blog posts (`/f/<slug>`) to a French GHL blog, with a 301 from each old address.
 - Confirm Soline uses WhatsApp on +1 (239) 412-9779.

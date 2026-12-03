@@ -70,7 +70,7 @@
       '<div><label class="sw-label" for="sw-g-phone">Téléphone <span class="sw-opt">(facultatif)</span></label><input id="sw-g-phone" class="sw-input" name="phone" type="tel" autocomplete="tel"></div>' +
       '<label class="sw-check" hidden><input type="checkbox" name="sms_consent" value="yes"><span>Envoyez-moi des SMS au sujet de ma recherche. Des frais de messagerie et de données peuvent s’appliquer. Répondez STOP pour ne plus en recevoir. Ce consentement n’est pas requis pour travailler avec moi.</span></label>' +
       '<button type="submit" class="sw-btn sw-gate-go">Voir le temps en bateau</button>' +
-      '<p class="sw-gate-fine">Gratuit, sans spam. <a href="/confidentialite">Politique de confidentialité</a></p>' +
+      '<p class="sw-gate-fine">Gratuit, sans spam. <a href="/politique-de-confidentialite">Politique de confidentialité</a></p>' +
       '</form>';
     root.appendChild(dlg);
     var form = dlg.querySelector('form'), F = form.elements, sms = dlg.querySelector('.sw-check');
