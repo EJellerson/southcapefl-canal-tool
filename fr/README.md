@@ -31,6 +31,9 @@ Everything French is generated from the English sources by one script, so the tw
   clearances in metres with feet beside them, speeds in mph (the posted limits) with km/h beside them.
 - The Zillow reviews are translated and marked as such ("Avis publiés en anglais sur Zillow, traduits ici").
 - Contact: phone in international format, WhatsApp (`wa.me/12394129779`), email, the Bonita Springs office, booking.
+- Booking: `/rendez-vous` embeds the "Consultation avec Soline" calendar with `?lang=fr`, which puts the widget's own
+  labels (month, days, buttons) in French. The widget language in Settings → Calendars → Preferences covers the whole
+  sub-account, so it stays English for the English sites. Times still show as "01:00 PM" (that format is sub-account wide too).
 - The menu folds into the menu button up to 1219 px (the French labels are longer); the Premiere Plus logo shows in the
   header at every width above phones, and in the footer.
 

@@ -239,6 +239,8 @@ CONTACT = ("Soline Jellerson, REALTOR®, Premiere Plus Realty Co., 3409 Pelican 
 UPDATED = "3 décembre 2026"
 BOOKING = "https://go.agenticdesksolutions.com/widget/bookings/"
 FR_CALENDAR = "soline-florida-consultation-fr"      # the "Consultation avec Soline" calendar in GHL
+# The widget's language is a sub-account setting (English, for the English sites). ?lang=fr switches this embed only.
+FR_CALENDAR_LANG = "?lang=fr"
 
 
 def page(main, after=""):
@@ -270,7 +272,7 @@ PAGES = {
         intro("Prendre rendez-vous avec Soline",
               "Un appel gratuit de 30 minutes pour parler d’achat ou de vente au bord de l’eau en Floride du Sud-Ouest. Par "
               "téléphone ou en vidéo, en français ou en anglais. Les horaires s’affichent à l’heure de votre appareil.") +
-        f'    <div class="sw-wrap" style="padding-bottom: 80px"><iframe src="{BOOKING}{FR_CALENDAR}" class="sw-book-frame" '
+        f'    <div class="sw-wrap" style="padding-bottom: 80px"><iframe src="{BOOKING}{FR_CALENDAR}{FR_CALENDAR_LANG}" class="sw-book-frame" '
         'title="Prendre rendez-vous avec Soline" scrolling="no" id="sw-book-frame"></iframe></div>',
         '<script src="https://go.agenticdesksolutions.com/js/form_embed.js" type="text/javascript"></script>\n'),
     "politique-de-confidentialite.html": page(legal(
