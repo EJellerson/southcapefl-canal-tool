@@ -30,7 +30,8 @@ Everything French is generated from the English sources by one script, so the tw
 - Pages say `lang="fr"` (the map does too). Prices read `429 000 $`, areas `139 m²`, distances in km, bridge
   clearances in metres with feet beside them, speeds in mph (the posted limits) with km/h beside them.
 - The Zillow reviews are translated and marked as such ("Avis publiés en anglais sur Zillow, traduits ici").
-- Contact: phone in international format, WhatsApp (`wa.me/12394129779`), email, the Bonita Springs office, booking.
+- Contact: phone in international format, WhatsApp (`wa.me/12394129779`; Soline uses WhatsApp on that number, Eric,
+  Dec 3), email, the Bonita Springs office, booking.
 - Booking: `/rendez-vous` embeds the "Consultation avec Soline" calendar with `?lang=fr`, which puts the widget's own
   labels (month, days, buttons) in French. The widget language in Settings → Calendars → Preferences covers the whole
   sub-account, so it stays English for the English sites. Times still show as "01:00 PM" (that format is sub-account wide too).
@@ -75,6 +76,5 @@ The values the visitor sees and the request text Soline receives are in French. 
 ## Before the switch
 - French workflows (unlock email, next-morning email, homes request, contact reply), twins of the SWFL ones.
 - Move the 12 GoDaddy blog posts (`/f/<slug>`) to a French GHL blog, with a 301 from each old address.
-- Confirm Soline uses WhatsApp on +1 (239) 412-9779.
 - Switch day: point the domain's DNS (at GoDaddy) to GHL, keep the google-site-verification TXT record, add the
   hreflang pairs on both sites, export the GoDaddy newsletter subscribers.
