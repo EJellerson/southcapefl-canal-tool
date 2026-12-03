@@ -69,16 +69,6 @@
 .sw-find .sw-input{flex:1}
 .sw-note{margin-top:14px;font-size:15px;color:var(--sw-label)}
 
-/* areas */
-.sw-cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:64px}
-.sw-col{padding:8px 40px}
-.sw-col:first-child{padding-left:0}
-.sw-col:last-child{padding-right:0}
-.sw-col+.sw-col{border-left:1px solid var(--sw-line)}
-.sw-col .sw-kicker{margin-top:28px}
-.sw-col .sw-kicker+p{margin-top:6px;font-size:16px;color:var(--sw-body)}
-.sw-col p+.sw-kicker{margin-top:22px}
-
 /* matcher */
 .sw-chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
 .sw-chip{font:600 15px var(--sw-sans);min-height:44px;padding:10px 20px;border-radius:999px;border:1px solid #BFCAC7;
@@ -110,7 +100,6 @@
 .sw-card h3{font-family:var(--sw-sans);font-weight:600;font-size:17px;line-height:1.35}
 .sw-card .sw-price{margin-top:4px;font-family:var(--sw-serif);font-size:26px;line-height:1.2}
 .sw-card .sw-small{margin-top:6px;font-size:14px;line-height:1.5;color:var(--sw-body)}
-.sw-more{margin-top:40px}
 
 /* forms */
 .sw-form{display:grid;gap:20px}
@@ -199,10 +188,6 @@ textarea.sw-input{min-height:120px;resize:vertical}
 @media (max-width:820px){
   .sw-wrap{padding:0 20px}
   .sw-sec{padding:80px 0}
-  .sw-cols3{grid-template-columns:minmax(0,1fr)}
-  .sw-col,.sw-col:first-child,.sw-col:last-child{padding:28px 0}
-  .sw-col+.sw-col{border-left:0;border-top:1px solid var(--sw-line)}
-  .sw-cols3{margin-top:32px}
   .sw-grid2{grid-template-columns:minmax(0,1fr)}
   .sw-card{grid-template-columns:120px minmax(0,1fr);gap:16px}
   .sw-card img{height:110px}
@@ -272,10 +257,6 @@ textarea.sw-input{min-height:120px;resize:vertical}
 .sw-klink:hover{text-decoration:underline;text-underline-offset:4px}
 .sw-klink:hover svg{transform:translateX(3px)}
 .sw-kplain{color:var(--sw-ink)}
-.sw-cape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 40px;margin-top:56px;padding-top:28px;
-  border-top:1px solid var(--sw-line)}
-.sw-cape p{max-width:720px;color:var(--sw-body)}
-.sw-cape b{font-weight:600;color:var(--sw-ink)}
 .sw-area-link{margin-top:12px;font-size:14px}
 
 /* boat time by area */
