@@ -256,7 +256,6 @@ textarea.sw-input{min-height:120px;resize:vertical}
 .sw-klink svg{flex:none;transition:transform .2s var(--sw-ease)}
 .sw-klink:hover{text-decoration:underline;text-underline-offset:4px}
 .sw-klink:hover svg{transform:translateX(3px)}
-.sw-kplain{color:var(--sw-ink)}
 .sw-area-link{margin-top:12px;font-size:14px}
 
 /* boat time by area */
