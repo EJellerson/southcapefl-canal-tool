@@ -1,10 +1,12 @@
 """Compact JSON for a region's boat-time page: basemap, pass labels, route tree, bridges and homes.
 
     python3 pipeline/coast_export.py naples        # writes out/<region>/web/data.json
+    python3 pipeline/coast_merge.py naples lee     # joins the regions into the page's one map file
 
-The basemap comes from the OSM coastline water (smooth outlines) split into the Gulf and inner water, with
-open water and lakes drawn from the rasters. Coordinates are meters from the grid origin, delta-encoded as
-in the Cape Coral export. Homes are included once coast_route.py's tree step has run on the parcels.
+The basemap comes from the OSM coastline water (smooth outlines), plus the region's tidal water layer where it
+has one, split into the Gulf and inner water, with open water and lakes drawn from the rasters. Coordinates are
+meters from the grid origin, delta-encoded as in the Cape Coral export. Homes are included once
+coast_route.py's tree step has run on the parcels.
 """
 import json
 import os
@@ -16,7 +18,7 @@ import numpy as np
 import pandas as pd
 from pyproj import Transformer
 from rasterio import features
-from shapely import union_all
+from shapely import make_valid, union_all
 from shapely.geometry import box, shape
 from shapely.geometry.polygon import orient
 
@@ -26,6 +28,8 @@ from coast_route import CLASS_NAMES, CRUISE, MPH
 STATUS = {"route": 0, "gulf": 1, "unreached": 3}      # 2 was Cape Coral's freshwater canals; lake lots stay out
 ZIP_CITY = {"34145": "Marco Island", "34146": "Marco Island", "34140": "Goodland", "34134": "Bonita Springs",
             "34135": "Bonita Springs"}                  # every other Collier ZIP in the grid is Naples
+PARCELS = {"naples": "Collier County Property Appraiser (parcels)",
+           "lee": "Lee County GIS (tidal water, parcels)"}
 
 
 def enc(cs, x0, y0):
@@ -77,13 +81,22 @@ def main(key="naples"):
     openw = np.load(f"{rg.out}/open.npy")
 
     coast = gpd.read_file(f"{rg.data}coastal.geojson").to_crs(26917)
-    tidal = union_all([g.intersection(frame) for g in coast.geometry])
+    parts = [g.intersection(frame) for g in coast.geometry]
+    if os.path.exists(f"{rg.data}hydro_tidal.geojson"):
+        hy = gpd.read_file(f"{rg.data}hydro_tidal.geojson").to_crs(26917)
+        parts += [make_valid(g).intersection(frame) for g in hy.geometry if g is not None]
+    tidal = union_all(parts)
     gulf = mask_shape(water[::2, ::2] == 2, region.Region(**{**rg.__dict__, "res": rg.res * 2}))
     inner = tidal.difference(gulf.buffer(1)) if gulf is not None else tidal
     open_inner = mask_shape(openw[::2, ::2] & (water[::2, ::2] == 1), region.Region(**{**rg.__dict__, "res": rg.res * 2}))
     lakes = mask_shape(water[::2, ::2] == 3, region.Region(**{**rg.__dict__, "res": rg.res * 2}))
+    outer = []                                   # open water around the grid, for the joined map
+    for bx in rg.outer:
+        g = union_all([c.intersection(box(*bx)) for c in coast.geometry])
+        if not g.is_empty:
+            outer += rings(g, rg, 15, 20000)
     base = {
-        "gulf": rings(gulf, rg, 8, 5000),
+        "gulf": rings(gulf, rg, 8, 5000) + outer,
         "tidal": rings(inner, rg, 2.5, 120),
         "open": rings(open_inner, rg, 10, 4000) if open_inner is not None else [],
         "lakes": rings(lakes, rg, 12, 6000) if lakes is not None else [],
@@ -103,7 +116,7 @@ def main(key="naples"):
                  "mph": MPH, "cruise_mph": CRUISE, "classes": CLASS_NAMES,
                  "sources": ["OpenStreetMap contributors (coastline, water, bridges; ODbL)",
                              "FWC manatee protection zones (68C-22)", "USDOT BTS National Bridge Inventory",
-                             "Collier County Property Appraiser (parcels)"]},
+                             PARCELS[rg.key]]},
         "base": base, "labels": labels,
     }
     cr = json.load(open(f"{rg.out}/crossings.json"))["crossings"]

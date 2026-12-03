@@ -20,8 +20,11 @@ A segment is also flagged when it runs through open water (coast_raster.py), whi
 "open water" milestone. Zones come from FWC's state manatee protection rule; local zones and posted signs
 can be stricter.
 
+The least-time search is grid_paths.py (scikit-image's MCP_Geometric model in a fraction of its memory), and
+the tree step measures distances in strips of rows, so the 110-million-cell Lee grid runs in about 4.5 GB.
+
 Inputs : out/<region>/water.npy, open.npy, zone.npy, crossing_ids.npy, crossings.json,
-         data/<region>_parcels.parquet (tree step: one row per parcel, columns addr, zip, geometry)
+         data/<region>_parcels.parquet (tree step: one row per lot, columns folio, geometry)
 Outputs: out/<region>/mcp_*.npy (costs step); tree.json, parcel_results.parquet (tree step)
 """
 import json
@@ -35,8 +38,8 @@ from pyproj import Transformer
 from rasterio import features
 from scipy import ndimage
 from shapely.geometry import LineString
-from skimage.graph import MCP_Geometric
 
+import grid_paths
 import region
 
 MPH = [5.0, 6.5, 6.5, 20.0, 25.0, 30.0, 25.0]
@@ -88,28 +91,64 @@ def gates(rg, water):
 
 def costs(rg):
     water, openw, cls = classes(rg)
+    del openw
     rr, cc, which = gates(rg, water)
     names = [p[0] for p in rg.passes]
     print("gate cells per pass:", {n: int((np.array(names)[which] == n).sum()) for n in dict.fromkeys(names)})
     nav = cls < 255
     nav[rr, cc] = True
     cls[rr, cc] = 6
-    sec_per_cell = rg.res / (speeds()[np.minimum(cls, 6)] * 0.44704)    # MCP steps are in cells
-    inner = ndimage.distance_transform_edt(nav)
-    cost = np.full(water.shape, np.inf)
-    cost[nav] = sec_per_cell[nav] * (1.0 + 0.6 / (1.0 + inner[nav]))   # mild pull toward mid-channel
-    del inner, sec_per_cell
-    mcp = MCP_Geometric(cost, fully_connected=True)
-    cum, tb = mcp.find_costs(np.stack([rr, cc], 1).tolist())
+    # a mild pull toward mid-channel: distance (cells) to the nearest cell a boat can't use. The full-grid
+    # distance transform is this step's memory peak, so it runs before the cost grid exists.
+    inner = ndimage.distance_transform_edt(nav).astype(np.float32)
+    sec = (rg.res / (speeds() * 0.44704)).astype(np.float32)      # seconds per cell, by speed class
+    cost = np.full(water.shape, np.inf, np.float32)
+    cost[nav] = sec[np.minimum(cls[nav], 6)] * (1.0 + 0.6 / (1.0 + inner[nav]))
+    del inner, cls, nav
+    cum, tb = grid_paths.find_costs(cost, np.stack([rr, cc], 1))
+    del cost
     reach = np.isfinite(cum) & (water == 1)
     print(f"inner tidal cells reached from the passes: {reach.sum() / (water == 1).sum():.1%}")
     np.save(f"{rg.out}/mcp_cum.npy", cum.astype(np.float32))
-    np.save(f"{rg.out}/mcp_tb.npy", tb.astype(np.int8))
-    np.save(f"{rg.out}/mcp_offsets.npy", np.asarray(mcp.offsets))
-    np.save(f"{rg.out}/mcp_gates.npy", np.stack([rr, cc, which], 1))
     m = cum[reach] / 60
+    del cum
+    np.save(f"{rg.out}/mcp_tb.npy", tb)
+    np.save(f"{rg.out}/mcp_offsets.npy", grid_paths.OFFSETS)
+    np.save(f"{rg.out}/mcp_gates.npy", np.stack([rr, cc, which], 1))
     print("minutes to the Gulf over inner tidal cells (pulled cost):",
           {q: round(float(np.percentile(m, q)), 1) for q in (10, 50, 90, 99)})
+
+
+def near(target, r, c, max_cells, index=False, strip=1024):
+    """Distance in cells from each cell (r, c) to the nearest True cell of target, and with index=True that
+    cell's row and column. Exact up to max_cells, inf beyond: rows run in strips with a margin of max_cells,
+    which keeps a 110-million-cell grid in memory."""
+    H = target.shape[0]
+    d = np.full(len(r), np.inf, np.float32)
+    ir = np.full(len(r), -1, np.int64) if index else None
+    ic = np.full(len(r), -1, np.int64) if index else None
+    pad = int(np.ceil(max_cells)) + 1
+    order = np.argsort(r, kind="stable")
+    bounds = np.searchsorted(r[order], np.arange(0, H + strip, strip))
+    for k, r0 in enumerate(range(0, H, strip)):
+        idx = order[bounds[k]:bounds[k + 1]]
+        if not len(idx):
+            continue
+        lo, hi = max(r0 - pad, 0), min(r0 + strip + pad, H)
+        sub = target[lo:hi]
+        if not sub.any():
+            continue
+        if index:
+            dist, (sr, sc) = ndimage.distance_transform_edt(~sub, return_indices=True)
+        else:
+            dist = ndimage.distance_transform_edt(~sub)
+        dd = dist[r[idx] - lo, c[idx]]
+        ok = dd <= max_cells
+        d[idx[ok]] = dd[ok]
+        if index:
+            ir[idx[ok]] = sr[r[idx[ok]] - lo, c[idx[ok]]] + lo
+            ic[idx[ok]] = sc[r[idx[ok]] - lo, c[idx[ok]]]
+    return d, ir, ic
 
 
 def walk(starts, tb, offsets, W):
@@ -210,15 +249,7 @@ def build_tree(rg, starts, tb, offsets, key, xids):
 
 
 def tree(rg):
-    water, openw, cls = classes(rg)
-    cum = np.load(f"{rg.out}/mcp_cum.npy")
-    tb = np.load(f"{rg.out}/mcp_tb.npy")
-    offsets = np.load(f"{rg.out}/mcp_offsets.npy")
-    g = np.load(f"{rg.out}/mcp_gates.npy")
-    xids = np.load(f"{rg.out}/crossing_ids.npy")
-    key = np.minimum(cls, 6).astype(np.uint8) + np.where(openw, 8, 0).astype(np.uint8)
-    key[g[:, 0], g[:, 1]] = 6 + 8
-
+    water = np.load(f"{rg.out}/water.npy")
     parcels = gpd.read_parquet(f"data/{rg.key}_parcels.parquet")
     parcels = parcels[parcels.geometry.notna()].reset_index(drop=True)
     lab = features.rasterize(((geo, i + 1) for i, geo in enumerate(parcels.geometry)), out_shape=(rg.H, rg.W),
@@ -227,21 +258,30 @@ def tree(rg):
     pid = lab[rr, cc] - 1
     del lab
 
-    inner = water == 1
-    dist, (ir, ic) = ndimage.distance_transform_edt(~inner, return_indices=True)
-    d = dist[rr, cc] * rg.res
-    m = d <= DOCK_MAX_M
-    tr, tc = ir[rr[m], cc[m]], ic[rr[m], cc[m]]
-    del dist, ir, ic
-    df = pd.DataFrame({"pid": pid[m], "flat": tr * rg.W + tc, "cost": cum[tr, tc].astype(float),
-                       "open": openw[tr, tc], "d": d[m]})
+    # docks: lot cells within DOCK_MAX_M of inner tidal water, and the water cell each one faces
+    dcell, ir, ic = near(water == 1, rr, cc, DOCK_MAX_M / rg.res, index=True)
+    m = dcell * rg.res <= DOCK_MAX_M
+    tr, tc = ir[m], ic[m]
+    d = dcell[m] * rg.res
+    gd, _, _ = near(water == 2, rr, cc, GULF_MAX_M / rg.res)
+    gulf_pids = np.unique(pid[gd * rg.res <= GULF_MAX_M])
+    od, _, _ = near(water == 3, rr, cc, DOCK_MAX_M / rg.res)
+    other_pids = np.unique(pid[od * rg.res <= DOCK_MAX_M])
+    del dcell, ir, ic, gd, od, rr, cc
+
+    water, openw, cls = classes(rg)
+    cum = np.load(f"{rg.out}/mcp_cum.npy", mmap_mode="r")
+    df = pd.DataFrame({"pid": pid[m], "flat": tr * rg.W + tc, "cost": np.asarray(cum[tr, tc], float),
+                       "open": openw[tr, tc], "d": d})
+    del cum, pid, m, tr, tc, d
     df = df.sort_values(["pid", "cost", "d"]).drop_duplicates("pid")
-    gd = ndimage.distance_transform_edt(water != 2) * rg.res
-    gulf_pids = np.unique(pid[gd[rr, cc] <= GULF_MAX_M])
-    del gd
-    od = ndimage.distance_transform_edt(water != 3) * rg.res
-    other_pids = np.unique(pid[od[rr, cc] <= DOCK_MAX_M])
-    del od
+    tb = np.load(f"{rg.out}/mcp_tb.npy")
+    offsets = np.load(f"{rg.out}/mcp_offsets.npy")
+    g = np.load(f"{rg.out}/mcp_gates.npy")
+    xids = np.load(f"{rg.out}/crossing_ids.npy", mmap_mode="r")
+    key = np.minimum(cls, 6).astype(np.uint8) + np.where(openw, 8, 0).astype(np.uint8)
+    key[g[:, 0], g[:, 1]] = 6 + 8
+    del cls, openw
 
     routed = df[np.isfinite(df.cost)]
     verts, vpar, vkey, vdist, vtime, vid, parent, vbr = build_tree(rg, routed.flat.values, tb, offsets, key, xids)

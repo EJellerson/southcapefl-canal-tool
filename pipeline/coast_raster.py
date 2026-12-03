@@ -3,7 +3,9 @@
     python3 pipeline/coast_raster.py naples
 
 Tidal water is the OpenStreetMap coastline water (canals, bays, rivers and passes inside the coastline,
-plus the Gulf), cut wherever a mapped dam, weir or lock gate crosses it. Outputs in out/<region>/:
+plus the Gulf), together with the region's own tidal water layer where it has one (Lee County maps Estero Bay,
+its rivers and the tidal canals outside OpenStreetMap's coastline), cut wherever a mapped dam, weir or lock
+gate crosses it. Outputs in out/<region>/:
 
   water.npy  uint8  0 land, 1 tidal water inside the coast, 2 the Gulf, 3 other water (lakes, ponds)
   open.npy   bool   open water: the Gulf, plus tidal water at least OPEN_WIDTH_M wide in a sizable body
@@ -11,8 +13,11 @@ plus the Gulf), cut wherever a mapped dam, weir or lock gate crosses it. Outputs
 
 The Gulf is the water a disk GULF_WIDTH_M across can roll into from the west or south edge of the grid
 (the south edge reaches Gullivan Bay below Goodland). Every pass is narrower than that, so the Gulf begins
-at the mouth of each pass.
+at the mouth of each pass. San Carlos Bay opens much wider, so where the tidal water layer marks bays, rivers
+and canals (Lee County's codes other than C), the disk can't roll into them: the Gulf ends on Lee County's
+line across the bay's mouth, from the Sanibel lighthouse to Bowditch Point.
 """
+import os
 import sys
 
 import geopandas as gpd
@@ -55,6 +60,13 @@ def main(key="naples"):
     coast = gpd.read_file(f"{rg.data}coastal.geojson").to_crs(26917)
     shapes = [g.intersection(frame) for g in coast.geometry]
     tidal = rasterize(rg, ((g, 1) for g in shapes if not g.is_empty)).astype(bool)
+    inside = None          # water the Gulf can't roll into: the tidal layer's bays, rivers and canals
+    if os.path.exists(f"{rg.data}hydro_tidal.geojson"):
+        hy = gpd.read_file(f"{rg.data}hydro_tidal.geojson").to_crs(26917)
+        hy = hy[hy.intersects(frame)]
+        tidal |= rasterize(rg, ((g, 1) for g in hy.geometry)).astype(bool)
+        inside = rasterize(rg, ((g, 1) for g, c in zip(hy.geometry, hy.CODE) if c != "C")).astype(bool)
+        print(f"tidal water layer: {len(hy):,} polygons ({(hy.CODE != 'C').sum():,} inside the passes)")
 
     bar = gpd.read_file(f"{rg.data}osm_barriers.geojson").to_crs(26917)
     bar = bar[bar.waterway.isin(["dam", "weir", "lock_gate", "sluice_gate"])
@@ -62,9 +74,11 @@ def main(key="naples"):
     cut = rasterize(rg, ((g.buffer(BARRIER_M), 1) for g in bar.geometry), all_touched=True).astype(bool)
     print(f"barrier cells removed from tidal water: {int((cut & tidal).sum()):,} ({len(bar)} dams/weirs/gates)")
     tidal &= ~cut
+    del cut
 
     # the Gulf: the wide water touching the west or south edge of the grid
-    wide = opening(tidal, GULF_WIDTH_M, rg.res)
+    wide = opening(tidal if inside is None else tidal & ~inside, GULF_WIDTH_M, rg.res)
+    del inside
     lab, n = ndimage.label(wide, structure=np.ones((3, 3), bool))
     edge = np.unique(np.concatenate([lab[:, 0], lab[-1, :]]))
     gulf = np.isin(lab, edge[edge > 0])

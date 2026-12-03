@@ -16,8 +16,10 @@ import sys
 
 import geopandas as gpd
 import numpy as np
+from pyproj import Transformer
 from rasterio import features
 from scipy import ndimage
+from shapely.geometry import Point
 
 import region
 
@@ -34,10 +36,23 @@ SUFFIX = {"Drive": "Dr", "Avenue": "Ave", "Boulevard": "Blvd", "Court": "Ct", "S
           "East": "E", "West": "W"}
 WATER = {"Mooring Bay": "Moorings Bay", "Doctor Pass Inlet": "Doctors Pass", "Mcilvane Bay": "McIlvane Bay",
          "Naples Park Canal": "the Naples Park canal", "Tidal Canal": ""}
-# NBI structure number -> the name boaters use, where NBI's road field is a route number
+# NBI structure number -> the name boaters use, where NBI's road field is a route number. A name with "Bridge"
+# or "Causeway" in it is shown as is; any other gets "over <water>".
 NAMES = {"034176": "Vanderbilt Dr", "034182": "Vanderbilt Dr", "030148": "Jolley Bridge, SR 951",
          "030293": "Jolley Bridge, SR 951", "030184": "Stan Gober Bridge, San Marco Rd", "030149": "Bluebill Ave",
-         "030017": "US 41", "030306": "US 41", "030300": "US 41", "030301": "US 41"}
+         "030017": "US 41", "030306": "US 41", "030300": "US 41", "030301": "US 41",
+         # Lee County
+         "124116": "Sanibel Causeway, A span", "124115": "Sanibel Causeway, B span",
+         "124114": "Sanibel Causeway, C span", "124044": "Cape Coral Bridge, College Pkwy",
+         "124065": "Cape Coral Bridge, College Pkwy", "124096": "Midpoint Bridge, Veterans Pkwy",
+         "120157": "Edison Bridge, Business 41", "120158": "Edison Bridge, Business 41",
+         "120002": "Caloosahatchee Bridge, US 41", "120088": "Matanzas Pass Bridge, San Carlos Blvd",
+         "120089": "San Carlos Blvd", "120083": "I-75", "120084": "I-75"}
+# NBI points plotted away from the water they cross, moved onto it (lon, lat) so they match their bridge
+NBI_MOVE = {
+    "124044": (-81.9291, 26.5611),   # College Pkwy WB sits at the Sanibel Causeway; its twin EB span is here
+    "120002": (-81.8770, 26.6493),   # US 41 is plotted at its south end over W First St, not over the river
+}
 
 
 def nice(s):
@@ -66,7 +81,7 @@ def bridge_name(nbi, osm_names):
     if nbi:
         road = NAMES.get(nbi[0]["structure"]) or nice(nbi[0]["facility"])
         water = WATER.get(nice(nbi[0]["over"]), nice(nbi[0]["over"]))
-        if road.startswith(("Jolley", "Stan Gober")) or not water:
+        if "Bridge" in road or "Causeway" in road or not water:
             return road
         return f"{road} over {'the ' if water.endswith('River') else ''}{water}"
     return nice(sorted(osm_names)[0]) if osm_names else ""
@@ -112,15 +127,24 @@ def main(key="naples"):
 
     # NBI structures over tidal water (culverts, type 19, stay out)
     nbi = gpd.read_file(f"{rg.data}nbi_bridges.geojson").to_crs(26917)
-    nbi = nbi[nbi.STRUCTURE_TYPE_043B != "19"]
-    dist = ndimage.distance_transform_edt(~tidal) * rg.res
+    nbi = nbi[nbi.STRUCTURE_TYPE_043B != "19"].copy()
+    to_utm = Transformer.from_crs(4326, 26917, always_xy=True)
+    for sn, (lon, lat) in NBI_MOVE.items():
+        hit = nbi.STRUCTURE_NUMBER_008.astype(str).str.strip() == sn
+        if hit.any():
+            nbi.loc[hit, "geometry"] = Point(*to_utm.transform(lon, lat))
+    near = int(NBI_NEAR_M / rg.res) + 1
+    ny, nx = np.ogrid[-near:near + 1, -near:near + 1]
+    near_d = np.hypot(ny, nx) * rg.res          # distance from the NBI point to each cell of a small window
     rad = int(NBI_DISK_M / rg.res) + 1
     yy, xx = np.ogrid[-rad:rad + 1, -rad:rad + 1]
     disk = (xx * xx + yy * yy) * rg.res ** 2 <= NBI_DISK_M ** 2
     for _, b in nbi.iterrows():
         x, y = b.geometry.x, b.geometry.y
         r, c = rg.cell(x, y)
-        if not (rad <= r < rg.H - rad and rad <= c < rg.W - rad) or dist[r, c] > NBI_NEAR_M:
+        if not (max(rad, near) <= r < rg.H - max(rad, near) and max(rad, near) <= c < rg.W - max(rad, near)):
+            continue
+        if not (tidal[r - near:r + near + 1, c - near:c + near + 1] & (near_d <= NBI_NEAR_M)).any():
             continue
         info = {"facility": str(b.FACILITY_CARRIED_007), "over": str(b.FEATURES_DESC_006A),
                 "year": int(b.YEAR_BUILT_027 or 0), "structure": str(b.STRUCTURE_NUMBER_008).strip(),

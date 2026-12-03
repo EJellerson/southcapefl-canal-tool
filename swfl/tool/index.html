@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boat Time to the Gulf | Naples and Marco Island Waterfront Map</title>
-<meta name="description" content="Enter a Naples or Marco Island waterfront address and watch the boat route through the pass to the Gulf, with the speed zones and every bridge.">
+<title>Boat Time to the Gulf | Southwest Florida Waterfront Map</title>
+<meta name="description" content="Enter a waterfront address from Fort Myers, Sanibel and Bonita Springs to Naples and Marco Island and watch the boat route through the pass to the Gulf, with the speed zones and every bridge.">
 <link rel="canonical" href="https://solinesellsswfl.com/boat-time">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -158,6 +158,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
 .scf-bar { display: inline-block; height: 14px; border-radius: 7px; background: #DDE1DA; vertical-align: -1px; }
 .scf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .scf-note { margin: 22px 0 0; font-size: .82rem; line-height: 1.55; color: var(--scf-ink-2); max-width: 900px; }
+.scf-note a { color: var(--scf-accent); text-underline-offset: 2px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .scf-tool * { transition: none !important; animation-duration: 0.001s !important; } }
 </style>
@@ -166,7 +167,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
 <div class="scf-tool" id="scf-tool">
   <header class="scf-head">
     <h1 class="scf-title">How far is the Gulf from your dock?</h1>
-    <p class="scf-sub">Enter any Naples or Marco Island waterfront address and watch the boat route through the pass to the Gulf.</p>
+    <p class="scf-sub">Enter a waterfront address from Fort Myers, Sanibel and Bonita Springs to Naples and Marco Island, and watch the boat route through the pass to the Gulf.</p>
   </header>
 
   <div class="scf-grid">
@@ -186,7 +187,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
 
     <div class="scf-mapcol">
       <div class="scf-mapwrap" id="scf-mapwrap">
-        <canvas class="scf-canvas" id="scf-canvas" role="img" aria-label="Map of Naples and Marco Island waterways"></canvas>
+        <canvas class="scf-canvas" id="scf-canvas" role="img" aria-label="Map of Southwest Florida waterways"></canvas>
         <div class="scf-chip" id="scf-chip" hidden></div>
         <button class="scf-ctl scf-city" id="scf-city" type="button" hidden>Whole map</button>
         <div class="scf-zoom">
@@ -205,14 +206,14 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     <section class="scf-result" id="scf-result" aria-live="polite"></section>
   </div>
 
-  <p class="scf-note">Estimates only. Times follow the state’s manatee speed zones: 5 mph at idle speed, 6.5 mph at slow speed and in canals with no posted zone, the posted limit in 20 to 30 mph zones, and your cruising speed in open water. They leave out tides, weather, traffic and stops. Routes use the marked passes only, so Clam Pass, Little Marco Pass and Hurricane Pass are left out. Local zones and posted signs can be stricter. Bridge clearances come from the National Bridge Inventory where it publishes one, typically at mean high water. Check the water depth and measure your boat before you buy. Map data: OpenStreetMap contributors, Florida Fish and Wildlife Conservation Commission, the National Bridge Inventory and the Collier County Property Appraiser.</p>
+  <p class="scf-note">Estimates only. Times follow the state’s manatee speed zones: 5 mph at idle speed, 6.5 mph at slow speed and in canals with no posted zone, the posted limit in 20 to 30 mph zones, and your cruising speed in open water. Where a zone changes with the season, the times use its slower season. They leave out tides, weather, traffic and stops. Routes use the maintained passes only, so Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass and Hurricane Pass are left out. Local zones and posted signs can be stricter. Bridge clearances come from the National Bridge Inventory where it publishes one, typically at mean high water. Check the water depth and measure your boat before you buy. Map data: OpenStreetMap contributors, Florida Fish and Wildlife Conservation Commission, the National Bridge Inventory, Lee County and the Collier County Property Appraiser. Cape Coral homes are on <a href="https://southcapeflorida.com/open-water" target="_top">the Cape Coral map</a>.</p>
 </div>
 
 <script>
 (function () {
   "use strict";
   var CONFIG = {
-    dataUrl: "naples.json",
+    dataUrl: "swfl.json",
     signupUrl: "https://solinesellsswfl.com/#talk", // contact form; address, minutes, exit and water ride along as query params
     siteUrl: "https://solinesellsswfl.com/boat-time", // the map on Soline's site, where visitors unlock the boat time
     cruise: 25,             // default open-water cruising speed, mph (the visitor can change it)
@@ -263,7 +264,8 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     POINT: "PT", COVE: "CV", TRAIL: "TRL", HIGHWAY: "HWY", SQUARE: "SQ", ISLE: "IS", ISLAND: "IS", WAY: "WAY" };
   var DIRS = { NORTH: "N", SOUTH: "S", EAST: "E", WEST: "W", SOUTHWEST: "SW", SOUTHEAST: "SE", NORTHWEST: "NW", NORTHEAST: "NE" };
   // place words a visitor may add after the street; only dropped at the end, since street names use them too
-  var TAIL = { NAPLES: 1, MARCO: 1, ISLAND: 1, GOODLAND: 1, BONITA: 1, SPRINGS: 1, FL: 1, FLA: 1, FLORIDA: 1, USA: 1 };
+  var TAIL = { NAPLES: 1, MARCO: 1, ISLAND: 1, GOODLAND: 1, BONITA: 1, SPRINGS: 1, FORT: 1, FT: 1, MYERS: 1, BEACH: 1,
+    SANIBEL: 1, CAPTIVA: 1, ESTERO: 1, FL: 1, FLA: 1, FLORIDA: 1, USA: 1 };
   function tokens(s) {
     var str = String(s).toUpperCase();
     if (str.indexOf(",") > 0) str = str.slice(0, str.indexOf(","));      // "123 Main St, Naples, FL" keeps the street
@@ -687,9 +689,9 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   // ---------- panels ----------
   function cityIntro() {
     var name = area ? AREAS[area][0] : "";
-    result.innerHTML = '<p class="scf-kicker">' + (name ? esc(name) : "Wiggins Pass to Goodland, one map") + '</p>' +
+    result.innerHTML = '<p class="scf-kicker">' + (name ? esc(name) : "Fort Myers to Goodland, one map") + '</p>' +
       '<p class="scf-intro">' + (name
-        ? "Enter a " + esc(name) + " waterfront address above, or zoom in and tap a home, to see its route to the Gulf. Each waterway is shaded by its boat time, darker means a longer ride."
+        ? "Enter " + esc(AREAS[area][3]) + " waterfront address above, or zoom in and tap a home, to see its route to the Gulf. Each waterway is shaded by its boat time, darker means a longer ride."
         : "Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. Search an address, or zoom in and tap a home to see its exact route.") +
       (locked() ? ' Your email unlocks the boat time, the speed zones and every bridge.' : '') + '</p>';
   }
@@ -759,7 +761,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       "<div><dt>Bridges to pass under</dt><dd>" + bar("2em") + "</dd></div>" +
       "<div><dt>Speed zones</dt><dd>" + bar("3.5em") + "</dd></div></dl>" +
       '<a class="scf-cta" id="scf-unlock" href="' + esc(href) + '" target="_top">' + LOCK + "See boat time and bridges</a>" +
-      '<p class="scf-ctanote">Free. Add your email once, then check any Naples or Marco Island address.</p>';
+      '<p class="scf-ctanote">Free. Add your email once, then check any address on the map.</p>';
     $("scf-unlock").addEventListener("click", function (e) {
       if (!embedded) return;
       e.preventDefault();
@@ -831,7 +833,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   function showCity() {
     cancelAnim(); state.mode = "city"; state.sel = -1; chip.hidden = true; cityBtn.hidden = true;
     fit(D.cityBox, 14); invalidate(); cityIntro();
-    canvas.setAttribute("aria-label", "Map of Naples and Marco Island waterways shaded by boat time to the Gulf");
+    canvas.setAttribute("aria-label", "Map of Southwest Florida waterways shaded by boat time to the Gulf");
   }
   function nearestHome(px, py) {
     var w = toWorld(px, py), rad = 18 / state.view.s, best = -1, bd = rad * rad;
@@ -955,10 +957,11 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       while (k < qt.length && p < at.length) { if (at[p].indexOf(qt[k]) === 0) k++; p++; }
       if (k === qt.length) out.push(i);
     }
-    var first = qt[0];
+    var first = qt[0], mine = area ? AREAS[area][2] : [];
+    function own(i) { return mine.indexOf(city(i)) >= 0 ? 0 : 1; }   // on an area's map, its own homes first
     out.sort(function (a, b) {
       var ea = h.tok[a][0] === first ? 0 : 1, eb = h.tok[b][0] === first ? 0 : 1;
-      return ea - eb || h.a[a].length - h.a[b].length || (h.a[a] < h.a[b] ? -1 : 1);
+      return ea - eb || own(a) - own(b) || h.a[a].length - h.a[b].length || (h.a[a] < h.a[b] ? -1 : 1);
     });
     return out.slice(0, 8);
   }
@@ -992,7 +995,8 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     var m = search(input.value);
     if (m.length) { input.value = fullAddr(m[0]); select(m[0], true); input.blur(); }
     else {
-      err.textContent = "We could not find that address on tidal water. Try the house number and street, like 1234 Gordon Dr. Homes on lakes and ponds have no boat access, so they are not on this map.";
+      err.textContent = "We could not find that address on tidal water. Try the house number and street, like " +
+        (area ? AREAS[area][1].slice(5) : "1234 Gordon Dr") + ". Homes on lakes and ponds have no boat access, so they are not on this map, and Cape Coral has its own map.";
       err.hidden = false; input.focus();
     }
   });
@@ -1000,17 +1004,26 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   // ---------- boot ----------
   // an address to open with: from this page's link, or handed over by the host page
   var asked = new URLSearchParams(location.search).get("address") || "", askedDone = false;
-  // an area to open on, the same two ways (the home page's area names link to /boat-time?area=)
-  var AREAS = { "naples": ["Naples", "e.g. 1234 Gordon Dr"], "marco-island": ["Marco Island", "e.g. 1234 Bald Eagle Dr"],
-                "goodland": ["Goodland", "e.g. 1234 Papaya St"] };
+  // an area to open on, the same two ways (the home page's area names link to /boat-time?area=):
+  // [name, placeholder, its cities, how the intro says it]
+  var AREAS = {
+    "naples": ["Naples", "e.g. 1234 Gordon Dr", ["Naples"], "a Naples"],
+    "marco-island": ["Marco Island", "e.g. 1234 Bald Eagle Dr", ["Marco Island"], "a Marco Island"],
+    "goodland": ["Goodland", "e.g. 1234 Papaya St", ["Goodland"], "a Goodland"],
+    "bonita-springs": ["Bonita Springs", "e.g. 1234 Hickory Blvd", ["Bonita Springs"], "a Bonita Springs"],
+    "estero": ["Estero", "e.g. 1234 Riverside Dr", ["Estero"], "an Estero"],
+    "fort-myers": ["Fort Myers", "e.g. 1234 McGregor Blvd", ["Fort Myers"], "a Fort Myers"],
+    "fort-myers-beach": ["Fort Myers Beach", "e.g. 1234 Estero Blvd", ["Fort Myers Beach"], "a Fort Myers Beach"],
+    "sanibel": ["Sanibel and Captiva", "e.g. 1234 Sanibel Captiva Rd", ["Sanibel", "Captiva"], "a Sanibel or Captiva"]
+  };
   var PLACEHOLDER = input.placeholder, area = "", areaDone = false;
   var areaAsked = new URLSearchParams(location.search).get("area") || "";
   function pickArea() {
     if (areaDone || !D || !AREAS.hasOwnProperty(areaAsked)) return;
     areaDone = true;
-    var name = AREAS[areaAsked][0], h = D.homes, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0;
+    var name = AREAS[areaAsked][0], mine = AREAS[areaAsked][2], h = D.homes, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0;
     for (var k = 0; k < h.n; k++) {
-      if (h.cities[h.c ? h.c[k] : 0] !== name) continue;
+      if (mine.indexOf(h.cities[h.c ? h.c[k] : 0]) < 0) continue;
       n++; x0 = Math.min(x0, h.x[k]); x1 = Math.max(x1, h.x[k]); y0 = Math.min(y0, h.y[k]); y1 = Math.max(y1, h.y[k]);
     }
     if (!n) return;

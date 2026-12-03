@@ -13,16 +13,17 @@ Custom Code elements, and the CSS and JS load from GitHub Pages.
 | `sw.js` | Menu, hero video pause, area matcher, boat-time address box, boat time by area, photo strip pause, the boat-time map's email gate, lead forms. Vanilla JS; pages read fine without it |
 | `build_pages.py` | Writes the subpages below and `blog.js` from `home.html`'s header and footer |
 | `boat-time.html`, `book.html`, `privacy.html`, `terms.html`, `accessibility.html` | Subpage bodies (generated) |
-| `tool/index.html`, `tool/naples.json` | The Naples and Marco Island boat-time map, embedded on `/boat-time`. `/boat-time?area=naples` (or `marco-island`, `goodland`) opens it zoomed to that area, asking for an address there |
-| `area_stats.py` | Prints the home page's "Boat time by area" buttons from `tool/naples.json` (typical ride, middle half, share with no bridge, main pass, per ZIP code). Rerun and paste them in when the map data is rebuilt |
+| `tool/index.html`, `tool/swfl.json` | The boat-time map, embedded on `/boat-time`: Fort Myers, Fort Myers Beach, Sanibel, Captiva, Bonita Springs and Estero (Lee County) down to Naples, Marco Island and Goodland (Collier), one map and one search. `/boat-time?area=naples` (or `marco-island`, `goodland`, `bonita-springs`, `estero`, `fort-myers`, `fort-myers-beach`, `sanibel` for Sanibel and Captiva) opens it zoomed to that area, asking for an address there |
+| `tool/naples.json`, `tool/lee.json` | Each county's own map data, kept so either one can be rebuilt and joined again (see "Rebuild the boat-time map") |
+| `area_stats.py` | Prints the home page's "Boat time by area" buttons from `tool/swfl.json` (typical ride, middle half, share with no bridge, main pass, per ZIP code). Rerun and paste them in when the map data is rebuilt. On phones the buttons become one dropdown, built from them by `sw.js` |
 | `assets/og-image.jpg` | Social share image (1200 x 630, the Sanibel lighthouse photo), set as each page's image in GHL's SEO settings |
 | `blog-head.html` | Head tracking code of the site's GHL blog (see "Blog" below) |
 | `blog.css` | The site's look for GHL's blog pages, loaded after `sw.css` |
 | `blog.src.js` → `blog.js` | Blog shell: the site's header and footer, a breadcrumb, a clean-up of leftover markdown, and Soline's 38 earlier guides on the blog home. Edit `blog.src.js`, then run `build_pages.py` |
 
 Everything here is served from `https://ejellerson.github.io/southcapefl-canal-tool/swfl/`. Nothing in this folder
-is used by the Cape Coral site, so changes here can't break southcapeflorida.com. `naples.json` comes from
-`pipeline/coast_export.py naples`.
+is used by the Cape Coral site, so changes here can't break southcapeflorida.com. The map data comes from the
+`pipeline/coast_*.py` steps below.
 
 The home page does use some of the Cape Coral site's files in `site/assets/`: the Sanibel boat video (`hero-wide.mp4`,
 `hero-tall.mp4` and its still, `hero-wide.jpg`), Soline's portrait (`luxury-portrait.webp`), the two faces, the boat-day
@@ -34,9 +35,8 @@ In order:
 
 - The Sanibel boat video, full width, with a pause button. Visitors who ask for reduced motion get the still photo.
 - The proof row: Zillow (no review count), "As seen on TV" (TF1's 50' Inside) and bilingual.
-- How the areas compare, in four columns, with Cape Coral last as "more water for the money". Naples and Marco Island
-  link to the boat-time map zoomed to that area, and Cape Coral to southcapeflorida.com/open-water. Bonita Springs, Fort
-  Myers, Fort Myers Beach and Sanibel stay plain text until their boat-time map exists. Then link them the same way.
+- How the areas compare, in four columns, with Cape Coral last as "more water for the money". Every area name links
+  to the boat-time map zoomed to that area (`/boat-time?area=...`), and Cape Coral to southcapeflorida.com/open-water.
 - "Which coast fits you?", then boat time with the area numbers.
 - Meet Soline (her portrait, a short bio and the TF1 segment), then client reviews.
 - Life on the water: a photo strip that scrolls sideways (trackpad, shift + wheel, touch, or drag with the mouse) and
@@ -55,7 +55,7 @@ Website "Soline Jellerson, Southwest Florida". Every page's social image is
 | Path | Page | SEO title | SEO description |
 |---|---|---|---|
 | `/` | Home | Soline Jellerson \| Southwest Florida Waterfront Real Estate | Naples, Marco Island, Bonita Springs, Fort Myers, Sanibel and Cape Coral waterfront homes with Soline Jellerson, REALTOR®, in English or French. |
-| `/boat-time` | Boat time | Naples and Marco Island Boat Times to the Gulf \| Soline Jellerson | Search a Naples or Marco Island waterfront address to see its route through the pass to the Gulf, the speed zones and every bridge. |
+| `/boat-time` | Boat time | Southwest Florida Boat Times to the Gulf \| Soline Jellerson | Search a waterfront address from Fort Myers and Sanibel to Naples and Marco Island to see its route through the pass to the Gulf, the speed zones and every bridge. |
 | `/book` | Book a call | Book a Free Call \| Soline Jellerson, Southwest Florida | A free 30-minute call with Soline Jellerson about buying or selling on the water in Southwest Florida. Phone or video, in English or French. |
 | `/privacy` | Privacy | Privacy Policy \| Soline Jellerson, Southwest Florida | How solinesellsswfl.com collects and uses your information, including text messages and the boat-time map. |
 | `/terms` | Terms | Terms of Use \| Soline Jellerson, Southwest Florida | Terms for using solinesellsswfl.com, including listing information, boat-time estimates and bridge clearances. |
@@ -130,6 +130,44 @@ Authors and categories are shared across the sub-account. The other category, `6
   to point them to.
 - Unlinked from the domain at launch, still in GHL and easy to relink: the website "Real Estate Seller-003-1.2.w"
   and the funnels "Real Estate" and "Real Estate Services".
+
+## Rebuild the boat-time map
+
+Run from the repo root, with `data/` and `out/` beside `pipeline/`:
+
+```bash
+pip install numpy scipy pandas geopandas shapely pyproj rasterio pyarrow numba
+python3 pipeline/fetch_coast.py lee                # OSM water, coastline, dams, bridges, NBI, Lee County tidal water
+python3 pipeline/fetch_fwc.py                      # FWC speed zones; gis.myfwc.com blocks Claude's cloud workspace,
+                                                   # so this one runs on your Mac (once covers both counties)
+python3 pipeline/lee_parcels.py lee                # lots and site addresses only
+python3 pipeline/coast_raster.py lee               # water, open water and speed zones at 5 m
+python3 pipeline/coast_crossings.py lee            # bridges over tidal water
+python3 pipeline/coast_route.py lee costs          # fastest time to the Gulf from every cell
+python3 pipeline/coast_route.py lee tree           # each home's route
+python3 pipeline/coast_export.py lee && cp out/lee/web/data.json swfl/tool/lee.json
+python3 pipeline/coast_merge.py swfl/tool/naples.json swfl/tool/lee.json -o swfl/tool/swfl.json
+python3 swfl/area_stats.py                         # then paste the buttons into home.html
+```
+
+Naples is the same with `naples`, except its parcels: download them by hand from the Collier County Property
+Appraiser (see `fetch_coast.py`), then `python3 pipeline/collier_parcels.py`.
+
+- The Lee grid is 110 million cells. `grid_paths.py` (scikit-image's least-cost model in about a sixth of its memory)
+  and distances measured in strips keep every step under about 4.5 GB, and each grid step runs in under a minute.
+  The parcel download takes about 15 minutes.
+- Tidal water is OpenStreetMap's coastline plus Lee County's tidal water layer, which maps Estero Bay, the rivers and
+  the canals. Lee County's line across San Carlos Bay, from the Sanibel lighthouse to Bowditch Point, is where the
+  Gulf begins there.
+- Passes: San Carlos Bay (and Matanzas Pass at its east end), Big Carlos Pass, New Pass, Wiggins Pass and Redfish Pass
+  in Lee; Wiggins, Doctors, Gordon, Capri, Caxambas and Coon Key in Collier. Left closed: Big Hickory Pass and Blind
+  Pass, Clam Pass, Little Marco Pass and Hurricane Pass. Notes and sources are in `region.py`.
+- Homes: Lee County's parcel layer, asking only for the strap, site address, city and ZIP. Cape Coral is left out
+  (it has its own map); so are North Fort Myers and Pine Island, which can be added to `CITIES` in `lee_parcels.py`.
+- `coast_crossings.py` moves two NBI bridges plotted away from their water (College Pkwy westbound sits at the
+  Sanibel Causeway; US 41 at the south end of its span) and names the big ones the way boaters do.
+- Seasonal manatee zones count at their slower season. The Imperial River above US 41 is fresh water in Lee
+  County's layer, so homes there aren't on the map.
 
 ## Still to come
 
