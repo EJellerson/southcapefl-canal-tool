@@ -1,6 +1,6 @@
 /* Soline Jellerson, Southwest Florida (solinesellsswfl.com): menu, hero video, area matcher, boat-time address box,
-   boat time by area, photo strip, the boat-time map and its email gate, lead forms. Vanilla JS, no dependencies;
-   every page reads fine without it. */
+   boat time by area, the photo strip, the boat-time map (with ?area=) and its email gate, lead forms. Vanilla JS,
+   no dependencies; every page reads fine without it. */
 (function () {
   var d = document;
   function ready(fn) { if (d.readyState !== 'loading') fn(); else d.addEventListener('DOMContentLoaded', fn); }
@@ -30,7 +30,7 @@
   var GATE_KEY = 'sw_bt';
   var ICON_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg>';
   var ICON_PIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"></path></svg>';
-  function boatGate(frame, address) {
+  function boatGate(frame, address, area) {
     var root = frame.closest('.sw') || d.body, rec = read(), due = 0, last = 0, pending = null;
     function read() { try { var r = JSON.parse(localStorage.getItem(GATE_KEY)); return r && r.e ? r : null; } catch (e) { return null; } }
     function write() { try { if (rec) localStorage.setItem(GATE_KEY, JSON.stringify(rec)); else localStorage.removeItem(GATE_KEY); } catch (e) {} }
@@ -93,7 +93,7 @@
       if (rec) status.querySelector('b').textContent = rec.e;
     }
     function send() {
-      if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'scf-state', gate: true, unlocked: !!rec, address: address }, TOOL_ORIGIN);
+      if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'scf-state', gate: true, unlocked: !!rec, address: address, area: area }, TOOL_ORIGIN);
     }
     function close() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
     function ask(a, r) {
@@ -328,21 +328,66 @@
       });
     });
 
-    /* life on the water: pause the photo strip */
-    var stripBtn = d.getElementById('sw-pause'), track = d.querySelector('.sw-track');
-    if (stripBtn && track) {
-      stripBtn.addEventListener('click', function () {
-        var paused = track.style.animationPlayState === 'paused';
-        track.style.animationPlayState = paused ? 'running' : 'paused';
-        stripBtn.textContent = paused ? 'Pause photos' : 'Play photos';
+    /* life on the water: the photo strip scrolls sideways (trackpad, shift + wheel, touch, arrow keys once
+       focused, or drag with the mouse). Until the visitor scrolls it, it drifts slowly, pausing while hovered or
+       focused; it never drifts for visitors who ask for reduced motion. The photos are listed twice, so the drift
+       loops without a jump. */
+    var strip = d.querySelector('.sw-strip');
+    if (strip) {
+      var drifting = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var held = false, onScreen = true, last = 0, carry = 0, dragX = null, dragLeft = 0;
+      var stopDrift = function () { drifting = false; };
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) {
+          onScreen = es[0].isIntersecting;
+          /* load every photo once the strip is near, so a fast scroll never meets a blank */
+          if (onScreen) each(strip.querySelectorAll('img[loading="lazy"]'), function (im) { im.loading = 'eager'; });
+        }, { rootMargin: '400px 0px' }).observe(strip);
+      }
+      strip.addEventListener('wheel', function (e) { if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) stopDrift(); }, { passive: true });
+      strip.addEventListener('touchstart', stopDrift, { passive: true });
+      strip.addEventListener('keydown', stopDrift);
+      strip.addEventListener('mouseenter', function () { held = true; });
+      strip.addEventListener('mouseleave', function () { held = false; });
+      strip.addEventListener('focusin', function () { held = true; });
+      strip.addEventListener('focusout', function () { held = false; });
+      strip.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        stopDrift(); dragX = e.clientX; dragLeft = strip.scrollLeft;
+        strip.classList.add('sw-dragging');
+        if (strip.setPointerCapture) strip.setPointerCapture(e.pointerId);
       });
+      strip.addEventListener('pointermove', function (e) { if (dragX !== null) strip.scrollLeft = dragLeft - (e.clientX - dragX); });
+      var endDrag = function () { dragX = null; strip.classList.remove('sw-dragging'); };
+      strip.addEventListener('pointerup', endDrag);
+      strip.addEventListener('pointercancel', endDrag);
+      var tick = function (t) {
+        if (!drifting) return;
+        if (last && !held && onScreen) {
+          carry += (t - last) * 0.03;   /* 30 px a second */
+          var px = Math.floor(carry);
+          if (px) {
+            carry -= px; strip.scrollLeft += px;
+            var half = strip.scrollWidth / 2;
+            if (strip.scrollLeft >= half) strip.scrollLeft -= half;
+          }
+        }
+        last = t;
+        requestAnimationFrame(tick);
+      };
+      if (drifting) requestAnimationFrame(tick);
     }
 
     /* boat-time map: hand it ?address= (by message: changing the frame's src races its first load),
        size the frame to its content, and gate the answer */
     var frame = d.getElementById('scf-frame');
     if (frame) {
-      var gate = boatGate(frame, new URLSearchParams(location.search).get('address') || '');
+      var q = new URLSearchParams(location.search), area = q.get('area') || '';
+      /* ?area= (from the home page's area names) opens the map on that area */
+      var AREA_NAMES = { 'naples': 'Naples', 'marco-island': 'Marco Island', 'goodland': 'Goodland' };
+      var h1 = d.querySelector('.sw-sub .sw-h1');
+      if (AREA_NAMES[area] && h1) h1.textContent = 'How far is the Gulf from your ' + AREA_NAMES[area] + ' dock?';
+      var gate = boatGate(frame, q.get('address') || '', AREA_NAMES[area] ? area : '');
       onFrameMsg = function (e) {
         var m = e.data;
         if (e.source !== frame.contentWindow) return;
