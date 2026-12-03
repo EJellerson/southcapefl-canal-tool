@@ -42,6 +42,25 @@ Website "Soline Jellerson, Sud-Ouest de la Floride (FR)" (id `rWAuchU5AbYmK9J57e
 `/accueil` (home), `/temps-en-bateau`, `/rendez-vous`, `/politique-de-confidentialite`, `/mentions-legales`, `/accessibilite`.
 GHL's page form calls paths starting with "c" reserved, so privacy and terms avoid them.
 
+Each page is one full-width Custom Code element holding the file named below. Until the domain is connected, a page
+can only be seen at its preview address, `https://go.agenticdesksolutions.com/preview/<page id>` (not indexed). Links
+between pages don't work there, because they point at the preview domain's own paths.
+
+Every page's SEO settings: language `fr - French`, canonical `https://swflimmobilier.com<path>` (the copies from
+solinesellsswfl.com came with English canonicals, removed), social image
+`https://ejellerson.github.io/southcapefl-canal-tool/fr/assets/og-image.jpg`.
+
+| Path | Page (id) | File | SEO title | SEO description |
+|---|---|---|---|---|
+| `/` | Accueil (`Y2syDdgOUmgjmsnQGqrv`) | `home.html` | Agente immobilière francophone en Floride \| Soline Jellerson | Soline Jellerson, agente immobilière francophone à Naples, Bonita Springs, Marco Island et Fort Myers. Acheter ou vendre au bord de l’eau, même à distance. |
+| `/temps-en-bateau` | Temps en bateau (`2uZRytz7oCJy0ZIVzAub`) | `temps-en-bateau.html` | Temps en bateau jusqu’au golfe \| Soline Jellerson | Entrez une adresse au bord de l’eau, de Fort Myers à Naples, et suivez l’itinéraire en bateau jusqu’au golfe, avec les zones de vitesse et chaque pont. |
+| `/rendez-vous` | Rendez-vous (`WxUYEBT9OS4mcYIMTAcx`) | `rendez-vous.html` | Prendre rendez-vous avec Soline Jellerson | Un appel gratuit de 30 minutes avec Soline Jellerson pour parler d’achat ou de vente au bord de l’eau en Floride du Sud-Ouest, en français ou en anglais. |
+| `/politique-de-confidentialite` | Confidentialité (`Xqgxz4YeUQpUxplziOyA`) | `politique-de-confidentialite.html` | Politique de confidentialité \| Soline Jellerson | Ce que swflimmobilier.com recueille quand vous remplissez un formulaire ou utilisez la carte des temps en bateau, et à quoi servent ces informations. |
+| `/mentions-legales` | Mentions légales (`0RlOGhvTdt2gRxfcVmza`) | `mentions-legales.html` | Mentions légales et conditions d’utilisation \| Soline Jellerson | Conditions d’utilisation de swflimmobilier.com, origine des informations sur les biens et calcul des temps en bateau et du tirant d’air sous les ponts. |
+| `/accessibilite` | Accessibilité (`Ob5LVPEb8o3v1YLmnGGD`) | `accessibilite.html` | Accessibilité \| Soline Jellerson | Notre démarche pour un site utilisable par tous (WCAG 2.1, niveau AA) et comment obtenir de l’aide si une partie du site est difficile à utiliser. |
+
+`assets/og-image.jpg` is the solinesellsswfl.com share image (the Sanibel lighthouse) with French text.
+
 ## Forms (GHL names them by id or name)
 | Form | Where | Fields |
 |---|---|---|
