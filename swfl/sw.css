@@ -270,6 +270,7 @@ textarea.sw-input{min-height:120px;resize:vertical}
 .sw-abox:last-child .sw-anum{font-size:26px;line-height:1.2}
 .sw-abox p+p{margin-top:6px;font-size:14px;line-height:1.45;color:var(--sw-body)}
 .sw-bya-note{margin-top:16px;font-size:14px;line-height:1.5;color:var(--sw-label)}
+.sw-a-pick{display:none;margin-top:18px}
 
 /* Meet Soline: her portrait, a short bio, the TF1 segment */
 .sw-meet{display:grid;grid-template-columns:.85fr 1.2fr .95fr;gap:20px}
@@ -365,6 +366,10 @@ textarea.sw-input{min-height:120px;resize:vertical}
 }
 @media (max-width:560px){
   .sw-zip{display:none}
+  .sw-bya .sw-chips{gap:6px}
+  .sw-bya .sw-chip{padding:7px 12px;font-size:13px}
+  .sw-bya-js .sw-chips{display:none}
+  .sw-bya-js .sw-a-pick{display:block}
 }
 @media (max-width:480px){
   .sw-anum{font-size:28px}

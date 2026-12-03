@@ -59,7 +59,7 @@
       '<form name="swfl-boat-time-map" class="sw-gate-form">' +
       '<button type="button" class="sw-gate-x" aria-label="Close">' + ICON_X + '</button>' +
       '<h2 id="sw-gate-h" class="sw-gate-h">See the boat time and bridges</h2>' +
-      '<p class="sw-gate-p">Add your email once, then check any Naples or Marco Island address on this device. Soline sees which homes you check, so she can help.</p>' +
+      '<p class="sw-gate-p">Add your email once, then check any address on the map from this device. Soline sees which homes you check, so she can help.</p>' +
       '<p class="sw-gate-for">' + ICON_PIN + '<span id="sw-gate-for"></span></p>' +
       '<input class="sw-sr" name="boat_time_address" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>' +
       '<textarea class="sw-sr" name="boat_time_homes" tabindex="-1" aria-hidden="true" readonly></textarea>' +
@@ -313,20 +313,39 @@
       }
     }
 
-    /* boat time by area: each button carries its area's numbers (area_stats.py writes them) */
-    var areaBtns = d.querySelectorAll('.sw-chip[data-zip]');
-    each(areaBtns, function (b) {
-      b.addEventListener('click', function () {
-        var g = function (k) { return b.getAttribute('data-' + k); };
-        var set = function (id, text) { var el = d.getElementById(id); if (el) el.textContent = text; };
-        each(areaBtns, function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        set('sw-a-median', g('median') + ' min');
-        set('sw-a-range', g('range'));
-        set('sw-a-nobridge', g('nobridge') + '%');
-        set('sw-a-pass', g('pass'));
-        set('sw-a-note', g('homes') + ' waterfront addresses in ' + g('zip') + ': ' + g('where') + '. Times at 25 mph in open water.');
+    /* boat time by area: each button carries its area's numbers (area_stats.py writes them). On phones a
+       dropdown built from the same buttons takes their place, so sixteen areas fit in one line. */
+    var areaBtns = d.querySelectorAll('.sw-chip[data-zip]'), areaPick = null;
+    function showArea(b) {
+      var g = function (k) { return b.getAttribute('data-' + k); };
+      var set = function (id, text) { var el = d.getElementById(id); if (el) el.textContent = text; };
+      each(areaBtns, function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      set('sw-a-median', g('median') + ' min');
+      set('sw-a-range', g('range'));
+      set('sw-a-nobridge', g('nobridge') + '%');
+      set('sw-a-pass', g('pass'));
+      set('sw-a-note', g('homes') + ' waterfront addresses in ' + g('zip') + ': ' + g('where') + '. Times at 25 mph in open water.');
+      if (areaPick) areaPick.value = g('zip');
+    }
+    each(areaBtns, function (b) { b.addEventListener('click', function () { showArea(b); }); });
+    var bya = d.querySelector('.sw-bya'), areaChips = bya && bya.querySelector('.sw-chips');
+    if (areaChips && areaBtns.length) {
+      areaPick = d.createElement('select');
+      areaPick.className = 'sw-input sw-a-pick';
+      areaPick.setAttribute('aria-labelledby', 'sw-bya-h');
+      each(areaBtns, function (b) {
+        var o = d.createElement('option');
+        o.value = b.getAttribute('data-zip');
+        o.textContent = b.firstChild.textContent.trim() + ' (' + o.value + ')';
+        o.selected = b.getAttribute('aria-pressed') === 'true';
+        areaPick.appendChild(o);
       });
-    });
+      areaPick.addEventListener('change', function () {
+        each(areaBtns, function (b) { if (b.getAttribute('data-zip') === areaPick.value) showArea(b); });
+      });
+      areaChips.parentNode.insertBefore(areaPick, areaChips);
+      bya.classList.add('sw-bya-js');
+    }
 
     /* life on the water: the photo strip scrolls sideways (trackpad, shift + wheel, touch, arrow keys once
        focused, or drag with the mouse). Until the visitor scrolls it, it drifts slowly, pausing while hovered or
@@ -384,7 +403,8 @@
     if (frame) {
       var q = new URLSearchParams(location.search), area = q.get('area') || '';
       /* ?area= (from the home page's area names) opens the map on that area */
-      var AREA_NAMES = { 'naples': 'Naples', 'marco-island': 'Marco Island', 'goodland': 'Goodland' };
+      var AREA_NAMES = { 'naples': 'Naples', 'marco-island': 'Marco Island', 'goodland': 'Goodland', 'bonita-springs': 'Bonita Springs',
+        'estero': 'Estero', 'fort-myers': 'Fort Myers', 'fort-myers-beach': 'Fort Myers Beach', 'sanibel': 'Sanibel or Captiva' };
       var h1 = d.querySelector('.sw-sub .sw-h1');
       if (AREA_NAMES[area] && h1) h1.textContent = 'How far is the Gulf from your ' + AREA_NAMES[area] + ' dock?';
       var gate = boatGate(frame, q.get('address') || '', AREA_NAMES[area] ? area : '');

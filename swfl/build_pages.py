@@ -44,8 +44,8 @@ def legal(h1, first, sections):
 PAGES = {
     "boat-time.html": page(
         intro("How far is the Gulf from your dock?",
-              "Search any Naples or Marco Island waterfront address to see its route through the pass. Your email "
-              "unlocks the boat time, the speed zones and every bridge.",
+              "Search any waterfront address from Fort Myers and Sanibel down to Naples and Marco Island to see "
+              "its route through the pass. Your email unlocks the boat time, the speed zones and every bridge.",
               '        <p class="sw-note">In Cape Coral? <a class="sw-tlink" style="display: inline" '
               'href="https://southcapeflorida.com/open-water">Use the Cape Coral map</a></p>\n') +
         '    <div class="sw-wrap" style="padding-bottom: 80px"><iframe id="scf-frame" class="sw-tool" '

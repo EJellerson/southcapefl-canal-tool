@@ -2,10 +2,11 @@
 
     python3 swfl/area_stats.py
 
-Reads tool/naples.json and times every routed home the same way the map does (tool/index.html,
+Reads tool/swfl.json and times every routed home the same way the map does (tool/index.html,
 computeTimes): each stretch at its speed class, open water at a 25 mph cruise. Prints the area buttons
-for home.html, one per ZIP code below. Paste them over the buttons in the "Boat time by area" panel
-whenever naples.json is rebuilt, and update the four numbers under them to match the first button.
+for home.html, one per ZIP code below, in the site's order: Naples, Bonita Springs, Marco Island, Fort Myers,
+then the beaches and islands. Paste them over the buttons in the "Boat time by area" panel whenever swfl.json
+is rebuilt, and update the four numbers under them to match the first button.
 """
 import json
 import math
@@ -21,14 +22,23 @@ AREAS = [
     ("34103", "The Moorings", "The Moorings and Park Shore"),
     ("34108", "Vanderbilt", "Vanderbilt Beach"),
     ("34110", "North Naples", "North Naples"),
+    ("34134", "Bonita Springs", "Little Hickory Island and the canals off Bonita Beach Road"),
     ("34113", "Isles of Capri", "Isles of Capri and Keewaydin Island"),
     ("34145", "Marco Island", "Marco Island"),
     ("34140", "Goodland", "Goodland"),
+    ("33901", "Downtown Fort Myers", "downtown Fort Myers and the McGregor Boulevard riverfront"),
+    ("33919", "Cypress Lake", "Town and River, Cypress Lake and McGregor Boulevard"),
+    ("33908", "Iona", "Iona, Punta Rassa and the canals off McGregor Boulevard"),
+    ("33905", "East Fort Myers", "the Caloosahatchee east of downtown, past I-75"),
+    ("33931", "Fort Myers Beach", "Estero Island and San Carlos Island"),
+    ("33957", "Sanibel", "Sanibel, from the lighthouse canals to Blind Pass"),
+    ("33924", "Captiva", "Captiva and South Seas"),
+    ("33928", "Estero", "the Estero River"),
 ]
 
 
 def main():
-    D = json.load(open(os.path.join(HERE, "tool", "naples.json"), encoding="utf-8"))
+    D = json.load(open(os.path.join(HERE, "tool", "swfl.json"), encoding="utf-8"))
     t, h, mph = D["tree"], D["homes"], D["meta"]["mph"]
     n = len(t["p"])
     vx, vy, par, key = t["v"][0::2], t["v"][1::2], t["p"], t["k"]
@@ -73,7 +83,10 @@ def main():
         for _, _, p in rows:
             passes[p] = passes.get(p, 0) + 1
         main_passes = [p for p, c in sorted(passes.items(), key=lambda x: -x[1]) if c / len(rows) >= 0.25]
-        pass_text = " or ".join(p.replace(" Pass", "") for p in main_passes) + " Pass"
+        if all(p.endswith(" Pass") for p in main_passes):     # "Capri or Caxambas Pass"
+            pass_text = " or ".join(p[:-5] for p in main_passes) + " Pass"
+        else:                                                  # "San Carlos Bay or Redfish Pass"
+            pass_text = " or ".join(main_passes)
         nobridge = round(100 * sum(1 for _, b, _ in rows if not b) / len(rows))
         print(f'<button type="button" class="sw-chip" data-zip="{z}" data-median="{round(statistics.median(mins))}" '
               f'data-range="{round(q1)} to {round(q3)}" data-nobridge="{nobridge}" data-pass="{pass_text}" '
