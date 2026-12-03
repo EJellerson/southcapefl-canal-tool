@@ -686,8 +686,11 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
 
   // ---------- panels ----------
   function cityIntro() {
-    result.innerHTML = '<p class="scf-kicker">Wiggins Pass to Goodland, one map</p>' +
-      '<p class="scf-intro">Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. Search an address, or zoom in and tap a home to see its exact route.' +
+    var name = area ? AREAS[area][0] : "";
+    result.innerHTML = '<p class="scf-kicker">' + (name ? esc(name) : "Wiggins Pass to Goodland, one map") + '</p>' +
+      '<p class="scf-intro">' + (name
+        ? "Enter a " + esc(name) + " waterfront address above, or zoom in and tap a home, to see its route to the Gulf. Each waterway is shaded by its boat time, darker means a longer ride."
+        : "Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. Search an address, or zoom in and tap a home to see its exact route.") +
       (locked() ? ' Your email unlocks the boat time, the speed zones and every bridge.' : '') + '</p>';
   }
   function speedSelect() {
@@ -939,7 +942,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
 
   $("scf-zin").addEventListener("click", function () { animateZoom(W / 2, H / 2, 2); });
   $("scf-zout").addEventListener("click", function () { animateZoom(W / 2, H / 2, 0.5); });
-  cityBtn.addEventListener("click", showCity);
+  cityBtn.addEventListener("click", function () { area = ""; input.placeholder = PLACEHOLDER; showCity(); });
   canvas.addEventListener("gesturestart", function (e) { e.preventDefault(); });
 
   // ---------- search ----------
@@ -997,6 +1000,26 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   // ---------- boot ----------
   // an address to open with: from this page's link, or handed over by the host page
   var asked = new URLSearchParams(location.search).get("address") || "", askedDone = false;
+  // an area to open on, the same two ways (the home page's area names link to /boat-time?area=)
+  var AREAS = { "naples": ["Naples", "e.g. 1234 Gordon Dr"], "marco-island": ["Marco Island", "e.g. 1234 Bald Eagle Dr"],
+                "goodland": ["Goodland", "e.g. 1234 Papaya St"] };
+  var PLACEHOLDER = input.placeholder, area = "", areaDone = false;
+  var areaAsked = new URLSearchParams(location.search).get("area") || "";
+  function pickArea() {
+    if (areaDone || !D || !AREAS.hasOwnProperty(areaAsked)) return;
+    areaDone = true;
+    var name = AREAS[areaAsked][0], h = D.homes, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0;
+    for (var k = 0; k < h.n; k++) {
+      if (h.cities[h.c ? h.c[k] : 0] !== name) continue;
+      n++; x0 = Math.min(x0, h.x[k]); x1 = Math.max(x1, h.x[k]); y0 = Math.min(y0, h.y[k]); y1 = Math.max(y1, h.y[k]);
+    }
+    if (!n) return;
+    area = areaAsked; input.placeholder = AREAS[area][1];
+    if (state.sel >= 0) return;   // an address picked first wins
+    fit([x0 - 300, y0 - 300, x1 + 300, y1 + 300], 14); clampView(); invalidate(); cityIntro();
+    canvas.setAttribute("aria-label", "Map of " + name + " waterways shaded by boat time to the Gulf");
+    if (!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches)) { try { input.focus({ preventScroll: true }); } catch (e) {} }
+  }
   function pickAsked() {
     if (askedDone || !asked || !D) return;
     askedDone = true;
@@ -1007,8 +1030,9 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     var m = e.data;
     if (!embedded || e.source !== window.parent || !m || m.type !== "scf-state") return;
     if (m.address && !asked) asked = String(m.address);
+    if (m.area && !areaAsked) areaAsked = String(m.area);
     applyGate(!!m.gate, !!m.unlocked);
-    pickAsked();
+    pickAsked(); pickArea();
   });
   tell({ type: "scf-ready" });
   function postHeight() { if (window.parent !== window) window.parent.postMessage({ type: "scf-height", height: Math.ceil(root.getBoundingClientRect().height) + 8 }, "*"); }
@@ -1020,7 +1044,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     W = 0; resize();
     loading.hidden = true; legend.hidden = false; buildLegend(); showCity();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { invalidate(); });
-    pickAsked();
+    pickAsked(); pickArea();
     postHeight();
   }).catch(function () { loading.innerHTML = "<span>The map did not load. Refresh the page to try again.</span>"; });
 })();
