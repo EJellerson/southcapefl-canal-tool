@@ -26,6 +26,11 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 .cl-nav-in{height:84px;display:flex;align-items:center;gap:28px}
 .cl-brand{display:flex;align-items:center;gap:12px;margin-right:auto;color:inherit;text-decoration:none}
 .cl-brand:hover{color:inherit}
+/* Brokerage logo, Premiere Plus Realty Co.: beside her name in the header (white over the hero video, in color once the bar is solid)
+   and under the blurb in the footer. Drawn here so every page and the blog get it from this one file. The brokerage name stays in
+   each page's text next to her phone, as Florida's advertising rule asks. */
+.cl-brand::after{content:"";flex:none;box-sizing:content-box;width:105px;height:34px;margin-left:6px;padding-left:18px;border-left:1px solid rgba(255,255,255,.45);background:url(assets/ppr-logo-white.png) right center/105px 30px no-repeat}
+.cl-nav.is-solid .cl-brand::after,.cl-nav.is-open .cl-brand::after{border-left-color:rgba(15,39,48,.2);background-image:url(assets/ppr-logo.png)}
 .cl-links{display:flex;align-items:center;gap:26px;font-weight:600;font-size:15px}
 .cl-links a{color:inherit;text-decoration:none;position:relative}
 .cl-links a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
@@ -113,6 +118,9 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 .cl-foot a,.cl-legal a{color:#C9D6DA;text-decoration:none}
 .cl-foot a:hover,.cl-legal a:hover{color:#FFFFFF}
 .cl-flist{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
+.cl-foot>div:first-child::after{content:"";display:block;width:126px;height:36px;margin-top:26px;background:url(assets/ppr-logo-white.png) left center/126px 36px no-repeat}
+/* No room for the header logo on phones, or beside the full menu between 901 and 999 px. The footer logo shows at every width. */
+@media (max-width:560px),(min-width:901px) and (max-width:999px){.cl-brand::after{display:none}}
 @media (max-width:1040px){.cl-cards{grid-template-columns:1fr 1fr}.cl-cards>:last-child{grid-column:1/-1}.cl-about{grid-template-columns:1fr 1fr}.cl-about>:first-child{grid-row:span 2}.cl-foot{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.cl-links{display:none}.cl-menu-btn{display:inline-flex}.cl-navcta{display:none}}
 @media (min-width:901px){.cl-mpanel{display:none !important}}

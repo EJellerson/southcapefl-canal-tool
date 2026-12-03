@@ -40,9 +40,17 @@
 /* nav */
 .sw-nav{border-bottom:1px solid var(--sw-line);background:var(--sw-bg);position:relative;z-index:20}
 .sw-nav-in{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:78px}
-.sw-brand{display:flex;flex-direction:column;gap:2px;text-decoration:none}
+.sw-brand{display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 0;text-decoration:none}
+.sw-brand b,.sw-brand span{grid-column:1}
 .sw-brand b{font-family:var(--sw-serif);font-weight:400;font-size:27px;line-height:1.1}
 .sw-brand span{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--sw-label)}
+/* Brokerage logo, Premiere Plus Realty Co.: beside her name here and under the blurb in the footer. Drawn here so every page and
+   the blog get it from this one file. The brokerage name stays in each page's text next to her phone, as Florida's advertising
+   rule asks. */
+.sw-brand::after{content:"";grid-column:2;grid-row:1/span 2;box-sizing:content-box;width:105px;height:34px;margin-left:20px;padding-left:20px;
+  border-left:1px solid var(--sw-line);background:url(../site/assets/ppr-logo.png) right center/105px 30px no-repeat}
+/* No room for it beside the full menu between 981 and 1139 px (nor on phones, below). The footer logo shows at every width. */
+@media (min-width:981px) and (max-width:1139px){.sw-brand::after{display:none}}
 .sw-links{display:flex;align-items:center;gap:28px;font-size:15px}
 .sw-links a{text-decoration:none;padding:6px 0}
 .sw-links a:hover{color:var(--sw-accent)}
@@ -129,6 +137,7 @@ textarea.sw-input{min-height:120px;resize:vertical}
 .sw-foot-in b{display:block;margin-bottom:8px;color:var(--sw-ink)}
 .sw-foot-in a{text-decoration:none}
 .sw-foot-in a:hover{color:var(--sw-accent);text-decoration:underline}
+.sw-foot-in>div:first-child::after{content:"";display:block;width:126px;height:36px;margin-top:22px;background:url(../site/assets/ppr-logo.png) left center/126px 36px no-repeat}
 .sw-legal{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:48px;padding-top:24px;border-top:1px solid var(--sw-line);
   font-size:14px;color:var(--sw-label)}
 .sw-legal a{margin-left:auto;text-decoration:none}
@@ -197,6 +206,7 @@ textarea.sw-input{min-height:120px;resize:vertical}
   .sw-areas{grid-template-columns:minmax(0,1fr)}
   .sw-foot-in{grid-template-columns:minmax(0,1fr)}
   .sw-brand b{font-size:24px}
+  .sw-brand::after{display:none}
   .sw-legal a{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){

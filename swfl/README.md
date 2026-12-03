@@ -9,7 +9,7 @@ Custom Code elements, and the CSS and JS load from GitHub Pages.
 |---|---|
 | `head.html` | GHL site head code (fonts, `sw.css`, `sw.js`) |
 | `home.html` | Home page, one full-width Custom Code element |
-| `sw.css` | Styles. Every class starts with `sw-`, and the resets carry no specificity, so nothing leaks into GHL's own CSS |
+| `sw.css` | Styles. Every class starts with `sw-`, and the resets carry no specificity, so nothing leaks into GHL's own CSS. It also draws the Premiere Plus Realty logo (`site/assets/ppr-logo.png`) beside her name in the header and under the blurb in the footer, so every page and the blog get it from this one file. The header logo is hidden on phones and between 981 and 1139 px, where the menu needs the room. The brokerage name stays in each page's text next to her phone, as Florida's advertising rule asks. `site/cl.css` does the same on southcapeflorida.com, with a white-lettered copy (`ppr-logo-white.png`) over the hero video and on its dark footer |
 | `sw.js` | Menu, hero video pause, area matcher, boat-time address box, boat time by area, photo strip pause, the boat-time map's email gate, lead forms. Vanilla JS; pages read fine without it |
 | `build_pages.py` | Writes the subpages below and `blog.js` from `home.html`'s header and footer |
 | `boat-time.html`, `book.html`, `privacy.html`, `terms.html`, `accessibility.html` | Subpage bodies (generated) |
@@ -27,7 +27,7 @@ is used by the Cape Coral site, so changes here can't break southcapeflorida.com
 
 The home page does use some of the Cape Coral site's files in `site/assets/`: the Sanibel boat video (`hero-wide.mp4`,
 `hero-tall.mp4` and its still, `hero-wide.jpg`), Soline's portrait (`luxury-portrait.webp`), the two faces, the boat-day
-photos and the listing photos. Keep those in place.
+photos, the listing photos and the Premiere Plus Realty logo (`ppr-logo.png`). Keep those in place.
 
 ## Home page
 
