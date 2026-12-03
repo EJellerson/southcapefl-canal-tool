@@ -6,7 +6,7 @@ Writes, next to this script:
   home.html     from home.src.html: the icons and the "boat time by area" buttons come from swfl/home.html, so the
                 numbers always match the English site (rerun after swfl/area_stats.py updates them)
   fr.js         from swfl/sw.js, with the French text, form names and page addresses below
-  temps-en-bateau.html, rendez-vous.html, confidentialite.html, conditions.html, accessibilite.html
+  temps-en-bateau.html, rendez-vous.html, politique-de-confidentialite.html, mentions-legales.html, accessibilite.html
                 subpage bodies, with home.html's header and footer
 
 Every English string below must be found exactly as often as stated, or the build stops: when sw.js changes, the
@@ -155,7 +155,7 @@ JS = [
      "pour ne plus en recevoir. Ce consentement n’est pas requis pour travailler avec moi.", 1),
     (">Show boat time</button>", ">Voir le temps en bateau</button>", 1),
     ('Free, and no spam. <a href="/privacy">Privacy policy</a>',
-     'Gratuit, sans spam. <a href="/confidentialite">Politique de confidentialité</a>', 1),
+     'Gratuit, sans spam. <a href="/politique-de-confidentialite">Politique de confidentialité</a>', 1),
     ("'Boat times unlocked for <b></b>. <button type=\"button\" class=\"sw-gate-reset\">Not you?</button>'",
      f"'Temps en bateau débloqués pour <b></b>. <button type=\"button\" class=\"sw-gate-reset\">Ce n’est pas vous{NNB}?</button>'", 1),
     ("'Homes like this one'", "'Des maisons comme celle-ci'", 1),
@@ -238,7 +238,7 @@ CONTACT = ("Soline Jellerson, REALTOR®, Premiere Plus Realty Co., 3409 Pelican 
            "États-Unis, +1 (239) 412-9779, soline.jellerson@gmail.com")
 UPDATED = "3 décembre 2026"
 BOOKING = "https://go.agenticdesksolutions.com/widget/bookings/"
-FR_CALENDAR = "__FR_CALENDAR_SLUG__"      # the "Consultation avec Soline" calendar's booking slug in GHL
+FR_CALENDAR = "soline-florida-consultation-fr"      # the "Consultation avec Soline" calendar in GHL
 
 
 def page(main, after=""):
@@ -273,7 +273,7 @@ PAGES = {
         f'    <div class="sw-wrap" style="padding-bottom: 80px"><iframe src="{BOOKING}{FR_CALENDAR}" class="sw-book-frame" '
         'title="Prendre rendez-vous avec Soline" scrolling="no" id="sw-book-frame"></iframe></div>',
         '<script src="https://go.agenticdesksolutions.com/js/form_embed.js" type="text/javascript"></script>\n'),
-    "confidentialite.html": page(legal(
+    "politique-de-confidentialite.html": page(legal(
         "Politique de confidentialité",
         f"Dernière mise à jour{NB}: {UPDATED}. Cette politique explique ce que swflimmobilier.com recueille et comment ces "
         "informations sont utilisées.", [
@@ -302,8 +302,8 @@ PAGES = {
                 "pouvez aussi vous opposer à leur utilisation pour vous envoyer des biens ou des nouvelles."]),
             ("Contact", [CONTACT]),
         ])),
-    "conditions.html": page(legal(
-        "Conditions d’utilisation",
+    "mentions-legales.html": page(legal(
+        "Mentions légales et conditions d’utilisation",
         f"Dernière mise à jour{NB}: {UPDATED}. En utilisant swflimmobilier.com, vous acceptez ces conditions.", [
             ("Informations sur les biens", [
                 "Les détails des biens proviennent du MLS, le service d’annonces partagé entre agents, et d’autres sources. Ils "
