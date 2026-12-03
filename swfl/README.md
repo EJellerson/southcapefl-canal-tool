@@ -13,7 +13,7 @@ Custom Code elements, and the CSS and JS load from GitHub Pages.
 | `sw.js` | Menu, hero video pause, area matcher, boat-time address box, boat time by area, photo strip pause, the boat-time map's email gate, lead forms. Vanilla JS; pages read fine without it |
 | `build_pages.py` | Writes the subpages below and `blog.js` from `home.html`'s header and footer |
 | `boat-time.html`, `book.html`, `privacy.html`, `terms.html`, `accessibility.html` | Subpage bodies (generated) |
-| `tool/index.html`, `tool/naples.json` | The Naples and Marco Island boat-time map, embedded on `/boat-time` |
+| `tool/index.html`, `tool/naples.json` | The Naples and Marco Island boat-time map, embedded on `/boat-time`. `/boat-time?area=naples` (or `marco-island`, `goodland`) opens it zoomed to that area, asking for an address there |
 | `area_stats.py` | Prints the home page's "Boat time by area" buttons from `tool/naples.json` (typical ride, middle half, share with no bridge, main pass, per ZIP code). Rerun and paste them in when the map data is rebuilt |
 | `assets/og-image.jpg` | Social share image (1200 x 630, the Sanibel lighthouse photo), set as each page's image in GHL's SEO settings |
 | `blog-head.html` | Head tracking code of the site's GHL blog (see "Blog" below) |
@@ -30,14 +30,22 @@ photos and the listing photos. Keep those in place.
 
 ## Home page
 
-In order: the Sanibel boat video (full width, with a pause button; a still photo for visitors who ask for reduced motion),
-the proof row (Zillow, TF1's 50' Inside, bilingual), how the areas compare, "Which coast fits you?", boat time with the
-area numbers, Meet Soline (her portrait, a short bio and the TF1 segment), client reviews, Life on the water, listings
-(a private-search offer for Naples, Bonita, Marco and Fort Myers first, then her current listings), selling with the
-valuation form, and the contact form.
+In order:
 
-Naples, Bonita Springs, Marco Island and Fort Myers lead everywhere on this site. Cape Coral comes after them, always with
-a link to southcapeflorida.com.
+- The Sanibel boat video, full width, with a pause button. Visitors who ask for reduced motion get the still photo.
+- The proof row: Zillow (no review count), "As seen on TV" (TF1's 50' Inside) and bilingual.
+- How the areas compare, in four columns, with Cape Coral last as "more water for the money". Naples and Marco Island
+  link to the boat-time map zoomed to that area, and Cape Coral to southcapeflorida.com/open-water. Bonita Springs, Fort
+  Myers, Fort Myers Beach and Sanibel stay plain text until their boat-time map exists. Then link them the same way.
+- "Which coast fits you?", then boat time with the area numbers.
+- Meet Soline (her portrait, a short bio and the TF1 segment), then client reviews.
+- Life on the water: a photo strip that scrolls sideways (trackpad, shift + wheel, touch, or drag with the mouse) and
+  drifts slowly until the visitor scrolls it. To add a photo, add its `<img>` to both halves of `.sw-track`, with
+  `alt="" aria-hidden="true"` on the second copy.
+- Listings: a private-search offer for Naples, Bonita, Marco and Fort Myers first, then "Homes I'm representing".
+- Selling with the valuation form, and the contact form.
+
+Naples, Bonita Springs, Marco Island and Fort Myers lead everywhere on this site. Cape Coral comes after them.
 
 ## Page settings in GHL
 
