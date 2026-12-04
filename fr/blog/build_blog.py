@@ -84,7 +84,7 @@ def check(path, meta, body, seen):
         errs.append(f"unknown category {meta.get('category')!r}")
     if not meta.get("image", "").startswith("https://"):
         errs.append("image is not an https URL")
-    prose = body.split("## Sources")[0]
+    prose = re.sub(r"\]\([^)]*\)", "]", body.split("## Sources")[0])
     if re.search(r"\b(the|and|with|your|buyers|sellers)\b", prose):
         errs.append("English words left in the body")
     if re.search(r"813[ .-]?465|cdn-cgi|email-protection", body):
