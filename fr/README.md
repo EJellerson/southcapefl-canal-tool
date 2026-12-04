@@ -73,8 +73,63 @@ solinesellsswfl.com came with English canonicals, removed), social image
 The values the visitor sees and the request text Soline receives are in French. The route link in the unlock email is
 `https://swflimmobilier.com/temps-en-bateau?address=…&unlock=…`, so it only works once the domain points at GHL.
 
+## Blog
+The French blog has 50 posts, ready but not yet in GHL:
+
+- **01 to 38**: the 38 English posts (the list in `swfl/blog.src.js`, same order), rewritten in French for buyers from
+  France and Québec: metric units beside the US ones, notes for cash and foreign buyers where they apply, the market
+  figures and sources of the English post.
+- **39 to 50**: Soline's 12 posts from the GoDaddy site, copied with light fixes only (see "GoDaddy posts" below).
+
+Each post is a Markdown file in `blog/posts/NN-<slug>.md`. `python3 fr/blog/build_blog.py` checks them all (fields,
+lengths, English left in the text, old contact details, dashes); `todo` lists English posts not yet rewritten.
+The contact paragraph is not in the posts: the build adds it to every post, so it changes in one place.
+
+**In GHL:** blog "Blog immobilier en Floride du Sud-Ouest | Soline Jellerson" (id `AnlLOhYJpdcHJ7EIiMQl`, builder
+`v13xoIBS1DSHvABsXYM2`), status Draft, no domain, author Soline Jellerson (`698a687f9a341356a2b5de6d`). The seven
+categories below exist (Sites > Blogs > settings > Categories, shared with the English blogs); the publisher looks
+their ids up by label.
+
+| Category | Slug | Posts |
+|---|---|---|
+| Inondations, assurance et ouragans | `inondations-assurance-ouragans` | 01-09 |
+| Copropriétés, HOA et charges | `coproprietes-hoa-charges` | 10-19 |
+| Prix et négociation | `prix-negociation` | 20-29 |
+| Bord de l’eau, inspections et neuf | `bord-de-l-eau-inspections-neuf` | 30-35 |
+| Nouveaux lieux à connaître | `nouveaux-lieux` | 36-38 |
+| Quartiers et art de vivre | `quartiers-art-de-vivre` | 39-46 |
+| Acheteurs et vendeurs étrangers | `acheteurs-vendeurs-etrangers` | 47-50 |
+
+**Publishing:** `python3 fr/blog/build_blog.py package` writes `blog/build/posts.json` (the 50 posts as GHL wants them:
+HTML body with French spacing, slug, canonical `https://swflimmobilier.com/post/<slug>`, original date, category,
+cover) and `blog/build/preview.html` (all 50 on one page, for Soline's review). `blog/build/` stays out of the repo.
+`blog/publish_fr_blog.py` posts them through the GHL API with Newton_ADS's token: copy it and `posts.json` into
+`Newton_ADS/Agentic_Desk_Solutions_LLC/Soline_Sells_SWFL/fr_blog_import/` and run it from `Soline_Sells_SWFL`:
+no option for an offline summary, `--check` to read GHL without changing anything, `--go` to copy the 42 GoDaddy
+images into GHL's media library and publish the posts (status Published, in a blog with no domain, so nothing is
+public until the switch). It keeps its progress in `publish_state.json` and never publishes a post twice.
+
+**Blog shell:** `blog.src.js` → `blog.js` (built by `build_fr.py`): the French header and footer around GHL's blog
+pages, a breadcrumb (Accueil > Blog > article), a heading on the blog home, the template's English labels in French
+("Lire la suite", "Retour au blog", dates as "4 décembre 2026"), `lang="fr"`. `blog-head.html` is the blog's head code.
+
+### GoDaddy posts
+Their old addresses and new ones are in `blog/redirects.csv` (301s for switch day). Light fixes made while copying:
+titles in sentence case and without emoji; typos; the English dashes; prices and units in French style; a leftover
+assistant note at the end of the ITIN post removed; a "contactez-moi" link that pointed to a chatgpt.com page removed;
+"Century 21" replaced by Soline's name (she is with Premiere Plus Realty now); Port Royal is south of Fifth Avenue
+South, not north; Hideaway Beach is 300 acres (about 120 hectares), not 300 hectares; ITIN: not required to buy, needed
+for US tax filings; FIRPTA: the 15 % is withheld from the sale price; a duplicated block at the end of the Fifth
+Avenue post removed; a dated note added to the 2024 restaurant list and a "check the school zone" line to the school
+guides. For Soline to check: "Clam Bay" in the Marco Island post (Clam Bay is in Naples); the links to other agents'
+sites in the Marco Island post; several photos that seem to come from other sites (Getty, TripAdvisor, Facebook,
+restaurant sites, a photographer's credit). `blog/godaddy-images.csv` lists all 42 GoDaddy images, post by post, with
+where each one seems to come from.
+
 ## Before the switch
 - French workflows (unlock email, next-morning email, homes request, contact reply), twins of the SWFL ones.
-- Move the 12 GoDaddy blog posts (`/f/<slug>`) to a French GHL blog, with a 301 from each old address.
+- French blog: publish the 50 posts (above), then on switch day connect the blog to `swflimmobilier.com` with slug
+  `blog`, add `blog-head.html` as its head code, set the SEO language of the blog pages to French, and add the 12
+  redirects in `blog/redirects.csv` (plus `/f` and `/f.rss` to `/blog`).
 - Switch day: point the domain's DNS (at GoDaddy) to GHL, keep the google-site-verification TXT record, add the
   hreflang pairs on both sites, export the GoDaddy newsletter subscribers.
