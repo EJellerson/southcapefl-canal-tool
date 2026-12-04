@@ -5,7 +5,7 @@ title: "Halcyon Residences à Naples : ce que cette nouvelle adresse de luxe ann
 description: "Visiter Halcyon Residences à Naples : ce qu’il faut vérifier, à qui ce condo neuf convient, et ce que ce lancement change pour les acheteurs et les vendeurs."
 date: 2026-02-25
 category: Nouveaux lieux à connaître
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/67ad0df4-4579-4d0d-a646-7a22c767eef3.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/36-halcyon-residences-naples-nouvelle-adresse-de-luxe.jpg
 image_alt: "Illustration de couverture de l’article « Halcyon Residences à Naples : ce que cette nouvelle adresse de luxe annonce pour 2026 »"
 ---
 ## Halcyon Residences à Naples : pourquoi la visite compte

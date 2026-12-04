@@ -5,7 +5,7 @@ title: "Santé financière de l’association et risque d’appel de fonds : la 
 description: "Budget, réserves, comptes rendus, assurance : évaluer la santé financière d’une HOA ou d’une copropriété et le risque d’appel de fonds en Floride du Sud-Ouest."
 date: 2026-10-04
 category: Copropriétés, HOA et charges
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/facdf171-fa91-4a9e-b3e3-eaccd77bf941.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/12-sante-financiere-association-risque-appel-de-fonds.jpg
 image_alt: "Illustration de couverture de l’article « Santé financière de l’association et risque d’appel de fonds : la méthode »"
 ---
 Acheter un condo ou une maison dans une résidence fermée à Naples, Bonita Springs, Fort Myers ou Cape Coral, c’est évaluer bien plus que le logement. La situation financière de l’association pèse sur vos charges mensuelles, vos options de financement, la valeur de revente, l’assurance et le risque d’un futur appel de fonds exceptionnel (special assessment).

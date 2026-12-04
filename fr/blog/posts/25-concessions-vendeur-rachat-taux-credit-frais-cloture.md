@@ -5,7 +5,7 @@ title: "Concessions du vendeur en 2026 : rachat de taux ou crédit sur les frais
 description: "Acheteurs : obtenir un rachat de taux ou un crédit sur les frais. Vendeurs : le proposer sans brader. Le point à Naples, Bonita, Fort Myers et Cape Coral."
 date: 2026-05-10
 category: Prix et négociation
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/ec1d28f5-bd15-454b-acea-7dc0639dd96d.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/25-concessions-vendeur-rachat-taux-credit-frais-cloture.jpg
 image_alt: "Illustration de couverture de l’article « Concessions du vendeur en 2026 : rachat de taux ou crédit sur les frais de clôture ? »"
 ---
 ## Pourquoi les concessions reviennent dans les discussions en 2026

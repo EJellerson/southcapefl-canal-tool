@@ -5,7 +5,7 @@ title: "Vendre sans courir après le marché : comparables, concessions et prix 
 description: "Prix en recul, délais plus longs : comment les vendeurs de Naples, Bonita, Fort Myers et Cape Coral fixent le bon prix dès le départ et protègent leur net."
 date: 2026-04-19
 category: Prix et négociation
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/bcb3859e-0f84-461c-83ca-5cc6f6d4bd7f.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/26-vendre-sans-courir-apres-le-marche-comparables-prix.jpg
 image_alt: "Illustration de couverture de l’article « Vendre sans courir après le marché : comparables, concessions et prix affiché en 2026 »"
 ---
 ## La réalité de 2026 : des prix plus mous, mais un marché qui avance

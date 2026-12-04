@@ -5,7 +5,7 @@ title: "Marché favorable aux acheteurs en 2026 : prix, frais de clôture et rac
 description: "Plus d’offre, des délais plus longs : quand négocier le prix, un crédit sur les frais ou un rachat de taux à Naples, Bonita, Fort Myers et Cape Coral."
 date: 2026-03-01
 category: Prix et négociation
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/8f8b7bcc-d7b4-4a1c-b1f6-2ecbee271f2e.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/28-marche-favorable-acheteurs-prix-frais-rachat-taux.jpg
 image_alt: "Illustration de couverture de l’article « Marché favorable aux acheteurs en 2026 : prix, frais de clôture et rachat de taux »"
 ---
 ## Pourquoi 2026 est différent pour les acheteurs, et ce que les vendeurs doivent savoir

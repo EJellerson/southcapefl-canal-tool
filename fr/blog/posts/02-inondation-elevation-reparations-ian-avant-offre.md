@@ -5,7 +5,7 @@ title: "Inondation, élévation et réparations après Ian : comparer avant de f
 description: "Zone FEMA, certificat d’élévation, devis d’assurance et réparations après l’ouragan Ian : comparer les maisons avant de faire une offre en Floride du Sud-Ouest."
 date: 2026-10-18
 category: Inondations, assurance et ouragans
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/0d45e437-5484-41e1-98d3-c90c28006cea.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/02-inondation-elevation-reparations-ian-avant-offre.jpg
 image_alt: "Illustration de couverture de l’article « Inondation, élévation et réparations après Ian : comparer avant de faire une offre »"
 ---
 Acheter à Naples, Bonita Springs, Fort Myers ou Cape Coral demande plus que comparer le nombre de chambres, la vue sur l’eau et les équipements de la résidence. En Floride du Sud-Ouest, la zone inondable d’un bien, son élévation, son profil d’assurance et l’historique de ses réparations après l’ouragan Ian (2022) peuvent changer nettement le coût de possession, le financement, la revente et votre tranquillité.

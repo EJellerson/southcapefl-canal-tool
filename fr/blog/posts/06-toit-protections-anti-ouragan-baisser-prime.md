@@ -5,7 +5,7 @@ title: "Toit et protections anti-ouragan : baisser la prime d’assurance et sig
 description: "Rapport anti-ouragan, âge du toit, crédit vendeur ou remplacement : réduire la prime d’assurance et signer plus vite en Floride du Sud-Ouest."
 date: 2026-04-26
 category: Inondations, assurance et ouragans
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/031b62d8-0569-48ac-8dd7-d45398288daa.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/06-toit-protections-anti-ouragan-baisser-prime.jpg
 image_alt: "Illustration de couverture de l’article « Toit et protections anti-ouragan : baisser la prime d’assurance et signer plus vite »"
 ---
 En Floride du Sud-Ouest, « Est-ce assurable ? » est presque devenu aussi important que « Est-ce le bon quartier ? ». En 2026, acheteurs et vendeurs de Naples, Bonita Springs, Fort Myers et Cape Coral évoluent sur un marché plus équilibré, où les biens restent plus longtemps en vente dans bien des secteurs. Le coût de l’assurance et l’état du toit peuvent alors faire la différence entre une signature fluide et une vente qui s’enlise.

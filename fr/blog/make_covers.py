@@ -96,8 +96,13 @@ def cover(post, seed):
     spaced(d, (x, 100), "LE BLOG EN FRANÇAIS", sans(15, 600), SAND, 2.2)
 
     title = post["title"].replace(" :", " :").replace(" ?", " ?")
-    # keep short words with the word after them, so no line ends on "en", "de", "à"...
-    title = re.sub(r"(?<!\S)(en|de|à|le|la|les|du|des|et|ou|pour|sur|un|une|depuis|quand|on) ", "\\1\u00a0", title)
+    # keep short words (also elided: "d’une", "qu’il") and numbers with the word after them, so no line ends on
+    # "en", "de", "au", "d’une", "10"..., and keep place names whole
+    short = "en|de|à|au|aux|le|la|les|du|des|et|ou|pour|sur|un|une|depuis|quand|on|ce|que|qui|sans|par|avec"
+    title = re.sub(r"(?<!\S)((?:[dlnjsc]’|qu’)?(?:" + short + r")) ", "\\1\u00a0", title)
+    title = re.sub(r"(?<!\S)(\d+) ", "\\1\u00a0", title)
+    for name in ("Cape Coral", "Fort Myers", "Bonita Springs", "Marco Island"):
+        title = title.replace(name, name.replace(" ", "\u00a0"))
     size = 70
     while True:
         f = serif(size)

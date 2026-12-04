@@ -5,7 +5,7 @@ title: "Bimini Square sur Cape Coral Parkway : valeur des maisons, vie de quarti
 description: "Bimini Square, nouveau pôle mixte près du bassin de Bimini à Cape Coral : ce qu’il peut changer pour la valeur des maisons voisines et la vie quotidienne."
 date: 2026-02-22
 category: Nouveaux lieux à connaître
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/21e2ed11-25b2-43c3-9c0c-8f9c25a873b3.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/37-bimini-square-valeur-des-maisons-vie-de-quartier.jpg
 image_alt: "Illustration de couverture de l’article « Bimini Square sur Cape Coral Parkway : valeur des maisons, vie de quartier et quotidien »"
 ---
 Cape Coral Parkway a toujours été l’un des grands axes de la ville : il relie les quartiers au centre de Fort Myers, au secteur du Yacht Club et aux courses du quotidien qui rendent un lieu agréable à vivre. Avec **Bimini Square** qui prend forme le long de la Parkway, près du bassin de Bimini, beaucoup de propriétaires et de futurs acheteurs se posent les mêmes questions : *Cela va-t-il soutenir les prix ? Cela va-t-il changer la circulation ? La vie sera-t-elle plus facile, ou plus agitée ?*

@@ -5,7 +5,7 @@ title: "Fosse septique ou tout-à-l’égout : ce que vous achetez vraiment, et 
 description: "Fosse septique ou raccordement au réseau à Naples, Bonita Springs, Fort Myers ou Cape Coral : comment vérifier, quelles inspections et quels coûts prévoir."
 date: 2026-07-19
 category: Copropriétés, HOA et charges
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/47720fbc-5c48-42fd-ba41-bde9fa8eda03.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/15-fosse-septique-ou-tout-a-l-egout-couts.jpg
 image_alt: "Illustration de couverture de l’article « Fosse septique ou tout-à-l’égout : ce que vous achetez vraiment, et ce que ça coûte »"
 ---
 En Floride du Sud-Ouest, on trouve des fosses septiques et le tout-à-l’égout, parfois dans la même rue. Pour l’acheteur, cela change les inspections, la gestion des risques et le budget d’entretien. Pour le vendeur, cela peut jouer sur la rapidité de la vente et sur les concessions demandées après l’inspection.

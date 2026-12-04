@@ -5,7 +5,7 @@ title: "Baisser le prix, faire des travaux ou relancer l’annonce ? Le guide du
 description: "Votre maison ne reçoit pas d’offre sérieuse ? Baisse de prix, travaux ciblés ou relance de l’annonce : choisir la bonne réponse en Floride du Sud-Ouest."
 date: 2026-09-27
 category: Prix et négociation
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/00984d01-1484-4289-a3c0-de67aafa6e5c.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/22-baisser-prix-travaux-ou-relancer-annonce.jpg
 image_alt: "Illustration de couverture de l’article « Baisser le prix, faire des travaux ou relancer l’annonce ? Le guide du vendeur »"
 ---
 À Naples, Bonita Springs, Fort Myers et Cape Coral, les vendeurs évoluent sur un marché plus sélectif que pendant les années de pic. Les acheteurs ont plus de choix, prennent plus de temps pour décider et comparent chaque annonce de près, surtout sur le prix, l’état, l’assurance et l’emplacement.

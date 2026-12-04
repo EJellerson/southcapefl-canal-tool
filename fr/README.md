@@ -74,7 +74,7 @@ The values the visitor sees and the request text Soline receives are in French. 
 `https://swflimmobilier.com/temps-en-bateau?address=…&unlock=…`, so it only works once the domain points at GHL.
 
 ## Blog
-The French blog has 50 posts, ready but not yet in GHL:
+The French blog has 50 posts, published in GHL on Dec 4 (in a blog with no domain yet, so not public):
 
 - **01 to 38**: the 38 English posts (the list in `swfl/blog.src.js`, same order), rewritten in French for buyers from
   France and Québec: metric units beside the US ones, notes for cash and foreign buyers where they apply, the market
@@ -86,7 +86,8 @@ lengths, English left in the text, old contact details, dashes); `todo` lists En
 The contact paragraph is not in the posts: the build adds it to every post, so it changes in one place.
 
 **In GHL:** blog "Blog immobilier en Floride du Sud-Ouest | Soline Jellerson" (id `AnlLOhYJpdcHJ7EIiMQl`, builder
-`v13xoIBS1DSHvABsXYM2`), status Draft, no domain, author Soline Jellerson (`698a687f9a341356a2b5de6d`). The seven
+`v13xoIBS1DSHvABsXYM2`), status Draft, no domain. Author: Soline Jellerson with a French bio (`6b132bddb23865483f433b96`,
+made Dec 4; the English blogs keep `698a687f9a341356a2b5de6d`, same name and photo, English bio). The seven
 categories below exist (Sites > Blogs > settings > Categories, shared with the English blogs); the publisher looks
 their ids up by label.
 
@@ -105,9 +106,13 @@ HTML body with French spacing, slug, canonical `https://swflimmobilier.com/post/
 cover) and `blog/build/preview.html` (all 50 on one page, for Soline's review). `blog/build/` stays out of the repo.
 `blog/publish_fr_blog.py` posts them through the GHL API with Newton_ADS's token: copy it and `posts.json` into
 `Newton_ADS/Agentic_Desk_Solutions_LLC/Soline_Sells_SWFL/fr_blog_import/` and run it from `Soline_Sells_SWFL`:
-no option for an offline summary, `--check` to read GHL without changing anything, `--go` to copy the 15 images
-(Soline's 7 from GoDaddy, the 8 new covers) into GHL's media library and publish the posts (status Published, in a blog with no domain, so nothing is
-public until the switch). It keeps its progress in `publish_state.json` and never publishes a post twice.
+no option for an offline summary, `--check` to read GHL without changing anything, `--go` to copy the images into
+GHL's media library and publish the posts (status Published, in a blog with no domain, so nothing is public until the
+switch), `--update` to send a new `posts.json` to the posts already published, `--verify` to read the blog back. It
+keeps its progress in `publish_state.json` (images copied, post ids, what was last sent): `--go` never publishes a
+post twice, and `--update` only sends the posts that changed. So corrections go in the Markdown files, then
+`package`, copy `posts.json`, `--update`; an edit made in GHL's own editor is lost the next time `--update` sends
+that post. `--update` needs the token scope `blogs/post-update.write`.
 
 **Blog shell:** `blog.src.js` → `blog.js` (built by `build_fr.py`): the French header and footer around GHL's blog
 pages, a breadcrumb (Accueil > Blog > article), a heading on the blog home, the template's English labels in French
@@ -127,12 +132,13 @@ sites in the same post.
 **Photos (Eric, Dec 4):** only Soline's own images come over (her Canva graphics in the two school guides and her
 beach photo); the photos that seem to come from other sites (Getty, TripAdvisor, Facebook, restaurant sites, a
 photographer's credit) are left out. Eight posts lost their cover that way and get a typographic French cover from
-`blog/make_covers.py` (in `blog/covers/`, served from GitHub Pages until the publisher copies them into GHL).
+`blog/make_covers.py` (in `blog/covers/`, served from GitHub Pages until the publisher copies them into GHL). The
+38 rewritten posts got the same covers on Dec 4, because their English covers have English text on them.
 `blog/godaddy-images.csv` lists every GoDaddy image with the decision.
 
 ## Before the switch
 - French workflows (unlock email, next-morning email, homes request, contact reply), twins of the SWFL ones.
-- French blog: publish the 50 posts (above), then on switch day connect the blog to `swflimmobilier.com` with slug
+- French blog: the 50 posts are published (above); after Soline's review, `--update`. On switch day connect the blog to `swflimmobilier.com` with slug
   `blog`, add `blog-head.html` as its head code, set the SEO language of the blog pages to French, and add the 12
   redirects in `blog/redirects.csv` (plus `/f` and `/f.rss` to `/blog`).
 - Switch day: point the domain's DNS (at GoDaddy) to GHL, keep the google-site-verification TXT record, add the

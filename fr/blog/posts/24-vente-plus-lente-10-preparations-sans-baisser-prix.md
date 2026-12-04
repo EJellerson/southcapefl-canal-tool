@@ -5,7 +5,7 @@ title: "Vente plus lente en 2026 : 10 préparations pour sortir du lot sans bais
 description: "Plus d’annonces et des délais plus longs : 10 préparations concrètes avant les visites pour vendre en Floride du Sud-Ouest sans commencer par baisser le prix."
 date: 2026-05-24
 category: Prix et négociation
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/cb707570-05c8-4a03-8823-19fcac86709e.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/24-vente-plus-lente-10-preparations-sans-baisser-prix.jpg
 image_alt: "Illustration de couverture de l’article « Vente plus lente en 2026 : 10 préparations pour sortir du lot sans baisser le prix »"
 ---
 ## La réalité de 2026 à Naples, Bonita Springs, Fort Myers et Cape Coral : plus de choix, plus de délais

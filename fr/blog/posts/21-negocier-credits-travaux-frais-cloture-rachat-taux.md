@@ -5,7 +5,7 @@ title: "Négocier en 2026 : crédits pour travaux, frais de clôture et rachat d
 description: "Crédit pour réparations, participation du vendeur aux frais de clôture, rachat de taux : choisir le bon levier de négociation en Floride du Sud-Ouest en 2026."
 date: 2026-10-11
 category: Prix et négociation
-image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/f333a8d1-2c69-4f65-a181-9877304fe232.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/21-negocier-credits-travaux-frais-cloture-rachat-taux.jpg
 image_alt: "Illustration de couverture de l’article « Négocier en 2026 : crédits pour travaux, frais de clôture et rachat de taux »"
 ---
 ## Un marché plus négociable change la conversation
