@@ -5,8 +5,8 @@ title: "Numéro ITIN : comment l’obtenir quand on investit en Floride ?"
 description: "Le numéro ITIN : à quoi il sert quand on loue ou vend un bien en Floride depuis l’étranger, et comment l’obtenir avec le formulaire W-7."
 date: 2024-03-07
 category: Acheteurs et vendeurs étrangers
-image: https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/ACLImage_870CustomerExperience.png
-image_alt: "Numéro ITIN pour les investisseurs étrangers"
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/49-numero-itin-investisseurs-etrangers.jpg
+image_alt: "Illustration de couverture de l’article « Numéro ITIN : comment l’obtenir quand on investit en Floride ? »"
 ---
 L’attrait de la Floride pour les investisseurs internationaux ne se dément pas, grâce à son climat agréable, ses plages magnifiques et son marché immobilier dynamique. Si vous envisagez d’investir dans l’immobilier floridien, il est crucial de comprendre certains aspects administratifs, dont le numéro ITIN (Individual Taxpayer Identification Number).
 

@@ -118,7 +118,9 @@ def todo():
 BLOG_ID = "AnlLOhYJpdcHJ7EIiMQl"          # "Blog immobilier en Floride du Sud-Ouest | Soline Jellerson", made Dec 4
 AUTHOR_ID = "698a687f9a341356a2b5de6d"    # Soline Jellerson, the author of both English blogs
 ORIGIN = "https://swflimmobilier.com"
-REHOST = ("img1.wsimg.com",)              # GoDaddy's image CDN: these images go to GHL's media library first
+# copied into GHL's media library before the posts go up: GoDaddy's image CDN (Soline's own images from her old
+# site) and this repo's GitHub Pages (the covers in fr/blog/covers/)
+REHOST = ("img1.wsimg.com", "ejellerson.github.io")
 BUILD = HERE / "build"
 
 
@@ -173,7 +175,7 @@ def package():
     (BUILD / "posts.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     preview(posts)
     n_img = len({u for x in posts for u in x["rehost"]})
-    print(f"build/posts.json: {len(posts)} posts, {n_img} GoDaddy images to move to GHL; build/preview.html")
+    print(f"build/posts.json: {len(posts)} posts, {n_img} images to copy into GHL; build/preview.html")
 
 
 def preview(posts):

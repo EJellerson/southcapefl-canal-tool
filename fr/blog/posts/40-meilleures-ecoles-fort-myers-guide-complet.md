@@ -5,7 +5,7 @@ title: "Les meilleures écoles de Fort Myers : le guide complet"
 description: "Écoles élémentaires, middle schools et lycées publics de Fort Myers, et le zoning scolaire du comté de Lee : le guide pour les familles qui s’installent."
 date: 2025-07-27
 category: Quartiers et art de vivre
-image: https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/fmfront.jpg
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/40-meilleures-ecoles-fort-myers-guide-complet.jpg
 image_alt: "Illustration de couverture de l’article « Les meilleures écoles de Fort Myers : le guide complet »"
 ---
 Si vous envisagez de vous installer à Fort Myers, en Floride, avec vos enfants, l’un des premiers critères à considérer est la qualité des écoles. Cet article vous présente les **meilleures écoles publiques de Fort Myers** pour les niveaux élémentaire, intermédiaire et secondaire, ainsi qu’un guide pratique pour comprendre le **zoning scolaire**. Et si vous cherchez un logement, je peux vous accompagner personnellement, en français !
@@ -29,8 +29,6 @@ Vous pouvez y consulter :
 **Ray V. Pottorf Elementary** : une école diversifiée et très structurée pour les jeunes élèves.
 
 **Gulf Elementary School** : située à Cape Coral, très populaire auprès des familles francophones.
-
-![Bus scolaires à Fort Myers](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/busesFSWC.jpg)
 
 ## 🧑‍🏫 Les meilleures middle schools (collèges)
 

@@ -5,8 +5,8 @@ title: "Les meilleurs quartiers de Naples, en Floride : le guide complet"
 description: "Old Naples, Port Royal, Pelican Bay, The Moorings, Park Shore, Aqualane Shores, Tiburon : les quartiers les plus recherchés de Naples et leurs atouts."
 date: 2024-10-20
 category: Quartiers et art de vivre
-image: https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/365-and-305.jpg
-image_alt: "La Fifth Avenue South à Naples (photo : fifthavenuesouth.com)"
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/42-meilleurs-quartiers-de-naples-guide-complet.jpg
+image_alt: "Illustration de couverture de l’article « Les meilleurs quartiers de Naples, en Floride : le guide complet »"
 ---
 Naples, en Floride, est une destination de rêve pour beaucoup de personnes qui souhaitent acheter une propriété dans le sud-ouest de l’État.
 
@@ -22,10 +22,6 @@ Au cœur de Naples, Old Naples allie un riche patrimoine historique à une offre
 - ambiance historique et raffinée ;
 - accès à de nombreux événements culturels et artistiques.
 
-![La Fifth Avenue South à Naples](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/365-and-305.jpg)
-
-*Photo : fifthavenuesouth.com*
-
 ## 2. Port Royal : un luxe incomparable
 
 Port Royal est sans doute l’un des quartiers les plus prestigieux de Naples, connu pour ses propriétés de luxe au bord de l’eau et ses yachts amarrés dans des marinas privées.
@@ -38,8 +34,6 @@ Les maisons sont spacieuses, avec des jardins somptueux, des piscines et des vue
 - sécurité et exclusivité ;
 - proximité du centre-ville.
 
-![Port Royal et Gordon Pass vus du ciel](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/Gordon-Pass-Port-Royal-Naples-Aerial-Stock-Pho.jpg)
-
 ## 3. Pelican Bay : élégance et confort
 
 Pelican Bay est une communauté fermée proche de plages privées, avec des équipements haut de gamme : clubs de plage, courts de tennis, terrains de golf et sentiers de promenade. C’est un quartier parfait pour ceux qui veulent vivre dans une communauté active, avec de nombreux loisirs et des vues imprenables.
@@ -49,8 +43,6 @@ Pelican Bay est une communauté fermée proche de plages privées, avec des équ
 - plages privées et clubs exclusifs ;
 - nombreuses activités et loisirs ;
 - sécurité renforcée.
-
-![Pelican Bay à Naples](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/pelican-bay-naples-fl-55.jpg)
 
 ## 4. The Moorings : la tranquillité au bord de l’eau
 
@@ -62,8 +54,6 @@ The Moorings est un quartier résidentiel paisible et prestigieux, idéalement s
 - proximité des plages et du centre-ville ;
 - club privé sur la plage.
 
-![The Moorings à Naples](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/the-moorings.jpeg)
-
 ## 5. Park Shore : la vie en bord de mer
 
 Park Shore est l’un des quartiers les plus populaires de Naples, avec un mélange de condos de luxe, de maisons individuelles et des vues imprenables sur le golfe. Entre marinas, commerces de luxe et restaurants, Park Shore offre un cadre de vie exclusif. Les résidents profitent aussi de *Venetian Bay*, idéal pour faire du shopping ou se restaurer au bord de l’eau.
@@ -73,8 +63,6 @@ Park Shore est l’un des quartiers les plus populaires de Naples, avec un méla
 - condos de luxe avec vue sur le golfe ;
 - shopping et restaurants au bord de l’eau ;
 - proximité de *Venetian Bay*.
-
-![Park Shore à Naples](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/75696510_ml.jpg)
 
 ## 6. Aqualane Shores : une perle cachée
 
@@ -86,8 +74,6 @@ Aqualane Shores est une enclave unique entre Old Naples et Port Royal, avec des 
 - maisons au style contemporain ;
 - cadre de vie paisible.
 
-![Aqualane Shores à Naples](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/aqualane-shores.jpg)
-
 ## 7. Tiburon : la destination des golfeurs
 
 Organisé autour du célèbre *Tiburon Golf Club*, ce quartier est parfait pour les amateurs de golf et ceux qui recherchent une communauté fermée aux équipements haut de gamme. Tiburon propose des condos, des villas et des maisons individuelles avec vue sur les parcours.
@@ -97,8 +83,6 @@ Organisé autour du célèbre *Tiburon Golf Club*, ce quartier est parfait pour 
 - accès au *Tiburon Golf Club* ;
 - communauté fermée et sécurisée ;
 - villas et maisons de luxe.
-
-![Le quartier de Tiburon à Naples](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/41435167_263481484299402_4091926062861123584_n.jpg)
 
 ## Conclusion
 

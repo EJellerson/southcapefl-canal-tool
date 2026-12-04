@@ -105,8 +105,8 @@ HTML body with French spacing, slug, canonical `https://swflimmobilier.com/post/
 cover) and `blog/build/preview.html` (all 50 on one page, for Soline's review). `blog/build/` stays out of the repo.
 `blog/publish_fr_blog.py` posts them through the GHL API with Newton_ADS's token: copy it and `posts.json` into
 `Newton_ADS/Agentic_Desk_Solutions_LLC/Soline_Sells_SWFL/fr_blog_import/` and run it from `Soline_Sells_SWFL`:
-no option for an offline summary, `--check` to read GHL without changing anything, `--go` to copy the 42 GoDaddy
-images into GHL's media library and publish the posts (status Published, in a blog with no domain, so nothing is
+no option for an offline summary, `--check` to read GHL without changing anything, `--go` to copy the 15 images
+(Soline's 7 from GoDaddy, the 8 new covers) into GHL's media library and publish the posts (status Published, in a blog with no domain, so nothing is
 public until the switch). It keeps its progress in `publish_state.json` and never publishes a post twice.
 
 **Blog shell:** `blog.src.js` → `blog.js` (built by `build_fr.py`): the French header and footer around GHL's blog
@@ -121,10 +121,14 @@ assistant note at the end of the ITIN post removed; a "contactez-moi" link that 
 South, not north; Hideaway Beach is 300 acres (about 120 hectares), not 300 hectares; ITIN: not required to buy, needed
 for US tax filings; FIRPTA: the 15 % is withheld from the sale price; a duplicated block at the end of the Fifth
 Avenue post removed; a dated note added to the 2024 restaurant list and a "check the school zone" line to the school
-guides. For Soline to check: "Clam Bay" in the Marco Island post (Clam Bay is in Naples); the links to other agents'
-sites in the Marco Island post; several photos that seem to come from other sites (Getty, TripAdvisor, Facebook,
-restaurant sites, a photographer's credit). `blog/godaddy-images.csv` lists all 42 GoDaddy images, post by post, with
-where each one seems to come from.
+guides. For Soline to check: "Clam Bay" in the Marco Island post (Clam Bay is in Naples) and the links to other agents'
+sites in the same post.
+
+**Photos (Eric, Dec 4):** only Soline's own images come over (her Canva graphics in the two school guides and her
+beach photo); the photos that seem to come from other sites (Getty, TripAdvisor, Facebook, restaurant sites, a
+photographer's credit) are left out. Eight posts lost their cover that way and get a typographic French cover from
+`blog/make_covers.py` (in `blog/covers/`, served from GitHub Pages until the publisher copies them into GHL).
+`blog/godaddy-images.csv` lists every GoDaddy image with the decision.
 
 ## Before the switch
 - French workflows (unlock email, next-morning email, homes request, contact reply), twins of the SWFL ones.
