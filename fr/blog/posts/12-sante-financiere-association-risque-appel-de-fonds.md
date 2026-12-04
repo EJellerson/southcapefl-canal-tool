@@ -6,7 +6,7 @@ description: "Budget, réserves, comptes rendus, assurance : évaluer la santé 
 date: 2026-10-04
 category: Copropriétés, HOA et charges
 image: https://assets.cdn.filesafe.space/LOCATION_ID/media/facdf171-fa91-4a9e-b3e3-eaccd77bf941.png
-image_alt: "Résidence fermée en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Santé financière de l’association et risque d’appel de fonds : la méthode »"
 ---
 Acheter un condo ou une maison dans une résidence fermée à Naples, Bonita Springs, Fort Myers ou Cape Coral, c’est évaluer bien plus que le logement. La situation financière de l’association pèse sur vos charges mensuelles, vos options de financement, la valeur de revente, l’assurance et le risque d’un futur appel de fonds exceptionnel (special assessment).
 

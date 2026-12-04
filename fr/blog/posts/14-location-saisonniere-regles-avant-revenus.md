@@ -6,7 +6,7 @@ description: "Durée minimale de location, règles d’occupation, licences et H
 date: 2026-07-26
 category: Copropriétés, HOA et charges
 image: https://assets.cdn.filesafe.space/LOCATION_ID/media/3f140279-fa04-42d4-9d6e-36a776a679e6.png
-image_alt: "Maison avec piscine louée pour la saison en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Location saisonnière en Floride du Sud-Ouest : les règles avant les revenus »"
 ---
 ## « Idéal pour investir » veut d’abord dire « compatible avec les règles »
 

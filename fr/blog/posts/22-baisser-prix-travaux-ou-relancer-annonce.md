@@ -6,7 +6,7 @@ description: "Votre maison ne reçoit pas d’offre sérieuse ? Baisse de prix, 
 date: 2026-09-27
 category: Prix et négociation
 image: https://assets.cdn.filesafe.space/LOCATION_ID/media/00984d01-1484-4289-a3c0-de67aafa6e5c.png
-image_alt: "Maison à vendre en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Baisser le prix, faire des travaux ou relancer l’annonce ? Le guide du vendeur »"
 ---
 À Naples, Bonita Springs, Fort Myers et Cape Coral, les vendeurs évoluent sur un marché plus sélectif que pendant les années de pic. Les acheteurs ont plus de choix, prennent plus de temps pour décider et comparent chaque annonce de près, surtout sur le prix, l’état, l’assurance et l’emplacement.
 

@@ -6,7 +6,7 @@ description: "Inspections obligatoires, étude des réserves, appels de fonds, a
 date: 2026-11-22
 category: Copropriétés, HOA et charges
 image: https://files.leadconnectorhq.com/file/6b01f38dd50d9db7964ecac4/soline-blog-20261121-193956-1080x1350.png
-image_alt: "Résidence en copropriété en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Acheter un condo : repérer les appels de fonds et les obstacles au financement »"
 ---
 Un condo à un prix séduisant peut coûter beaucoup plus cher si l’association doit financer de gros travaux, renflouer ses réserves ou lancer un appel de fonds lié à l’assurance. À Naples, Bonita Springs, Fort Myers et Cape Coral, examiner les finances de l’immeuble compte autant qu’inspecter l’appartement.
 

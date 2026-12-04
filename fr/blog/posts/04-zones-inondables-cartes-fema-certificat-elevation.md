@@ -6,7 +6,7 @@ description: "Lire une carte FEMA, comprendre le certificat d’élévation et e
 date: 2026-08-23
 category: Inondations, assurance et ouragans
 image: https://assets.cdn.filesafe.space/LOCATION_ID/media/887ce031-5077-436f-a961-cdb4a417f18e.png
-image_alt: "Carte des zones inondables en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Zones inondables et assurance : lire les cartes FEMA et le certificat d’élévation »"
 ---
 En Floride du Sud-Ouest, la zone inondable n’est pas un détail à voir plus tard : elle peut changer votre mensualité, le nombre d’acheteurs intéressés et parfois tout le calendrier d’une vente. En 2026, c’est encore plus vrai, car les marchés locaux laissent aux acheteurs le temps d’évaluer les risques et de négocier. À Naples, les maisons mettent environ 85 à 95 jours à se vendre (Zillow, Realtor.com), Bonita Springs est dans le même ordre de grandeur (75 à 90 jours selon Redfin et Zillow), et Cape Coral est largement décrit comme un marché d’acheteurs, avec des ventes en moyenne sous le prix affiché (Realtor.com). Quand on a le temps de décider, vérifier la zone inondable n’est plus une option : c’est un levier.
 

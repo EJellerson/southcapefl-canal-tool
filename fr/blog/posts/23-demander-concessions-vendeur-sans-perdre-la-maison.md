@@ -6,7 +6,7 @@ description: "Rachat de taux, crédit sur les frais, réparations ou mobilier : 
 date: 2026-08-09
 category: Prix et négociation
 image: https://assets.cdn.filesafe.space/LOCATION_ID/media/822d5f37-e352-4ab0-a371-765d848cc01f.png
-image_alt: "Maison meublée en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Demander des concessions au vendeur en 2026 sans perdre la maison »"
 ---
 ## Pourquoi les concessions reviennent sur la table en 2026
 

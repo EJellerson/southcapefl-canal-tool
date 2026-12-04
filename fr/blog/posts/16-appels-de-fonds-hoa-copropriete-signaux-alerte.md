@@ -6,7 +6,7 @@ description: "Budgets, réserves, comptes rendus : repérer les signaux d’un a
 date: 2026-07-12
 category: Copropriétés, HOA et charges
 image: https://assets.cdn.filesafe.space/LOCATION_ID/media/3e33108d-786d-40d3-bd1e-e460dea1bd1e.png
-image_alt: "Immeuble en copropriété près de la côte en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Appels de fonds en HOA et copropriété : les signaux d’alerte, et comment les désamorcer »"
 ---
 ## Les appels de fonds pèsent plus lourd sur un marché plus attentif aux prix
 

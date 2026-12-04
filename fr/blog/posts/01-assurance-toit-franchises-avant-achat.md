@@ -6,7 +6,7 @@ description: "Vrais devis, rapport anti-ouragan, âge du toit, franchises : l’
 date: 2026-10-25
 category: Inondations, assurance et ouragans
 image: https://assets.cdn.filesafe.space/LOCATION_ID/media/2192d0a7-876b-4c3b-b074-777ed424b2bf.png
-image_alt: "Maison en Floride du Sud-Ouest : assurance, toit et franchises"
+image_alt: "Illustration de couverture de l’article « Assurance, toit et franchises : ce qu’il faut vérifier avant d’acheter en Floride »"
 ---
 Acheter une maison à Naples, Bonita Springs, Fort Myers ou Cape Coral, ce n’est pas seulement une question de prix. En Floride du Sud-Ouest, le coût et la disponibilité de l’assurance habitation pèsent directement sur votre budget, sur le financement et sur la revente.
 
