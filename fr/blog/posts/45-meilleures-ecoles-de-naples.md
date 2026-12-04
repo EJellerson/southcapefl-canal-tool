@@ -6,7 +6,7 @@ description: "Écoles primaires, collèges et lycées publics réputés de Naple
 date: 2024-05-07
 category: Quartiers et art de vivre
 image: https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/LES%20MEILLEURES%20ECOLES%20DE%20SARASOTA%20%281%29.png
-image_alt: "Illustration de couverture de l’article « Les meilleures écoles de Naples, en Floride »"
+image_alt: "Les meilleures écoles à Naples : un guide pour les familles"
 ---
 Naples, en Floride, est célèbre pour ses plages paradisiaques et ses établissements scolaires de renom. Si vous projetez de vous installer dans la région avec votre famille, voici un guide des meilleures options, classées par niveau scolaire, avec une présentation des quartiers côtiers les plus prisés.
 
@@ -29,7 +29,7 @@ Naples, en Floride, est célèbre pour ses plages paradisiaques et ses établiss
 
 Les zones scolaires peuvent changer d’une année à l’autre : vérifiez toujours l’école rattachée à une adresse précise auprès du district scolaire du comté de Collier avant de vous engager.
 
-![Illustration : les meilleures écoles de Naples](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/LES%20MEILLEURES%20ECOLES%20DE%20SARASOTA%20%282%29.png)
+![Maisons et pontons au bord de l’eau à Naples](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/LES%20MEILLEURES%20ECOLES%20DE%20SARASOTA%20%282%29.png)
 
 ## Choisir le bon quartier à Naples
 
