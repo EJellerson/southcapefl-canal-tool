@@ -100,10 +100,10 @@ def setup():
         raise SystemExit(f"Stopped: author {DATA['author']} is not in this sub-account")
     say(f"Author: {author.get('name')}")
     cats, offset = [], 0
-    while True:
-        page = get("/blogs/categories", "reading the categories", limit=100, offset=offset).get("categories") or []
+    while True:  # GHL serves at most 50 per page
+        page = get("/blogs/categories", "reading the categories", limit=50, offset=offset).get("categories") or []
         cats += page
-        if len(page) < 100:
+        if len(page) < 50:
             break
         offset += len(page)
     by_label = {norm(c.get("label") or c.get("name")): str(c.get("_id") or c.get("id")) for c in cats}
