@@ -6,7 +6,7 @@ description: "Taxes foncières qui changent après la vente, frais de CDD, taxes
 date: 2026-11-08
 category: Copropriétés, HOA et charges
 image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/d8e5543b-b36a-48ef-95a9-9a24664dda14.png
-image_alt: "Budget d’achat d’une maison en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Taxes foncières, frais de CDD et taxes de raccordement : le vrai budget d’un achat »"
 ---
 Le prix demandé ne dit qu’une partie de ce que coûte une maison. À Naples, Bonita Springs, Fort Myers et Cape Coral, la différence entre une mensualité confortable et une mauvaise surprise tient souvent à trois postes : les taxes foncières après le changement de propriétaire, les frais de Community Development District (CDD) et les taxes de raccordement aux réseaux encore dues.
 

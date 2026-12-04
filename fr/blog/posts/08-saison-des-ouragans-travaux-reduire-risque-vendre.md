@@ -6,7 +6,7 @@ description: "Volets ou fenêtres anti-impact, sangles de toit, assurance inonda
 date: 2026-03-08
 category: Inondations, assurance et ouragans
 image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/7bb16285-43f4-4ef8-99ab-b8331944c7d7.png
-image_alt: "Maison préparée pour la saison des ouragans en Floride"
+image_alt: "Illustration de couverture de l’article « Saison des ouragans : des travaux malins qui réduisent le risque et aident à vendre »"
 ---
 ## Pourquoi se préparer pour 2026
 

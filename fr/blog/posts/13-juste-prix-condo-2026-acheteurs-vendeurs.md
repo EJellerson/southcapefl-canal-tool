@@ -6,7 +6,7 @@ description: "Charges, réserves, délais de vente plus longs : comment fixer ou
 date: 2026-09-20
 category: Copropriétés, HOA et charges
 image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/f0d4558f-00ef-46b6-bdbb-3e76d7d2c00e.png
-image_alt: "Condo au bord de l’eau en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Fixer le juste prix d’un condo en 2026 : ce qu’acheteurs et vendeurs doivent savoir »"
 ---
 ## Un marché plus sélectif change la négociation des condos
 

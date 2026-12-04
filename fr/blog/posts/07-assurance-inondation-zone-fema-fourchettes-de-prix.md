@@ -6,7 +6,7 @@ description: "Zone FEMA, certificat d’élévation, vrais devis : les fourchett
 date: 2026-03-29
 category: Inondations, assurance et ouragans
 image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/3f8000e7-ab6e-4c14-935e-c317f5d323bd.png
-image_alt: "Quartier de canaux en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Assurance inondation : zone FEMA, élévation et fourchettes de prix avant une offre »"
 ---
 ## Pourquoi vérifier le risque d’inondation compte plus que jamais
 

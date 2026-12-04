@@ -6,7 +6,7 @@ description: "HOA, CDD, assurance, réserves, appels de fonds : comment comparer
 date: 2026-03-15
 category: Copropriétés, HOA et charges
 image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/c0da5a20-037e-4695-ac00-f1e01d3114f7.png
-image_alt: "Résidence avec équipements collectifs en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Charges d’HOA ou frais de CDD : comparer le vrai coût mensuel d’une maison »"
 ---
 En Floride du Sud-Ouest, un achat se joue souvent sur le « chiffre mensuel ». Mais comparer une résidence avec association de propriétaires (HOA), une résidence avec CDD, ou un quartier presque sans association, peut induire en erreur si l’on ne regarde qu’une ligne de l’annonce.
 

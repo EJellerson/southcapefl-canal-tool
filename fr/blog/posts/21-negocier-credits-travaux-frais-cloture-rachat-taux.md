@@ -6,7 +6,7 @@ description: "Crédit pour réparations, participation du vendeur aux frais de c
 date: 2026-10-11
 category: Prix et négociation
 image: https://assets.cdn.filesafe.space/SQUYDbnMes4squIiFMzW/media/f333a8d1-2c69-4f65-a181-9877304fe232.png
-image_alt: "Négociation d’un achat immobilier en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Négocier en 2026 : crédits pour travaux, frais de clôture et rachat de taux »"
 ---
 ## Un marché plus négociable change la conversation
 

@@ -6,7 +6,7 @@ description: "Budget, réserves, appels de fonds et plan après tempête : éval
 date: 2026-01-09
 category: Copropriétés, HOA et charges
 image: https://storage.googleapis.com/msgsndr/SQUYDbnMes4squIiFMzW/media/715215a0-f406-4b7f-91bf-340bbf740863.png
-image_alt: "Résidence en copropriété en Floride du Sud-Ouest"
+image_alt: "Illustration de couverture de l’article « Évaluer la santé financière d’une HOA ou d’une copropriété avant d’acheter ou de vendre »"
 ---
 Acheter ou vendre un condo, ou une maison gérée par une association de propriétaires (HOA), à Naples, Bonita Springs, Fort Myers ou Cape Coral, ce n’est pas seulement une question de logement ou de vue : c’est aussi une question de bilan financier de la résidence. En Floride du Sud-Ouest, les finances des associations ont toujours compté, mais elles comptent encore plus aujourd’hui : les acheteurs ont plus de choix, les délais de vente se sont allongés dans bien des secteurs, et l’entretien après tempête est devenu un poste de coût majeur.
 
