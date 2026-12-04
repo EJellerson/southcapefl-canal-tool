@@ -6,7 +6,7 @@ description: "Shopping, galeries, restaurants, plage et coucher de soleil, puis 
 date: 2025-01-16
 category: Quartiers et art de vivre
 image: https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/Screenshot%202026-03-17%20at%205.04.14%E2%80%AFPM.png
-image_alt: "Illustration de couverture de l’article « Une journée parfaite sur la Fifth Avenue de Naples »"
+image_alt: "Bateau au mouillage devant une plage du golfe, en Floride du Sud-Ouest"
 ---
 Naples, sur la côte ouest de la Floride, est une véritable pépite pour les amateurs de luxe, de beauté naturelle et de découvertes culturelles. Connue pour ses plages immaculées, ses golfs prestigieux et son ambiance élégante, Naples offre aussi une expérience shopping inoubliable.
 

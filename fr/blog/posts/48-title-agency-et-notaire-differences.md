@@ -6,7 +6,7 @@ description: "Recherche de titre, assurance titre, closing : le rôle de la titl
 date: 2024-03-22
 category: Acheteurs et vendeurs étrangers
 image: https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/Screenshot%202026-03-17%20at%205.04.14%E2%80%AFPM.png
-image_alt: "Illustration de couverture de l’article « Title agency aux États-Unis et notaire en France : quelles différences ? »"
+image_alt: "Bateau au mouillage devant une plage du golfe, en Floride du Sud-Ouest"
 ---
 Dans l’univers de l’immobilier, chaque pays a ses propres procédures d’achat et de vente. Aux États-Unis, la « title agency » joue un rôle central dans les transactions, un concept qui diffère nettement du système français et de son recours au notaire. Dans cet article, nous allons explorer le rôle de la title agency dans le processus immobilier américain et le comparer à la fonction du notaire en France.
 

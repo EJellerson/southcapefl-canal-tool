@@ -113,9 +113,113 @@ def todo():
     print(f"{len(left)} English posts left")
 
 
+# ---------- the package the publisher reads (fr/blog/build/posts.json) and a preview page for review ----------
+
+BLOG_ID = "AnlLOhYJpdcHJ7EIiMQl"          # "Blog immobilier en Floride du Sud-Ouest | Soline Jellerson", made Dec 4
+AUTHOR_ID = "698a687f9a341356a2b5de6d"    # Soline Jellerson, the author of both English blogs
+ORIGIN = "https://swflimmobilier.com"
+REHOST = ("img1.wsimg.com",)              # GoDaddy's image CDN: these images go to GHL's media library first
+BUILD = HERE / "build"
+
+
+def typography(html):
+    """French spacing in the text between tags: no-break spaces before : ; ! ?, inside « », in numbers and amounts."""
+    parts = re.split(r"(<[^>]+>)", html)
+    for i, t in enumerate(parts):
+        if t.startswith("<"):
+            continue
+        t = re.sub(r"(\d) (?=\d{3}(?!\d))", "\\1\u202f", t)
+        t = re.sub(r"(\d) ([$€])", "\\1\u00a0\\2", t)
+        t = re.sub(r"(\d) %", "\\1\u202f%", t)
+        t = t.replace(" :", "\u00a0:").replace(" ;", "\u202f;").replace(" !", "\u202f!").replace(" ?", "\u202f?")
+        t = t.replace("« ", "«\u00a0").replace(" »", "\u00a0»")
+        parts[i] = t
+    return "".join(parts)
+
+
+def render(body):
+    from markdown_it import MarkdownIt
+    md = MarkdownIt("commonmark", {"html": False}).enable("table")
+    if "\n## Sources" in "\n" + body:
+        head, _, tail = ("\n" + body).partition("\n## Sources")
+        body = head.strip() + "\n\n" + CONTACT + "\n\n## Sources" + tail
+    else:
+        body = body.rstrip() + "\n\n" + CONTACT + "\n"
+    html = md.render(body).replace("<img ", '<img loading="lazy" ')
+    return typography(html).strip()
+
+
+def package():
+    import html as htmllib
+    import json
+    posts = []
+    for p in sorted(POSTS.glob("*.md")):
+        meta, body = read_post(p)
+        raw = render(body)
+        srcs = [htmllib.unescape(s) for s in re.findall(r'<img [^>]*src="([^"]+)"', raw)]
+        rehost = sorted({u for u in srcs + [meta["image"]] if any(h in u for h in REHOST)})
+        posts.append({
+            "n": p.name[:2], "file": p.name, "src": meta["src"],
+            "title": meta["title"], "description": meta["description"], "urlSlug": meta["slug"],
+            "canonicalLink": f"{ORIGIN}/post/{meta['slug']}",
+            "publishedAt": meta["date"] + "T12:00:00.000Z",
+            "category": meta["category"],
+            "imageUrl": meta["image"], "imageAltText": meta["image_alt"],
+            "rawHTML": raw, "rehost": rehost,
+        })
+    out = {"blogId": BLOG_ID, "author": AUTHOR_ID, "status": "PUBLISHED", "type": "manual",
+           "categories": CATEGORIES, "posts": posts}
+    BUILD.mkdir(exist_ok=True)
+    (BUILD / "posts.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    preview(posts)
+    n_img = len({u for x in posts for u in x["rehost"]})
+    print(f"build/posts.json: {len(posts)} posts, {n_img} GoDaddy images to move to GHL; build/preview.html")
+
+
+def preview(posts):
+    """One page with every post as it will read, for Soline's review (images show from their current hosts)."""
+    import html as htmllib
+    toc, arts = [], []
+    for c in CATEGORIES:
+        items = [x for x in posts if x["category"] == c]
+        toc.append(f"<h3>{htmllib.escape(c)} ({len(items)})</h3><ol>" + "".join(
+            f'<li><a href="#p{x["n"]}">{htmllib.escape(x["title"])}</a> <small>{x["publishedAt"][:10]}</small></li>'
+            for x in items) + "</ol>")
+    for x in posts:
+        arts.append(
+            f'<article id="p{x["n"]}"><p class="meta">{x["n"]} · {htmllib.escape(x["category"])} · {x["publishedAt"][:10]}'
+            f' · /post/{x["urlSlug"]}</p><h1>{htmllib.escape(x["title"])}</h1>'
+            f'<p class="desc">{htmllib.escape(x["description"])}</p>'
+            f'<img class="cover" src="{htmllib.escape(x["imageUrl"])}" alt="{htmllib.escape(x["imageAltText"])}" loading="lazy">'
+            f'{x["rawHTML"]}<p class="top"><a href="#sommaire">Sommaire</a></p></article>')
+    page = ("<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<meta name=\"robots\" content=\"noindex\"><title>Blog français : les 50 articles à relire</title><style>"
+            "body{font:17px/1.6 Georgia,serif;color:#1f2a30;background:#f7f2ea;margin:0}"
+            "main{max-width:760px;margin:0 auto;padding:24px 20px 80px}"
+            "article{background:#fff;border-radius:10px;padding:28px 32px;margin:28px 0;box-shadow:0 1px 3px rgba(60,40,20,.12)}"
+            "h1{font-size:1.6em;line-height:1.2;margin:.2em 0 .4em}h2{font-size:1.25em;margin-top:1.6em}h3{font-size:1.08em}"
+            ".meta,.desc,small{font:13px/1.5 system-ui,sans-serif;color:#5a6670}.desc{font-size:15px;font-style:italic}"
+            "img{max-width:100%;height:auto;border-radius:6px}.cover{margin:8px 0 12px}"
+            "table{border-collapse:collapse;font-size:15px}td,th{border:1px solid #d8d0c4;padding:6px 8px}"
+            "a{color:#1d5f7a}.top{font:13px system-ui,sans-serif;text-align:right}"
+            "</style></head><body><main><h1 id=\"sommaire\">Blog français de swflimmobilier.com : les 50 articles</h1>"
+            "<p>Les 38 articles anglais réécrits en français (01 à 38) et les 12 articles de l’ancien site GoDaddy (39 à 50), "
+            "tels qu’ils seront publiés. Le paragraphe de contact en fin d’article est ajouté à chaque article.</p>"
+            + "".join(toc) + "".join(arts) + "</main></body></html>")
+    (BUILD / "preview.html").write_text(page, encoding="utf-8")
+
+
 def main():
     if sys.argv[1:] == ["todo"]:
         return todo()
+    if sys.argv[1:] == ["package"]:
+        if main_check():
+            return 1
+        return package()
+    return main_check()
+
+
+def main_check():
     files = sorted(POSTS.glob("*.md"))
     seen, bad, words = {}, 0, 0
     for p in files:
