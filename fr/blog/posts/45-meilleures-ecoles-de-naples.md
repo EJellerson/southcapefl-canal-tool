@@ -10,8 +10,6 @@ image_alt: "Les meilleures écoles à Naples : un guide pour les familles"
 ---
 Naples, en Floride, est célèbre pour ses plages paradisiaques et ses établissements scolaires de renom. Si vous projetez de vous installer dans la région avec votre famille, voici un guide des meilleures options, classées par niveau scolaire, avec une présentation des quartiers côtiers les plus prisés.
 
-![Illustration : les écoles de Naples](https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/e97b4832-847e-4fda-ad6c-90d3e1296d5d-GettyIma.webp)
-
 ## Écoles primaires
 
 1. **[Sea Gate Elementary School](https://www.collierschools.com/Domain/54)** : Sea Gate se distingue par son approche éducative innovante. Elle est située près de Clam Pass Park, un secteur très recherché par les familles qui veulent vivre près de la plage tout en bénéficiant d’une éducation de qualité.

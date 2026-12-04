@@ -9,7 +9,7 @@ Run it from that private folder with its Python:
 
     python fr_blog_import/publish_fr_blog.py           # offline: what would be published, no network
     python fr_blog_import/publish_fr_blog.py --check   # read-only: blog, author, categories, slugs, images
-    python fr_blog_import/publish_fr_blog.py --go      # moves the GoDaddy images to GHL, then publishes the posts
+    python fr_blog_import/publish_fr_blog.py --go      # copies the images into GHL, then publishes the posts
 
 --go keeps its progress in publish_state.json next to this file, so a second run continues where the first stopped
 and never publishes a post twice. A post whose request may have reached GHL without an answer stays "requested" in
@@ -82,7 +82,8 @@ def summary():
     for c in DATA["categories"]:
         say(f"  {sum(p['category'] == c for p in posts):2d}  {c}")
     imgs = sorted({u for p in posts for u in p["rehost"]})
-    say(f"{len(imgs)} GoDaddy images to copy into GHL's media library before the posts go up")
+    say(f"{len(imgs)} images to copy into GHL's media library before the posts go up "
+        "(Soline's own images from GoDaddy, and the new covers)")
     return imgs
 
 
@@ -157,7 +158,7 @@ def check():
             ok = False
         if not ok:
             bad.append(u)
-    say(f"GoDaddy images: {len(imgs) - len(bad)} of {len(imgs)} downloadable")
+    say(f"Images: {len(imgs) - len(bad)} of {len(imgs)} downloadable")
     for u in bad:
         say(f"  not downloadable: {u}")
     say("Ready for --go." if not taken and not bad else "Not ready: fix the lines above first.")
@@ -210,8 +211,8 @@ def go():
             html = html.replace(old, new)
             if image == old:
                 image = new
-        if "img1.wsimg.com" in html or "img1.wsimg.com" in image:
-            raise SystemExit(f"Stopped: post {p['n']} still points at a GoDaddy image")
+        if any(u in html or u == image for u in p["rehost"]):
+            raise SystemExit(f"Stopped: post {p['n']} still points at an image outside GHL")
         payload = {
             "locationId": GHL_LOCATION_ID, "blogId": DATA["blogId"], "title": p["title"],
             "description": p["description"], "urlSlug": slug, "canonicalLink": p["canonicalLink"],
@@ -259,7 +260,7 @@ def verify(state):
             continue
         img = str(r.get("imageUrl") or "")
         lines.append(f"{p['n']},{p['urlSlug']},{r.get('_id') or r.get('id')},{r.get('status')},"
-                     f"{bool(r.get('categories'))},{'wsimg' not in img}")
+                     f"{bool(r.get('categories'))},{'wsimg' not in img and 'github.io' not in img}")
     RESULTS.write_text("\n".join(lines) + "\n", encoding="utf-8")
     say(f"Read back: {len(DATA['posts']) - len(missing)} of {len(DATA['posts'])} posts in the French blog "
         f"(details in {RESULTS.name})")

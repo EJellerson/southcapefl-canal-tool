@@ -5,7 +5,7 @@ title: "Guide FIRPTA pour les vendeurs étrangers en Floride"
 description: "FIRPTA : la retenue de 15 % sur le prix de vente quand un vendeur étranger cède un bien en Floride, comment la réduire et récupérer le trop-perçu."
 date: 2024-02-06
 category: Acheteurs et vendeurs étrangers
-image: https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/682x344-firpta.jpeg
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/50-guide-firpta-vendeurs-etrangers-floride.jpg
 image_alt: "Illustration de couverture de l’article « Guide FIRPTA pour les vendeurs étrangers en Floride »"
 ---
 La vente de biens immobiliers en Floride par des propriétaires étrangers est soumise à une réglementation spécifique connue sous le nom de FIRPTA (Foreign Investment in Real Property Tax Act), qui impose une retenue d’impôt au moment de la vente. Comprendre cette législation est essentiel pour mener votre transaction immobilière sereinement.

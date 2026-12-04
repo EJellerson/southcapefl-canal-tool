@@ -5,8 +5,8 @@ title: "Les meilleurs quartiers de Marco Island"
 description: "Cape Marco, Hideaway Beach, The Estates, Old Marco, Key Marco : les quartiers les plus recherchés de Marco Island, leur ambiance et à qui ils conviennent."
 date: 2025-07-28
 category: Quartiers et art de vivre
-image: https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/Tigertail_Beach__Marco_Island__Florid-b47eeac.webp
-image_alt: "Tigertail Beach, à Marco Island"
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/39-meilleurs-quartiers-de-marco-island.jpg
+image_alt: "Illustration de couverture de l’article « Les meilleurs quartiers de Marco Island »"
 ---
 Sur la côte ouest de la Floride, **Marco Island** est un joyau du golfe du Mexique. Connue pour ses plages de sable blanc, ses canaux navigables et sa douceur de vivre, l’île attire aussi bien les familles que les retraités et les investisseurs.
 

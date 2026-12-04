@@ -5,7 +5,7 @@ title: "Conseils pour les acheteurs étrangers en Floride"
 description: "Marché local, accompagnement en français, fiscalité, aspects juridiques : les conseils essentiels pour réussir un achat immobilier en Floride depuis l’étranger."
 date: 2024-03-29
 category: Acheteurs et vendeurs étrangers
-image: https://img1.wsimg.com/isteam/ip/190f7ef4-022e-455f-b023-8dae36e1f3f4/miamibeach.jpeg
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/47-conseils-acheteurs-etrangers-en-floride.jpg
 image_alt: "Illustration de couverture de l’article « Conseils pour les acheteurs étrangers en Floride »"
 ---
 Investir dans l’immobilier en Floride offre des opportunités sans pareilles, grâce à son climat exceptionnel, sa qualité de vie élevée et son marché immobilier robuste.
