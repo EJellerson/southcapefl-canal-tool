@@ -45,6 +45,9 @@ CONTACT = (
 
 FIELDS = ["src", "slug", "title", "description", "date", "category", "image", "image_alt"]
 
+# Names that contain English words on purpose (the English-words check skips them).
+PROPER_NAMES = ["Matanzas on the Bay"]
+
 
 def read_post(path):
     text = path.read_text(encoding="utf-8")
@@ -85,6 +88,8 @@ def check(path, meta, body, seen):
     if not meta.get("image", "").startswith("https://"):
         errs.append("image is not an https URL")
     prose = re.sub(r"\]\([^)]*\)", "]", body.split("## Sources")[0])
+    for name in PROPER_NAMES:
+        prose = prose.replace(name, "")
     if re.search(r"\b(the|and|with|your|buyers|sellers)\b", prose):
         errs.append("English words left in the body")
     if re.search(r"813[ .-]?465|cdn-cgi|email-protection", body):
