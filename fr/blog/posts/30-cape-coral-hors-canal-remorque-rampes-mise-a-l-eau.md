@@ -5,7 +5,7 @@ title: "Acheter hors canal à Cape Coral : stockage du bateau, rampes de mise à
 description: "Maison sans canal à Cape Coral et bateau sur remorque : vérifier le stockage autorisé, le trajet jusqu’à la rampe, puis le temps et le coût de chaque sortie."
 date: 2026-12-01
 category: Bord de l’eau, inspections et neuf
-image: https://files.leadconnectorhq.com/file/6b0e2ad84da0c7681a65fe9c/soline-blog-20261201-020302-1080x1350.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/30-cape-coral-hors-canal-remorque-rampes-mise-a-l-eau.jpg
 image_alt: "Illustration de couverture de l’article « Acheter hors canal à Cape Coral : stockage du bateau, rampes de mise à l’eau et coûts »"
 ---
 Une maison sans accès direct à l’eau peut très bien convenir à un plaisancier de Cape Coral, mais seulement si l’ensemble bateau et remorque peut y être rangé légalement et si la mise à l’eau s’intègre à vos week-ends. Un grand jardin ne garantit pas un stockage conforme, et la rampe publique la plus proche ne dessert pas forcément les eaux que vous voulez explorer.

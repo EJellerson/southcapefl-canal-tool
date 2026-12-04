@@ -5,7 +5,7 @@ title: "Location saisonnière en Floride du Sud-Ouest : les règles avant les re
 description: "Durée minimale de location, règles d’occupation, licences et HOA : ce que permettent vraiment les règles avant d’espérer des revenus locatifs en 2026."
 date: 2026-07-26
 category: Copropriétés, HOA et charges
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/3f140279-fa04-42d4-9d6e-36a776a679e6.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/14-location-saisonniere-regles-avant-revenus.jpg
 image_alt: "Illustration de couverture de l’article « Location saisonnière en Floride du Sud-Ouest : les règles avant les revenus »"
 ---
 ## « Idéal pour investir » veut d’abord dire « compatible avec les règles »

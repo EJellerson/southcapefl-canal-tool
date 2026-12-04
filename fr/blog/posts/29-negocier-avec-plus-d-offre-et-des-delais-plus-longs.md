@@ -5,7 +5,7 @@ title: "Plus d’offre, délais plus longs : négocier sans perdre la maison que
 description: "Plus de biens en vente et des délais plus longs en Floride du Sud-Ouest : négocier prix, réparations et frais sans laisser filer la maison qui vous plaît."
 date: 2026-02-10
 category: Prix et négociation
-image: https://storage.googleapis.com/msgsndr/LOCATION_ID/media/698e117a899b88c03ca33ab7.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/29-negocier-avec-plus-d-offre-et-des-delais-plus-longs.jpg
 image_alt: "Illustration de couverture de l’article « Plus d’offre, délais plus longs : négocier sans perdre la maison que vous voulez »"
 ---
 ## Un changement de marché que l’on ressent des deux côtés

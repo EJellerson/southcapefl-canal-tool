@@ -5,7 +5,7 @@ title: "Demander des concessions au vendeur en 2026 sans perdre la maison"
 description: "Rachat de taux, crédit sur les frais, réparations ou mobilier : comment demander des concessions au vendeur en Floride du Sud-Ouest sans faire capoter la vente."
 date: 2026-08-09
 category: Prix et négociation
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/822d5f37-e352-4ab0-a371-765d848cc01f.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/23-demander-concessions-vendeur-sans-perdre-la-maison.jpg
 image_alt: "Illustration de couverture de l’article « Demander des concessions au vendeur en 2026 sans perdre la maison »"
 ---
 ## Pourquoi les concessions reviennent sur la table en 2026

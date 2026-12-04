@@ -5,7 +5,7 @@ title: "Appels de fonds en HOA et copropriété : les signaux d’alerte, et com
 description: "Budgets, réserves, comptes rendus : repérer les signaux d’un appel de fonds avant d’acheter, et éviter qu’il fasse échouer la vente quand on vend."
 date: 2026-07-12
 category: Copropriétés, HOA et charges
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/3e33108d-786d-40d3-bd1e-e460dea1bd1e.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/16-appels-de-fonds-hoa-copropriete-signaux-alerte.jpg
 image_alt: "Illustration de couverture de l’article « Appels de fonds en HOA et copropriété : les signaux d’alerte, et comment les désamorcer »"
 ---
 ## Les appels de fonds pèsent plus lourd sur un marché plus attentif aux prix

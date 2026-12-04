@@ -5,7 +5,7 @@ title: "Vendre : analyser la concurrence quartier par quartier pour fixer le bon
 description: "Annonces actives, en cours, vendues ou expirées : l’analyse de la concurrence du quartier pour fixer le prix et le marketing de votre maison."
 date: 2026-11-01
 category: Prix et négociation
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/ba70e16e-1481-4df9-a5d7-2cd9bd808e27.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/20-vendre-analyse-concurrence-quartier-bon-prix.jpg
 image_alt: "Illustration de couverture de l’article « Vendre : analyser la concurrence quartier par quartier pour fixer le bon prix »"
 ---
 Quand l’offre est abondante, les grands titres sont utiles, mais ils ne suffisent pas pour fixer le prix de lancement de votre maison. À Naples, Bonita Springs, Fort Myers et Cape Coral, le vendeur doit connaître la concurrence que les acheteurs verront vraiment : en ligne, en sillonnant une résidence ou en comparant les maisons avec leur agent.

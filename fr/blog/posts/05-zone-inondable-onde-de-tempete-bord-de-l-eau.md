@@ -5,7 +5,7 @@ title: "Zone inondable ou onde de tempête : bien peser le risque d’une maison
 description: "Zones FEMA, onde de tempête, certificat d’élévation, coût de l’assurance inondation : comment décider si une maison au bord de l’eau vaut son risque en 2026."
 date: 2026-05-17
 category: Inondations, assurance et ouragans
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/d08da41a-d1db-4187-a334-4c017155a4c8.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/05-zone-inondable-onde-de-tempete-bord-de-l-eau.jpg
 image_alt: "Illustration de couverture de l’article « Zone inondable ou onde de tempête : bien peser le risque d’une maison au bord de l’eau »"
 ---
 Acheter ou vendre en Floride du Sud-Ouest a toujours voulu dire concilier art de vivre et réalité météo. En 2026, savoir lire une zone inondable n’est plus un plus : c’est un facteur de prix, un levier de négociation, et parfois la différence entre une signature sereine et une vente qui échoue au dernier moment.

@@ -5,7 +5,7 @@ title: "Acheter au bord de l’eau : mur de soutènement, ponton, ponts et route
 description: "Avant une offre au bord de l’eau à Naples, Bonita, Fort Myers ou Cape Coral : faites vérifier le mur de soutènement, le ponton, les ponts et la route."
 date: 2026-12-01
 category: Bord de l’eau, inspections et neuf
-image: https://files.leadconnectorhq.com/file/6b0b2e0c3abd65885512da06/soline-blog-20261128-193955-1080x1350.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/31-bord-de-l-eau-mur-ponton-ponts-route-vers-le-golfe.jpg
 image_alt: "Illustration de couverture de l’article « Acheter au bord de l’eau : mur de soutènement, ponton, ponts et route vers le golfe »"
 ---
 Une adresse au bord de l’eau ne garantit pas que la maison conviendra à votre bateau. À Naples, Bonita Springs, Fort Myers et Cape Coral, deux maisons sur des canaux voisins peuvent offrir des conditions de navigation très différentes, et des obligations d’entretien très différentes.

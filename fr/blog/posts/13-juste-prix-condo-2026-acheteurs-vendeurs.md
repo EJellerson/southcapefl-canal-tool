@@ -5,7 +5,7 @@ title: "Fixer le juste prix d’un condo en 2026 : ce qu’acheteurs et vendeurs
 description: "Charges, réserves, délais de vente plus longs : comment fixer ou négocier le prix d’un condo à Naples, Bonita Springs, Fort Myers ou Cape Coral en 2026."
 date: 2026-09-20
 category: Copropriétés, HOA et charges
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/f0d4558f-00ef-46b6-bdbb-3e76d7d2c00e.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/13-juste-prix-condo-2026-acheteurs-vendeurs.jpg
 image_alt: "Illustration de couverture de l’article « Fixer le juste prix d’un condo en 2026 : ce qu’acheteurs et vendeurs doivent savoir »"
 ---
 ## Un marché plus sélectif change la négociation des condos

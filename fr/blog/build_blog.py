@@ -116,7 +116,8 @@ def todo():
 # ---------- the package the publisher reads (fr/blog/build/posts.json) and a preview page for review ----------
 
 BLOG_ID = "AnlLOhYJpdcHJ7EIiMQl"          # "Blog immobilier en Floride du Sud-Ouest | Soline Jellerson", made Dec 4
-AUTHOR_ID = "AUTHOR_ID"    # Soline Jellerson, the author of both English blogs
+AUTHOR_ID = "6b132bddb23865483f433b96"    # Soline Jellerson with the French bio, made Dec 4 (the English blogs use
+                                          # AUTHOR_ID, same name and photo, English bio)
 ORIGIN = "https://swflimmobilier.com"
 # copied into GHL's media library before the posts go up: GoDaddy's image CDN (Soline's own images from her old
 # site) and this repo's GitHub Pages (the covers in fr/blog/covers/)

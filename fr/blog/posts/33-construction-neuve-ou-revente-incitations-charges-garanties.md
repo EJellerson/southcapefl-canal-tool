@@ -5,7 +5,7 @@ title: "Construction neuve ou revente en 2026 : incitations, charges, délais et
 description: "Neuf ou revente à Naples, Bonita, Fort Myers et Cape Coral : comparer les incitations des promoteurs, les charges d’HOA et de CDD, les délais et les garanties."
 date: 2026-05-03
 category: Bord de l’eau, inspections et neuf
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/7cf571ff-ea17-4cdf-867e-6bed5a4c6d54.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/33-construction-neuve-ou-revente-incitations-charges-garanties.jpg
 image_alt: "Illustration de couverture de l’article « Construction neuve ou revente en 2026 : incitations, charges, délais et garanties »"
 ---
 ## Pourquoi ce choix se présente différemment en 2026

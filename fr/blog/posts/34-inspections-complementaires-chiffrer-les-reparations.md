@@ -5,7 +5,7 @@ title: "Choisir les bonnes inspections complémentaires pour chiffrer les répar
 description: "Anti-ouragan, 4 points, toit, piscine, mur de soutènement, moisissures : quelles inspections ajouter en Floride du Sud-Ouest pour chiffrer les réparations."
 date: 2026-01-14
 category: Bord de l’eau, inspections et neuf
-image: https://storage.googleapis.com/msgsndr/LOCATION_ID/media/ea617e4d-390b-4660-977e-1c7e4d3a3326.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/34-inspections-complementaires-chiffrer-les-reparations.jpg
 image_alt: "Illustration de couverture de l’article « Choisir les bonnes inspections complémentaires pour chiffrer les réparations »"
 ---
 Acheter ou vendre à Naples, Bonita Springs, Fort Myers ou Cape Coral, ce n’est pas seulement « réussir » l’inspection de la maison. C’est transformer l’état d’un bien en chiffres concrets sur lesquels vous pouvez vous appuyer. En Floride du Sud-Ouest, les bonnes inspections complémentaires font la différence entre un budget maîtrisé et de coûteuses surprises, surtout pour les maisons anciennes, les biens au bord de l’eau et les exigences des assureurs.

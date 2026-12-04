@@ -5,7 +5,7 @@ title: "Âge du toit, inspection 4 points, permis : ce qui décide de l’assura
 description: "À Naples, Bonita Springs, Fort Myers et Cape Coral, le rapport anti-ouragan, l’inspection 4 points et les permis du toit pèsent sur l’assurance et le prix."
 date: 2026-09-06
 category: Inondations, assurance et ouragans
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/783a5dc3-2329-4d2a-9f29-eed8ae78fef6.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/03-age-du-toit-inspection-4-points-permis.jpg
 image_alt: "Illustration de couverture de l’article « Âge du toit, inspection 4 points, permis : ce qui décide de l’assurance et du prix »"
 ---
 ## Pourquoi l’assurance est devenue un levier de prix

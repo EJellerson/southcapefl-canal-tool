@@ -5,7 +5,7 @@ title: "Assurance inondation : zone FEMA, élévation et fourchettes de prix ava
 description: "Zone FEMA, certificat d’élévation, vrais devis : les fourchettes de prix de l’assurance inondation en Floride du Sud-Ouest, à vérifier avant une offre."
 date: 2026-03-29
 category: Inondations, assurance et ouragans
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/3f8000e7-ab6e-4c14-935e-c317f5d323bd.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/07-assurance-inondation-zone-fema-fourchettes-de-prix.jpg
 image_alt: "Illustration de couverture de l’article « Assurance inondation : zone FEMA, élévation et fourchettes de prix avant une offre »"
 ---
 ## Pourquoi vérifier le risque d’inondation compte plus que jamais

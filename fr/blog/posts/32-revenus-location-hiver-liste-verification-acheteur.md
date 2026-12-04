@@ -5,7 +5,7 @@ title: "Avant de compter sur la location d’hiver : la liste de vérification d
 description: "Location d’hiver en Floride du Sud-Ouest : vérifiez les règles locales, celles de l’association et les délais d’approbation avant de compter sur les loyers."
 date: 2026-11-15
 category: Bord de l’eau, inspections et neuf
-image: https://files.leadconnectorhq.com/file/6af8b91077a01e4622e748d3/soline-blog-20261114-193958-1080x1350.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/32-revenus-location-hiver-liste-verification-acheteur.jpg
 image_alt: "Illustration de couverture de l’article « Avant de compter sur la location d’hiver : la liste de vérification de l’acheteur »"
 ---
 Une maison en Floride du Sud-Ouest peut servir à deux choses : un refuge d’hiver pour son propriétaire, et une location saisonnière quand il n’y est pas. Mais ce projet ne fonctionne que si les règles de location du bien, les restrictions de l’association et la procédure d’approbation correspondent à votre calendrier.

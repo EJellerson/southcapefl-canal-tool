@@ -5,7 +5,7 @@ title: "Mur de soutènement, ponton, dragage : repérer et budgéter l’entreti
 description: "Au bord de l’eau à Cape Coral ou Fort Myers : repérer l’usure du mur de soutènement et du ponton, vérifier la profondeur du canal et prévoir le bon budget."
 date: 2025-12-09
 category: Bord de l’eau, inspections et neuf
-image: https://storage.googleapis.com/msgsndr/LOCATION_ID/media/d9922d93-c45f-4859-a5dc-122ac743ce1b.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/35-mur-ponton-dragage-budget-entretien-cape-coral-fort-myers.jpg
 image_alt: "Illustration de couverture de l’article « Mur de soutènement, ponton, dragage : repérer et budgéter l’entretien au bord de l’eau »"
 ---
 ## Pourquoi les équipements au bord de l’eau comptent davantage en 2026

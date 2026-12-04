@@ -5,7 +5,7 @@ title: "Assurance ouragan, zone inondable, réserves de l’association : compar
 description: "Avant de craquer pour une maison à Naples, Bonita Springs, Fort Myers ou Cape Coral : comparez l’assurance ouragan, la zone inondable et les réserves de l’HOA."
 date: 2026-02-02
 category: Inondations, assurance et ouragans
-image: https://storage.googleapis.com/msgsndr/LOCATION_ID/media/698e1197008498a13e8963b5.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/09-assurance-ouragan-zone-inondable-reserves-association.jpg
 image_alt: "Illustration de couverture de l’article « Assurance ouragan, zone inondable, réserves de l’association : comparer avant d’acheter »"
 ---
 Acheter en Floride du Sud-Ouest, c’est souvent un coup de cœur : la vue, la piscine, le golf, la cuisine refaite. Mais à Naples, Bonita Springs, Fort Myers et Cape Coral, le « vrai coût » d’une maison se cache souvent à trois endroits que les acheteurs ne comparent pas assez tôt : l’assurance ouragan, la zone inondable et les réserves de l’association de propriétaires (HOA).

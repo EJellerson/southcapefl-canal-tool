@@ -5,7 +5,7 @@ title: "Charges d’HOA ou frais de CDD : comparer le vrai coût mensuel d’une
 description: "HOA, CDD, assurance, réserves, appels de fonds : comment comparer le vrai coût mensuel des maisons à Naples, Bonita Springs, Fort Myers et Cape Coral."
 date: 2026-03-15
 category: Copropriétés, HOA et charges
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/c0da5a20-037e-4695-ac00-f1e01d3114f7.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/18-charges-hoa-ou-frais-cdd-vrai-cout-mensuel.jpg
 image_alt: "Illustration de couverture de l’article « Charges d’HOA ou frais de CDD : comparer le vrai coût mensuel d’une maison »"
 ---
 En Floride du Sud-Ouest, un achat se joue souvent sur le « chiffre mensuel ». Mais comparer une résidence avec association de propriétaires (HOA), une résidence avec CDD, ou un quartier presque sans association, peut induire en erreur si l’on ne regarde qu’une ligne de l’annonce.

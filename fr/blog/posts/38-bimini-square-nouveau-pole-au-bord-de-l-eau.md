@@ -5,7 +5,7 @@ title: "Bimini Square à Cape Coral : un nouveau pôle au bord de l’eau sur Ca
 description: "Bimini Square, sur Cape Coral Parkway East : restaurants au bord de l’eau, House of Omelets, accès en bateau prévu, et ce que cela change pour le quartier."
 date: 2026-02-15
 category: Nouveaux lieux à connaître
-image: https://storage.googleapis.com/msgsndr/LOCATION_ID/media/2b74731c-51de-41f3-a6bd-1b85e41795e1.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/38-bimini-square-nouveau-pole-au-bord-de-l-eau.jpg
 image_alt: "Illustration de couverture de l’article « Bimini Square à Cape Coral : un nouveau pôle au bord de l’eau sur Cape Coral Parkway »"
 ---
 Cape Coral ajoute peu à peu des lieux où l’on peut à la fois vivre, travailler et se détendre, des endroits où les courses, les repas et la vue sur l’eau tiennent en un seul arrêt. L’un des projets les plus récents à attirer l’attention est **Bimini Square**, sur **Cape Coral Parkway East (440 Cape Coral Pkwy E, Cape Coral, FL 33904)**, conçu pour amener **restaurants et commerces au bord de l’eau** sur un axe très visible et très fréquenté.

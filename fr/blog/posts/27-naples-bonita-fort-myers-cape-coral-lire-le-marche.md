@@ -5,7 +5,7 @@ title: "Naples, Bonita, Fort Myers, Cape Coral : lire le marché pour bien chois
 description: "Délais de vente, baisses de prix, nombre de biens en vente : lire ces signaux dans votre quartier pour faire une offre ou mettre en vente au bon moment."
 date: 2026-03-22
 category: Prix et négociation
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/7f34e8cf-eda4-4fd4-a01f-cafacc90dd13.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/27-naples-bonita-fort-myers-cape-coral-lire-le-marche.jpg
 image_alt: "Illustration de couverture de l’article « Naples, Bonita, Fort Myers, Cape Coral : lire le marché pour bien choisir son moment »"
 ---
 ## En 2026, « le marché » n’est pas un seul marché

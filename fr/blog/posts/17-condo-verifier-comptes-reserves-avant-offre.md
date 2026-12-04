@@ -5,7 +5,7 @@ title: "Condo : vérifier les comptes, les réserves et le risque d’appel de f
 description: "Budget, taux de financement des réserves, comptes rendus, assurance : la liste pour évaluer une copropriété avant de faire une offre en Floride du Sud-Ouest."
 date: 2026-04-12
 category: Copropriétés, HOA et charges
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/e23514bc-47f6-403d-8279-25fe884f3a84.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/17-condo-verifier-comptes-reserves-avant-offre.jpg
 image_alt: "Illustration de couverture de l’article « Condo : vérifier les comptes, les réserves et le risque d’appel de fonds avant l’offre »"
 ---
 En 2026, les acheteurs de condos en Floride du Sud-Ouest ont plus de marge de négociation, mais aussi plus de devoirs à faire. À Naples, Bonita Springs, Fort Myers et Cape Coral, les prix ont baissé sur un an et les délais de vente se sont allongés, ce qui crée des occasions pour les acheteurs patients et les vendeurs bien préparés. Selon Zillow, fin février 2026, la valeur moyenne des biens avait reculé sur un an à Naples (-6,4 %), Bonita Springs (-8,5 %), Fort Myers (-10,9 %) et Cape Coral (-9,2 %), avec des biens qui trouvaient preneur en 57 à 67 jours environ selon la ville. À Naples, plusieurs analyses parlent d’une remise à zéro après le pic : prix sous les anciens records, plus de biens en vente, et des acheteurs plus prudents et plus sélectifs.

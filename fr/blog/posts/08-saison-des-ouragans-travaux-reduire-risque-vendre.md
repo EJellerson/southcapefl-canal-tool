@@ -5,7 +5,7 @@ title: "Saison des ouragans : des travaux malins qui réduisent le risque et aid
 description: "Volets ou fenêtres anti-impact, sangles de toit, assurance inondation, jardin : des travaux abordables qui réduisent le risque et aident à vendre plus vite."
 date: 2026-03-08
 category: Inondations, assurance et ouragans
-image: https://assets.cdn.filesafe.space/LOCATION_ID/media/7bb16285-43f4-4ef8-99ab-b8331944c7d7.png
+image: https://ejellerson.github.io/southcapefl-canal-tool/fr/blog/covers/08-saison-des-ouragans-travaux-reduire-risque-vendre.jpg
 image_alt: "Illustration de couverture de l’article « Saison des ouragans : des travaux malins qui réduisent le risque et aident à vendre »"
 ---
 ## Pourquoi se préparer pour 2026
