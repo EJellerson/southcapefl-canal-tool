@@ -14,7 +14,7 @@ Si vous envisagez d’acheter ou de louer un bien à Marco Island, il est essent
 
 ## 1. 🏖️ Cape Marco : luxe et vue imprenable sur le golfe
 
-Cape Marco est sans conteste l’un des quartiers les plus prestigieux de Marco Island. À l’extrémité sud de l’île, ce complexe résidentiel fermé abrite six tours de luxe ([dont Cozumel, Merida et Veracruz](https://uphomes.com/blog/best-neighborhoods-marco-island-fl)) avec une vue spectaculaire sur le golfe du Mexique.
+Cape Marco est sans conteste l’un des quartiers les plus prestigieux de Marco Island. À l’extrémité sud de l’île, ce complexe résidentiel fermé abrite six tours de luxe (dont Cozumel, Merida et Veracruz) avec une vue spectaculaire sur le golfe du Mexique.
 
 ✅ Idéal pour : résidences secondaires, acheteurs de luxe
 
@@ -24,7 +24,7 @@ Cape Marco est sans conteste l’un des quartiers les plus prestigieux de Marco 
 
 ## 2. 🌊 Hideaway Beach Club : intimité et golf face à la mer
 
-Au nord-ouest de l’île, [Hideaway Beach](https://naplescondoboutique.com/blog/the-top-5-most-luxurious-neighborhoods-in-marco-island) est une communauté fermée de plus de 120 hectares (environ 300 acres) qui mêle maisons en front de mer, villas dans la verdure et condos. Elle dispose d’un club de golf privé, de restaurants en bord de plage et de sentiers nature.
+Au nord-ouest de l’île, Hideaway Beach est une communauté fermée de plus de 120 hectares (environ 300 acres) qui mêle maisons en front de mer, villas dans la verdure et condos. Elle dispose d’un club de golf privé, de restaurants en bord de plage et de sentiers nature.
 
 ✅ Idéal pour : retraités, familles, amateurs de golf
 
@@ -32,7 +32,7 @@ Au nord-ouest de l’île, [Hideaway Beach](https://naplescondoboutique.com/blog
 
 ## 3. 🚤 The Estates : villas de prestige avec accès en bateau
 
-Dans la partie sud-est, [The Estates](https://www.buymarco.com/communities.php) est connu pour ses résidences de plusieurs millions de dollars sur de vastes terrains au bord de l’eau. Si vous avez un yacht ou recherchez la discrétion, ce quartier offre des vues imprenables sur Caxambas Pass.
+Dans la partie sud-est, The Estates est connu pour ses résidences de plusieurs millions de dollars sur de vastes terrains au bord de l’eau. Si vous avez un yacht ou recherchez la discrétion, ce quartier offre des vues imprenables sur Caxambas Pass.
 
 ✅ Idéal pour : grands navigateurs, familles en quête d’intimité
 
@@ -40,7 +40,7 @@ Dans la partie sud-est, [The Estates](https://www.buymarco.com/communities.php) 
 
 ## 4. 🏙️ Old Marco : charme historique et vie de quartier
 
-[Old Marco](https://livemarcoisland.realestate/neighborhoods) est le quartier historique de l’île, avec ses petites maisons typiques, ses restaurants locaux et ses galeries d’art. L’ambiance y est plus décontractée, très prisée pour la location saisonnière.
+Old Marco est le quartier historique de l’île, avec ses petites maisons typiques, ses restaurants locaux et ses galeries d’art. L’ambiance y est plus décontractée, très prisée pour la location saisonnière.
 
 ✅ Idéal pour : jeunes couples, investisseurs
 
@@ -48,7 +48,7 @@ Dans la partie sud-est, [The Estates](https://www.buymarco.com/communities.php) 
 
 ## 5. ⚓ South Seas Club : condos avec double vue, canaux et mer
 
-Au nord de l’île, [South Seas](https://uphomes.com/blog/best-neighborhoods-marco-island-fl) est une communauté fermée qui surplombe à la fois les eaux calmes de Clam Bay et les plages du golfe. Elle propose des condos avec tennis, piscine, pontons et plage privée.
+Au nord de l’île, South Seas est une communauté fermée qui surplombe à la fois les eaux calmes de Clam Bay et les plages du golfe. Elle propose des condos avec tennis, piscine, pontons et plage privée.
 
 ✅ Idéal pour : résidences secondaires, mode de vie actif
 
@@ -64,7 +64,7 @@ The River Area est un secteur résidentiel paisible composé uniquement de maiso
 
 ## 7. 🛥️ Key Marco : exclusivité et sécurité
 
-[Key Marco](https://naplesed.com/post/guide-to-marco-island-neighborhoods) est une communauté privée très sécurisée, avec club-house, marina privée et sentiers nature. Située sur une île reliée à Marco Island par un pont, elle propose des villas luxueuses avec vue sur la mangrove.
+Key Marco est une communauté privée très sécurisée, avec club-house, marina privée et sentiers nature. Située sur une île reliée à Marco Island par un pont, elle propose des villas luxueuses avec vue sur la mangrove.
 
 ✅ Idéal pour : acheteurs haut de gamme, amoureux de la nature
 
