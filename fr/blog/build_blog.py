@@ -179,8 +179,25 @@ def package():
     print(f"build/posts.json: {len(posts)} posts, {n_img} images to copy into GHL; build/preview.html")
 
 
+PREVIEW_BASE = "https://go.agenticdesksolutions.com/preview/"   # GHL previews, readable without a login
+BLOG_PREVIEW = PREVIEW_BASE + "UeoM1muvewdQnyY2L9en/post-preview/"
+SITE_PAGES = [  # the French website's pages in GHL (website WEBSITE_ID), path on swflimmobilier.com and preview id
+    ("Accueil", "/", "Y2syDdgOUmgjmsnQGqrv"),
+    ("Temps en bateau", "/temps-en-bateau", "2uZRytz7oCJy0ZIVzAub"),
+    ("Rendez-vous", "/rendez-vous", "WxUYEBT9OS4mcYIMTAcx"),
+    ("Politique de confidentialité", "/politique-de-confidentialite", "Xqgxz4YeUQpUxplziOyA"),
+    ("Mentions légales", "/mentions-legales", "0RlOGhvTdt2gRxfcVmza"),
+    ("Accessibilité", "/accessibilite", "Ob5LVPEb8o3v1YLmnGGD"),
+]
+TO_CHECK = [  # questions for Soline, shown at the top of the review page
+    ("39", "le paragraphe « South Seas » parle des eaux de Clam Bay, or Clam Bay se trouve à Naples. "
+           "À confirmer ou à corriger."),
+]
+
+
 def preview(posts):
-    """One page with every post as it will read, for Soline's review (images show from their current hosts)."""
+    """The review page for Soline: the site's pages (links to their GHL previews), then every post as it will read,
+    each with a link to its GHL preview. Images show from their current hosts."""
     import html as htmllib
     toc, arts = [], []
     for c in CATEGORIES:
@@ -191,12 +208,26 @@ def preview(posts):
     for x in posts:
         arts.append(
             f'<article id="p{x["n"]}"><p class="meta">{x["n"]} · {htmllib.escape(x["category"])} · {x["publishedAt"][:10]}'
-            f' · /post/{x["urlSlug"]}</p><h1>{htmllib.escape(x["title"])}</h1>'
+            f' · /post/{x["urlSlug"]} · <a href="{BLOG_PREVIEW}{x["urlSlug"]}">aperçu dans GHL</a></p>'
+            f'<h1>{htmllib.escape(x["title"])}</h1>'
             f'<p class="desc">{htmllib.escape(x["description"])}</p>'
             f'<img class="cover" src="{htmllib.escape(x["imageUrl"])}" alt="{htmllib.escape(x["imageAltText"])}" loading="lazy">'
             f'{x["rawHTML"]}<p class="top"><a href="#sommaire">Sommaire</a></p></article>')
+    pages = "".join(f'<li><a href="{PREVIEW_BASE}{pid}">{htmllib.escape(name)}</a> <small>{path}</small></li>'
+                    for name, path, pid in SITE_PAGES)
+    checks = "".join(f'<li><a href="#p{n}">Article {n}</a> : {htmllib.escape(text)}</li>' for n, text in TO_CHECK)
+    intro = typography(
+        '<div class="note"><p>Tout ce qui suit sera public quand le site passera chez GHL : les pages du site, puis les '
+        '50 articles du blog tels qu’ils seront publiés. Pour chaque correction, notez la page ou le numéro de '
+        'l’article, et la phrase à changer.</p><p>Dans les aperçus GHL, les liens entre les pages ne mènent nulle '
+        'part (ouvrez chaque page depuis son lien ci-dessous), et les dates et quelques mots du modèle de blog '
+        '(« Read more », « Back to Blog ») sont encore en anglais : ils passeront en français au lancement.</p></div>'
+        f'<h2>Les pages du site</h2><ol>{pages}</ol>'
+        f'<h2>À vérifier en particulier</h2><ul>{checks}</ul>'
+        '<h2>Les 50 articles du blog</h2><p>Les 38 articles anglais réécrits en français (01 à 38) et les 12 articles '
+        'de l’ancien site GoDaddy (39 à 50). Le paragraphe de contact en fin d’article est le même partout.</p>')
     page = ("<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            "<meta name=\"robots\" content=\"noindex\"><title>Blog français : les 50 articles à relire</title><style>"
+            "<meta name=\"robots\" content=\"noindex\"><title>Relecture du site français : pages et articles</title><style>"
             "body{font:17px/1.6 Georgia,serif;color:#1f2a30;background:#f7f2ea;margin:0}"
             "main{max-width:760px;margin:0 auto;padding:24px 20px 80px}"
             "article{background:#fff;border-radius:10px;padding:28px 32px;margin:28px 0;box-shadow:0 1px 3px rgba(60,40,20,.12)}"
@@ -205,10 +236,9 @@ def preview(posts):
             "img{max-width:100%;height:auto;border-radius:6px}.cover{margin:8px 0 12px}"
             "table{border-collapse:collapse;font-size:15px}td,th{border:1px solid #d8d0c4;padding:6px 8px}"
             "a{color:#1d5f7a}.top{font:13px system-ui,sans-serif;text-align:right}"
-            "</style></head><body><main><h1 id=\"sommaire\">Blog français de swflimmobilier.com : les 50 articles</h1>"
-            "<p>Les 38 articles anglais réécrits en français (01 à 38) et les 12 articles de l’ancien site GoDaddy (39 à 50), "
-            "tels qu’ils seront publiés. Le paragraphe de contact en fin d’article est ajouté à chaque article.</p>"
-            + "".join(toc) + "".join(arts) + "</main></body></html>")
+            ".note{background:#fff;border-left:4px solid #1d5f7a;padding:12px 18px;border-radius:6px}"
+            "</style></head><body><main><h1 id=\"sommaire\">Relecture du site français swflimmobilier.com</h1>"
+            + intro + "".join(toc) + "".join(arts) + "</main></body></html>")
     (BUILD / "preview.html").write_text(page, encoding="utf-8")
 
 
