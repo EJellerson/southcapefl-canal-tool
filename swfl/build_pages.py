@@ -6,6 +6,8 @@ and footer.
 The header and footer are cut from home.html, with its in-page links (#areas) turned into links back to
 the home page (/#areas), so the menu stays the same everywhere. Writes boat-time.html, book.html,
 privacy.html, terms.html and accessibility.html next to this script, and blog.js from blog.src.js.
+links.html and open-house.html (Soline's link page and the open-house sign-in) have their own short footer
+instead of the site's header and footer.
 """
 import json
 import os
@@ -108,6 +110,136 @@ PAGES = {
                         "contact Soline at (239) 412-9779 or soline.jellerson@gmail.com and she will help."]),
     ])),
 }
+
+# /links and /open-house. The street-sign QR code and Soline's Instagram bio open /links; the open-house door QR
+# code opens /open-house. Both read her Google Sheet "Soline's links page (solinesellsswfl.com/links)" (SHEET), with
+# two tabs published to the web as CSV; sw.js does the reading. LINKS is the page's own copy of the Sheet's first
+# rows: it shows whenever the Sheet can't be read, and to visitors without JavaScript.
+SHEET = "https://docs.google.com/spreadsheets/d/SHEET_ID/edit"
+LINKS_CSV = ""       # the Links tab's published CSV address (File > Share > Publish to web), once published
+OPEN_HOUSE_CSV = ""  # the Open house tab's published CSV address
+LINKS = [  # button text, link, small line
+    ("My listings", "https://solinesellsswfl.com/#listings", "Homes I’m representing"),
+    ("How far by boat is your home?", "https://solinesellsswfl.com/boat-time", "Time to the Gulf, speed zones and bridges"),
+    ("Book a free 30-minute call", "https://solinesellsswfl.com/book", "Phone or video, in English or French"),
+    ("What’s my home worth?", "https://solinesellsswfl.com/#selling", "A private valuation"),
+    ("Start a private home search", "https://solinesellsswfl.com/#talk", "New homes sent to you as they list"),
+    ("Read my reviews on Zillow", "https://www.zillow.com/profile/soline%20jellerson", ""),
+    ("En français : swflimmobilier.com", "https://swflimmobilier.com/", "Pour les acheteurs francophones"),
+]
+AREAS = [("Naples", "naples"), ("Bonita Springs", "bonita-springs"), ("Marco Island", "marco-island"),
+         ("Fort Myers", "fort-myers"), ("Estero", "estero"), ("Fort Myers Beach", "fort-myers-beach"),
+         ("Sanibel and Captiva", "sanibel")]
+FACE = "https://ejellerson.github.io/southcapefl-canal-tool/site/assets/soline-face.webp"
+
+
+def icon(*paths):  # Tabler icons (outline, 24 px grid), as everywhere on the site
+    return ('<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            + "".join(f'<path d="{p}"></path>' for p in paths) + '</svg>')
+
+
+REACH = [  # label, link, icon
+    ("Instagram", "https://www.instagram.com/solinesellsswfl/", icon(
+        "M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10",
+        "M8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 0 0 -7 0", "M17 7v.01")),
+    ("Email", "mailto:soline.jellerson@gmail.com", icon(
+        "M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10", "M3 7l9 6l9 -6")),
+    ("Call", "tel:+12394129779", icon(
+        "M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2")),
+    ("Text", "sms:+12394129779", icon(
+        "M8 9h8", "M8 13h6",
+        "M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12")),
+    ("WhatsApp", "https://wa.me/12394129779", icon(
+        "M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9",
+        "M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1")),
+]
+CHEVRON = icon("M9 6l6 6l-6 6").replace('width="24" height="24"', 'width="20" height="20"')
+EHO = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9 -7l9 7"></path>'
+       '<path d="M5 10v10h14v-10"></path><path d="M9 13.5h6"></path><path d="M9 16.5h6"></path></svg>')
+LK_FOOT = (
+    '  <footer class="sw-lk-foot">\n    <div class="sw-lk-foot-in">\n'
+    '      <span class="sw-lk-ppr" aria-hidden="true"></span>\n'
+    '      <p>Soline Jellerson, REALTOR®, Premiere Plus Realty Co., (239) 412-9779, 3409 Pelican Landing Pkwy #1, '
+    'Bonita Springs, FL 34134</p>\n'
+    f'      <p class="sw-lk-eho">{EHO}Equal Housing Opportunity</p>\n'
+    '      <ul class="sw-lk-legal"><li><a href="/">Full website</a></li><li><a href="/privacy">Privacy</a></li>'
+    '<li><a href="/terms">Terms</a></li><li><a href="/accessibility">Accessibility</a></li>'
+    '<li><a href="https://deja-vu-marketing.com/">Site by Deja Vu Marketing</a></li></ul>\n'
+    '    </div>\n  </footer>')
+SMS_CONSENT = ("Text me about my search. Message and data rates may apply. Reply STOP to opt out. Consent is not "
+               "required to work with me.")
+
+
+def hub(main, data):
+    return f'<div class="sw sw-lk"{data}>\n  <main class="sw-lk-in">\n{main}\n  </main>\n\n{LK_FOOT}\n</div>\n'
+
+
+def link_item(text, href, small):
+    small = f"<small>{small}</small>" if small else ""
+    return f'        <li><a class="sw-lk-item" href="{href}"><span><b>{text}</b>{small}</span>{CHEVRON}</a></li>'
+
+
+LINKS_PAGE = hub(
+    '    <div class="sw-lk-me">\n'
+    f'      <img class="sw-lk-face" src="{FACE}" alt="Soline Jellerson" width="640" height="640" fetchpriority="high">\n'
+    '      <h1 class="sw-lk-name">Soline Jellerson</h1>\n'
+    '      <p class="sw-lk-role">REALTOR® with Premiere Plus Realty Co.</p>\n'
+    '      <p class="sw-lk-tag">Waterfront homes across Southwest Florida, in English or French.</p>\n'
+    '      <ul class="sw-lk-icons" aria-label="Reach Soline">\n'
+    + "".join(f'        <li><a href="{href}">{svg}<span>{label}</span></a></li>\n' for label, href, svg in REACH) +
+    '      </ul>\n    </div>\n\n'
+    '    <section class="sw-lk-sec sw-lk-oh" aria-labelledby="sw-lk-oh-h" hidden>\n'
+    '      <h2 id="sw-lk-oh-h" class="sw-lk-h">Open house</h2>\n'
+    '      <ul class="sw-lk-ohs"></ul>\n    </section>\n\n'
+    '    <ul class="sw-lk-list" aria-label="Links">\n'
+    + "\n".join(link_item(*row) for row in LINKS) + '\n    </ul>\n\n'
+    '    <section class="sw-lk-sec" aria-labelledby="sw-lk-boat-h">\n'
+    '      <h2 id="sw-lk-boat-h" class="sw-lk-h">Boat time to the Gulf, by area</h2>\n'
+    '      <p class="sw-lk-p">Pick an area to see its routes to the Gulf, the speed zones and every bridge.</p>\n'
+    '      <ul class="sw-lk-areas">\n'
+    + "".join(f'        <li><a class="sw-chip" href="/boat-time?area={key}">{name}</a></li>\n' for name, key in AREAS) +
+    '        <li><a class="sw-chip" href="https://southcapeflorida.com/open-water">Cape Coral</a></li>\n'
+    '      </ul>\n    </section>',
+    f' data-links-csv="{LINKS_CSV}" data-open-house-csv="{OPEN_HOUSE_CSV}"')
+
+OPEN_HOUSE_PAGE = hub(
+    '    <div class="sw-lk-me">\n'
+    f'      <img class="sw-lk-face" src="{FACE}" alt="Soline Jellerson" width="640" height="640" fetchpriority="high">\n'
+    '      <h1 class="sw-lk-name">Welcome to the open house</h1>\n'
+    '      <p class="sw-oh-at" hidden></p>\n'
+    '      <p class="sw-lk-role">Soline Jellerson, REALTOR® with Premiere Plus Realty Co.</p>\n'
+    '    </div>\n\n'
+    '    <form class="sw-lead sw-oh-form" id="swfl-open-house" name="SWFL open house">\n'
+    '      <div class="sw-fields sw-oh-fields">\n'
+    '        <div class="sw-oh-pick" hidden><label class="sw-label" for="sw-oh-h">Which home are you visiting?</label>'
+    '<select id="sw-oh-h" class="sw-input"></select></div>\n'
+    '        <input class="sw-sr" name="open_house_address" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>\n'
+    '        <div><label class="sw-label" for="sw-oh-n">Name</label><input id="sw-oh-n" name="name" class="sw-input" '
+    'type="text" autocomplete="name" required></div>\n'
+    '        <div><label class="sw-label" for="sw-oh-e">Email</label><input id="sw-oh-e" name="email" class="sw-input" '
+    'type="email" autocomplete="email" required></div>\n'
+    '        <div><label class="sw-label" for="sw-oh-p">Phone <span class="sw-opt">(optional)</span></label>'
+    '<input id="sw-oh-p" name="phone" class="sw-input" type="tel" autocomplete="tel"></div>\n'
+    f'        <label class="sw-check" hidden><input type="checkbox" name="sms_consent" value="yes"><span>{SMS_CONSENT}</span></label>\n'
+    '        <div><label class="sw-label" for="sw-oh-a">Are you working with a real estate agent?</label>'
+    '<select id="sw-oh-a" name="working_with_agent" class="sw-input" required><option value="">Choose one</option>'
+    '<option>No</option><option>Yes</option></select></div>\n'
+    '        <button type="submit" class="sw-btn">Sign in</button>\n'
+    '        <p class="sw-lk-fine">Soline uses this to follow up about the home. <a href="/privacy">Privacy policy</a></p>\n'
+    '      </div>\n'
+    '      <div class="sw-ok" role="status">\n'
+    '        <p class="sw-lk-h">Thank you for signing in.</p>\n'
+    '        <p class="sw-lk-p">Enjoy the visit. Soline is happy to answer any question about the home.</p>\n'
+    f'        <a class="sw-lk-item" href="/links"><span><b>See all of Soline’s listings</b></span>{CHEVRON}</a>\n'
+    '      </div>\n'
+    '    </form>',
+    f' data-open-house-csv="{OPEN_HOUSE_CSV}"')
+
+PAGES["links.html"] = LINKS_PAGE
+PAGES["open-house.html"] = OPEN_HOUSE_PAGE
+
 
 def blog_js():
     src = open(os.path.join(HERE, "blog.src.js"), encoding="utf-8").read()

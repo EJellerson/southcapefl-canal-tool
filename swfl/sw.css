@@ -389,6 +389,82 @@ textarea.sw-input{min-height:120px;resize:vertical}
   .sw-vhero video,.sw-vpause{display:none}
 }
 
+/* ---- /links and /open-house, Dec 9: Soline's link page (her street-sign QR code and Instagram bio open it) and the
+   open-house sign-in. One phone-width column on sand; sw.js fills the buttons and open houses from her Sheet. ---- */
+.sw-lk{display:flex;flex-direction:column;min-height:100dvh}
+.sw-lk [hidden]{display:none}
+.sw-lk-in{flex:1;width:100%;max-width:540px;margin:0 auto;padding:56px 20px 64px}
+.sw-lk-me{text-align:center}
+.sw-lk-face{width:112px;height:112px;margin:0 auto;border-radius:50%;object-fit:cover;border:4px solid var(--sw-paper);
+  box-shadow:0 0 0 1px var(--sw-line),0 12px 28px -16px rgba(15,39,48,.5)}
+.sw-lk-name{margin-top:18px;font-family:var(--sw-serif);font-weight:400;font-size:40px;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+.sw-lk-role{margin-top:8px;font-size:15px;font-weight:600;line-height:1.45;color:var(--sw-label);text-wrap:balance}
+.sw-lk-tag{margin:8px auto 0;max-width:400px;font-size:16px;line-height:1.55;color:var(--sw-body);text-wrap:balance}
+.sw-lk-icons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:420px;margin:28px auto 0}
+.sw-lk-icons a{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 0;border-radius:12px;font-size:13px;
+  font-weight:600;line-height:1.2;color:var(--sw-body);text-decoration:none}
+.sw-lk-icons svg{box-sizing:content-box;width:24px;height:24px;padding:13px;border-radius:50%;border:1px solid var(--sw-line);
+  background:var(--sw-paper);color:var(--sw-accent);transition:background-color .2s,color .2s,transform .2s var(--sw-ease)}
+.sw-lk-icons a:active svg{transform:scale(.95)}
+.sw-lk-sec{margin-top:44px}
+.sw-lk-h{font-family:var(--sw-serif);font-weight:400;font-size:30px;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.sw-lk-p{margin-top:8px;font-size:16px;line-height:1.55;color:var(--sw-body)}
+.sw-lk-list{display:grid;gap:12px;margin-top:36px;transition:opacity .25s,visibility .25s}
+.sw-lk-oh+.sw-lk-list{margin-top:28px}
+.sw-lk-wait{opacity:0;visibility:hidden}
+.sw-lk-item{display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 16px 14px 22px;border:1px solid var(--sw-line);
+  border-radius:var(--sw-r);background:var(--sw-paper);color:var(--sw-ink);text-decoration:none;box-shadow:0 1px 2px rgba(15,39,48,.06);
+  transition:border-color .2s,box-shadow .2s,transform .2s var(--sw-ease)}
+.sw-lk-item>span{flex:1;min-width:0}
+.sw-lk-item b{display:block;font-size:17px;font-weight:600;line-height:1.35}
+.sw-lk-item small{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:var(--sw-label)}
+.sw-lk-item svg{flex:none;color:var(--sw-accent);transition:transform .2s var(--sw-ease)}
+.sw-lk-item:active{transform:scale(.99)}
+.sw-lk-areas{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.sw-lk-areas .sw-chip{display:inline-flex;align-items:center;text-decoration:none}
+/* open houses: dark cards above the buttons */
+.sw-lk-ohs{display:grid;gap:12px;margin-top:14px}
+.sw-lk-ohc{padding:22px 22px 20px;border-radius:var(--sw-r);box-shadow:0 16px 32px -20px rgba(15,39,48,.7)}
+.sw-lk-oh-when{font-size:15px;font-weight:600;color:rgba(247,242,234,.8)}
+.sw-lk-oh-addr{margin-top:6px;font-family:var(--sw-serif);font-size:28px;line-height:1.15;text-wrap:balance}
+.sw-lk-oh-town{margin-top:2px;font-size:16px;color:rgba(247,242,234,.8)}
+.sw-lk-oh-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.sw-lk-oh-acts .sw-btn{min-height:48px;padding:0 20px}
+.sw-lk-sand{background:#F7F2EA;color:#0F2730}
+.sw-lk-ghost{background:transparent;color:#F7F2EA;border:1px solid rgba(247,242,234,.5)}
+.sw-lk-sand:hover{background:#FFFEFB;color:#0F2730}
+.sw-lk-ghost:hover{background:rgba(247,242,234,.12);color:#F7F2EA}
+/* the sign-in form */
+.sw-oh-at{margin-top:10px;font-size:18px;font-weight:600;line-height:1.4;text-wrap:balance}
+.sw-oh-form{margin-top:32px;padding:24px 22px;border:1px solid var(--sw-line);border-radius:var(--sw-r);background:var(--sw-paper);
+  box-shadow:0 1px 2px rgba(15,39,48,.06)}
+.sw-oh-fields{display:grid;gap:18px}
+.sw-oh-form .sw-btn{width:100%}
+.sw-oh-form .sw-ok{font-weight:400}
+.sw-oh-form .sw-ok .sw-lk-item{margin-top:22px}
+.sw-lk-fine{font-size:13px;line-height:1.5;color:var(--sw-label);text-align:center}
+.sw-lk-fine a{color:inherit;text-underline-offset:3px}
+/* the short footer: brokerage, Equal Housing, legal links */
+.sw-lk-foot{padding:32px 20px 40px;border-top:1px solid var(--sw-line);background:var(--sw-paper);font-size:13px;line-height:1.6;
+  color:var(--sw-label);text-align:center}
+.sw-lk-foot-in{display:grid;gap:10px;justify-items:center;max-width:540px;margin:0 auto}
+.sw-lk-ppr{display:block;width:126px;height:36px;background:url(../site/assets/ppr-logo.png) center/126px 36px no-repeat}
+.sw-lk-eho{display:inline-flex;align-items:center;gap:8px}
+.sw-lk-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
+.sw-lk-legal a{color:inherit;text-underline-offset:3px}
+@media (hover:hover){
+  .sw-lk-icons a:hover svg{background:var(--sw-accent);color:var(--sw-paper)}
+  .sw-lk-item:hover{border-color:var(--sw-accent);box-shadow:0 12px 26px -18px rgba(15,39,48,.55)}
+  .sw-lk-item:hover svg{transform:translateX(3px)}
+}
+@media (min-width:700px){
+  .sw-lk-in{padding-top:72px}
+}
+@media (max-width:359px){
+  .sw-lk-icons a{font-size:12px}
+  .sw-lk-icons svg{padding:11px}
+}
+
 /* ---- swflimmobilier.com (French), Dec 3: buying from abroad (five steps, France and Québec) and the FAQ. The English
    pages never use these classes. The French pages' wrapper also carries .sw-fr. ---- */
 .sw-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:40px 32px;margin:56px 0 0;padding:0;list-style:none;

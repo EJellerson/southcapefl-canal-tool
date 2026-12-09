@@ -236,7 +236,156 @@
     return { send: send, ask: ask, note: note, homes: homes };
   }
 
+  /* Soline's link page (/links: her street-sign QR code and Instagram bio open it) and the open-house sign-in
+     (/open-house). She edits the buttons and the open houses in a Google Sheet with two tabs published as CSV,
+     named by the page's data-links-csv and data-open-house-csv. The page keeps its own list whenever the Sheet
+     can't be read. Every value goes in as text, and a button only takes a web, email, phone or text link. */
+  var ICON_CHEV = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"></path></svg>';
+  function readCsv(text) {
+    var rows = [], row = [], cell = '', quoted = false, i, c;
+    text = String(text).replace(/^﻿/, '');
+    for (i = 0; i < text.length; i++) {
+      c = text.charAt(i);
+      if (quoted) {
+        if (c !== '"') cell += c;
+        else if (text.charAt(i + 1) === '"') { cell += '"'; i++; }
+        else quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text.charAt(i + 1) === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    /* columns are found by their row-1 title, so Soline can reorder them: "Small line (optional)" is "small line" */
+    var keys = (rows.shift() || []).map(function (h) { return h.toLowerCase().replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim(); });
+    return { keys: keys, rows: rows.map(function (r) {
+      var o = {};
+      keys.forEach(function (k, j) { if (k) o[k] = String(r[j] || '').trim(); });
+      return o;
+    }) };
+  }
+  /* A web address without https://, a bare email or a bare phone number still works; anything that isn't a
+     web, email, phone or text link (javascript:, data:) is dropped. */
+  function cleanLink(raw) {
+    var s = String(raw || '').trim(), u;
+    if (!s) return '';
+    if (/^[^\s@\/:]+@[^\s@\/]+\.[a-z]{2,}$/i.test(s)) s = 'mailto:' + s;
+    else if (/^\+?[\d\s().-]{10,}$/.test(s)) s = 'tel:' + s.replace(/[^\d+]/g, '');
+    else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|\?|#|$)/i.test(s)) s = 'https://' + s;
+    try { u = new URL(s, location.href); } catch (e) { return ''; }
+    return /^(https?|mailto|tel|sms):$/.test(u.protocol) ? u.href : '';
+  }
+  function shown(v) { return /^(true|yes|y|x|1)$/i.test(v || ''); }
+  /* rows of a published tab, or null when it can't be read or lacks the columns (an unpublished Sheet answers
+     with a web page, not CSV) */
+  function sheetRows(url, need, done) {
+    var ended = false, ctl = window.AbortController ? new AbortController() : null;
+    function end(rows) { if (!ended) { ended = true; clearTimeout(timer); done(rows); } }
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); end(null); }, 8000);
+    if (!url || !window.fetch) return end(null);
+    fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (text) {
+        var t = readCsv(text);
+        end(need.every(function (k) { return t.keys.indexOf(k) >= 0; }) ? t.rows : null);
+      })['catch'](function () { end(null); });
+  }
+  function el(tag, cls, text) {
+    var e = d.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  function linkItem(text, href, small) {
+    var li = d.createElement('li'), a = el('a', 'sw-lk-item'), s = d.createElement('span');
+    a.href = href;
+    s.appendChild(el('b', '', text));
+    if (small) s.appendChild(el('small', '', small));
+    a.appendChild(s);
+    a.insertAdjacentHTML('beforeend', ICON_CHEV);
+    li.appendChild(a);
+    return li;
+  }
+  function action(cls, href, text) { var a = el('a', cls, text); a.href = href; return a; }
+  function linkPage(root) {
+    var list = root.querySelector('.sw-lk-list'), oh = root.querySelector('.sw-lk-oh'), form = root.querySelector('#swfl-open-house');
+    var want = new URLSearchParams(location.search).get('home') || '';
+
+    /* the buttons: wait up to 1.5 s for the Sheet before showing the page's own list, so a link Soline just
+       took out doesn't flash up first */
+    var linksUrl = root.getAttribute('data-links-csv');
+    if (list && linksUrl) {
+      list.classList.add('sw-lk-wait');
+      var reveal = setTimeout(function () { list.classList.remove('sw-lk-wait'); }, 1500);
+      sheetRows(linksUrl, ['show', 'button text', 'link'], function (rows) {
+        var items = (rows || []).filter(function (r) { return shown(r.show) && r['button text'] && cleanLink(r.link); });
+        if (items.length) {
+          list.textContent = '';
+          items.forEach(function (r) { list.appendChild(linkItem(r['button text'], cleanLink(r.link), r['small line'])); });
+        }
+        clearTimeout(reveal);
+        list.classList.remove('sw-lk-wait');
+      });
+    }
+
+    /* the sign-in: the texting box shows once a phone number is typed */
+    var F = form && form.elements, pick = form && form.querySelector('.sw-oh-pick'), sel = pick && pick.querySelector('select');
+    var at = root.querySelector('.sw-oh-at');
+    function setHome(v) { if (F && F.open_house_address) F.open_house_address.value = v; }
+    function showAt(v) { if (at && v) { at.textContent = v; at.hidden = false; } }
+    if (form) {
+      var sms = form.querySelector('.sw-check');
+      var phone = function () {
+        var has = !!F.phone.value.trim();
+        sms.hidden = !has;
+        if (!has) sms.querySelector('input').checked = false;
+      };
+      if (F.phone && sms) { F.phone.addEventListener('input', phone); phone(); }
+      if (sel) sel.addEventListener('change', function () { setHome(sel.value); });
+      window.addEventListener('submit', function (e) { if (e.target === form && sel && !pick.hidden) setHome(sel.value); }, true);
+      if (want) { setHome(want); showAt(want); }   /* from an open-house card on /links */
+    }
+
+    /* the open houses ticked in the Sheet: cards on /links, and which home on /open-house */
+    var ohUrl = root.getAttribute('data-open-house-csv');
+    if (ohUrl && (oh || form)) sheetRows(ohUrl, ['show', 'address'], function (rows) {
+      var homes = (rows || []).filter(function (r) { return shown(r.show) && r.address; });
+      if (!homes.length) return;
+      if (oh) {
+        var ul = oh.querySelector('.sw-lk-ohs');
+        oh.querySelector('.sw-lk-h').textContent = homes.length > 1 ? 'Open houses' : 'Open house';
+        homes.forEach(function (h) {
+          var li = el('li', 'sw-lk-ohc sw-dark'), acts = el('div', 'sw-lk-oh-acts'), page = cleanLink(h['listing page']);
+          var street = /^([^,]+),\s*(.+)$/.exec(h.address);   /* "1150 SE 36th St, Cape Coral": the town on its own line */
+          if (h.when) li.appendChild(el('p', 'sw-lk-oh-when', h.when));
+          li.appendChild(el('p', 'sw-lk-oh-addr', street ? street[1] : h.address));
+          if (street) li.appendChild(el('p', 'sw-lk-oh-town', street[2]));
+          acts.appendChild(action('sw-btn sw-lk-sand', '/open-house?home=' + encodeURIComponent(h.address), 'Sign in'));
+          acts.appendChild(action('sw-btn sw-lk-ghost', 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(h.address), 'Directions'));
+          if (page) acts.appendChild(action('sw-btn sw-lk-ghost', page, 'See the home'));
+          li.appendChild(acts);
+          ul.appendChild(li);
+        });
+        oh.hidden = false;
+      }
+      if (form && homes.length === 1) { setHome(homes[0].address); showAt(homes[0].address); }
+      else if (form && sel) {
+        if (at) at.hidden = true;
+        sel.appendChild(new Option('Choose the home', ''));
+        homes.forEach(function (h) { sel.appendChild(new Option(h.address, h.address, false, h.address === want)); });
+        sel.required = true;
+        pick.hidden = false;
+        setHome(sel.value);
+      }
+    });
+  }
+
   ready(function () {
+    var lk = d.querySelector('.sw-lk');
+    if (lk) linkPage(lk);
+
     /* mobile menu */
     var nav = d.querySelector('.sw-nav'), menu = d.querySelector('.sw-menu-btn');
     if (nav && menu) {
