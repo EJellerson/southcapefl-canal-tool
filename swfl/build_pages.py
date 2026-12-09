@@ -127,13 +127,12 @@ LINKS = [  # button text, link, small line
     ("Book a free 30-minute call", "https://solinesellsswfl.com/book", "Phone or video, in English or French"),
     ("What’s my home worth?", "https://solinesellsswfl.com/#selling", "A private valuation"),
     ("Start a private home search", "https://solinesellsswfl.com/#talk", "New homes sent to you as they list"),
-    ("Read my reviews on Zillow", "https://www.zillow.com/profile/soline%20jellerson", ""),
     ("En français : swflimmobilier.com", "https://swflimmobilier.com/", "Pour les acheteurs francophones"),
 ]
 AREAS = [("Naples", "naples"), ("Bonita Springs", "bonita-springs"), ("Marco Island", "marco-island"),
          ("Fort Myers", "fort-myers"), ("Estero", "estero"), ("Fort Myers Beach", "fort-myers-beach"),
          ("Sanibel and Captiva", "sanibel")]
-FACE = "https://ejellerson.github.io/southcapefl-canal-tool/site/assets/soline-face.webp"
+FACE = "https://ejellerson.github.io/southcapefl-canal-tool/swfl/assets/soline-headshot.webp"  # 210 x 210, cut from site/assets/luxury-portrait.webp (the white suit)
 
 
 def icon(*paths):  # Tabler icons (outline, 24 px grid), as everywhere on the site
@@ -186,7 +185,7 @@ def link_item(text, href, small):
 
 LINKS_PAGE = hub(
     '    <div class="sw-lk-me">\n'
-    f'      <img class="sw-lk-face" src="{FACE}" alt="Soline Jellerson" width="640" height="640" fetchpriority="high">\n'
+    f'      <img class="sw-lk-face" src="{FACE}" alt="Soline Jellerson" width="210" height="210" fetchpriority="high">\n'
     '      <h1 class="sw-lk-name">Soline Jellerson</h1>\n'
     '      <p class="sw-lk-role">REALTOR® with Premiere Plus Realty Co.</p>\n'
     '      <p class="sw-lk-tag">Waterfront homes across Southwest Florida, in English or French.</p>\n'
@@ -209,7 +208,7 @@ LINKS_PAGE = hub(
 
 OPEN_HOUSE_PAGE = hub(
     '    <div class="sw-lk-me">\n'
-    f'      <img class="sw-lk-face" src="{FACE}" alt="Soline Jellerson" width="640" height="640" fetchpriority="high">\n'
+    f'      <img class="sw-lk-face" src="{FACE}" alt="Soline Jellerson" width="210" height="210" fetchpriority="high">\n'
     '      <h1 class="sw-lk-name">Welcome to the open house</h1>\n'
     '      <p class="sw-oh-at" hidden></p>\n'
     '      <p class="sw-lk-role">Soline Jellerson, REALTOR® with Premiere Plus Realty Co.</p>\n'
