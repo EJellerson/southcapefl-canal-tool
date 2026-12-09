@@ -12,6 +12,7 @@ instead of the site's header and footer.
 import json
 import os
 import re
+from html import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 home = open(os.path.join(HERE, "home.html"), encoding="utf-8").read()
@@ -116,8 +117,10 @@ PAGES = {
 # two tabs published to the web as CSV; sw.js does the reading. LINKS is the page's own copy of the Sheet's first
 # rows: it shows whenever the Sheet can't be read, and to visitors without JavaScript.
 SHEET = "https://docs.google.com/spreadsheets/d/SHEET_ID/edit"
-LINKS_CSV = ""       # the Links tab's published CSV address (File > Share > Publish to web), once published
-OPEN_HOUSE_CSV = ""  # the Open house tab's published CSV address
+PUBLISHED = ("https://docs.google.com/spreadsheets/d/e/2PACX-1vTfii_onT6AhUxQS_WLhg_-XzSGx2WekGYo-881vKPgSeA3QwBoAVF4V0RDqHVfYX"
+             "_SujfKMKld37pB/pub")   # File > Share > Publish to web: the Links and Open house tabs, as CSV (Dec 9)
+LINKS_CSV = PUBLISHED + "?gid=0&single=true&output=csv"
+OPEN_HOUSE_CSV = PUBLISHED + "?gid=1&single=true&output=csv"
 LINKS = [  # button text, link, small line
     ("My listings", "https://solinesellsswfl.com/#listings", "Homes I’m representing"),
     ("How far by boat is your home?", "https://solinesellsswfl.com/boat-time", "Time to the Gulf, speed zones and bridges"),
@@ -202,7 +205,7 @@ LINKS_PAGE = hub(
     + "".join(f'        <li><a class="sw-chip" href="/boat-time?area={key}">{name}</a></li>\n' for name, key in AREAS) +
     '        <li><a class="sw-chip" href="https://southcapeflorida.com/open-water">Cape Coral</a></li>\n'
     '      </ul>\n    </section>',
-    f' data-links-csv="{LINKS_CSV}" data-open-house-csv="{OPEN_HOUSE_CSV}"')
+    f' data-links-csv="{escape(LINKS_CSV)}" data-open-house-csv="{escape(OPEN_HOUSE_CSV)}"')
 
 OPEN_HOUSE_PAGE = hub(
     '    <div class="sw-lk-me">\n'
@@ -235,7 +238,7 @@ OPEN_HOUSE_PAGE = hub(
     f'        <a class="sw-lk-item" href="/links"><span><b>See all of Soline’s listings</b></span>{CHEVRON}</a>\n'
     '      </div>\n'
     '    </form>',
-    f' data-open-house-csv="{OPEN_HOUSE_CSV}"')
+    f' data-open-house-csv="{escape(OPEN_HOUSE_CSV)}"')
 
 PAGES["links.html"] = LINKS_PAGE
 PAGES["open-house.html"] = OPEN_HOUSE_PAGE
