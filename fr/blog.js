@@ -134,6 +134,7 @@
   }
 
   function tidy() {
+    d.documentElement.setAttribute('lang', 'fr');
     crumbs();
     intro();
     empty();
@@ -165,6 +166,8 @@
   }
 
   function start() {
+    /* GHL sets lang="en" on the page as it starts; this copy runs after that, so the page is French again */
+    d.documentElement.setAttribute('lang', 'fr');
     shell();
     footer();
     crumbs();
