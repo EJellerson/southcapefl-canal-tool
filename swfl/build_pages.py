@@ -16,6 +16,9 @@ from html import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 home = open(os.path.join(HERE, "home.html"), encoding="utf-8").read()
+# Every page starts with home.html's fonts-and-styles block (see its comment), so each GHL page is drawn styled.
+STYLES = home[:home.index('<div class="sw">')]
+assert "sw.css" in STYLES and STYLES.rstrip().endswith("</script>"), "home.html must start with the styles block"
 HEADER = home[home.index("  <header class=\"sw-nav\">"):home.index("  </header>") + len("  </header>")]
 FOOTER = home[home.index("  <footer"):home.index("  </footer>") + len("  </footer>")]
 HEADER = HEADER.replace('href="#top"', 'href="/"').replace('href="#boat-time"', 'href="/boat-time"')
@@ -253,6 +256,8 @@ def blog_js():
 
 if __name__ == "__main__":
     for name, html in {**PAGES, "blog.js": blog_js()}.items():
+        if name.endswith(".html"):
+            html = STYLES + html
         with open(os.path.join(HERE, name), "w", encoding="utf-8") as f:
             f.write(html)
         print(f"{name}: {len(html):,} bytes")

@@ -2,6 +2,13 @@
    photo strip pause, boat-time embed, lead forms. Vanilla JS, no dependencies. */
 (function () {
   var d = document;
+  /* The page is drawn with its styles before this script runs, so sections already on screen stay as they are;
+     only what is below the fold waits to be revealed on scroll (cl-js would otherwise hide them for a blink). */
+  var vh = window.innerHeight || d.documentElement.clientHeight;
+  Array.prototype.forEach.call(d.querySelectorAll('.cl-rv, .cl-steps'), function (e) {
+    var r = e.getBoundingClientRect();
+    if (r.top < vh && r.bottom > 0) e.classList.add('is-in');
+  });
   d.documentElement.classList.add('cl-js');
   var FIT = [["6′0″", 19415, 94], ["6′6″", 19381, 94], ["7′0″", 19381, 94], ["7′6″", 19381, 94], ["8′0″", 19381, 94], ["8′6″", 17638, 86], ["9′0″", 15082, 73], ["9′6″", 11963, 58], ["10′0″", 11963, 58], ["10′6″", 10649, 52], ["11′0″", 10649, 52], ["11′6″", 9760, 47], ["12′0″", 9760, 47], ["12′6″", 9760, 47], ["13′0″", 9760, 47], ["13′6″", 9760, 47], ["14′0″", 9760, 47]];
   var ZIPS = {"33904": {"median": 7, "range": "4 to 15", "nobridge": 64, "homes": "7,474"}, "33914": {"median": 31, "range": "14 to 47", "nobridge": 41, "homes": "7,282"}, "33990": {"median": 18, "range": "14 to 27", "nobridge": 36, "homes": "2,048"}, "33991": {"median": 12, "range": "9 to 14", "nobridge": 28, "homes": "475"}, "33993": {"median": 41, "range": "26 to 52", "nobridge": 33, "homes": "3,343"}};

@@ -14,6 +14,10 @@ still scroll the page, so the map never traps a visitor on a phone.
 - `data.json`: precomputed basemap, route tree and about 38,000 waterfront homes
 - `pipeline/`: scripts that rebuild `data.json` from public GIS data
 
+## southcapeflorida.com pages (`site/`)
+
+Each page body in `site/` (home, boat time, book, the listings, privacy, terms, accessibility) goes into one GHL Custom Code element and starts with a fonts-and-styles block. GHL adds the site head code with JavaScript only after the page has been drawn, so without the block a page showed unstyled for a moment; in the page itself, the browser waits for the stylesheets first. Keep the block first when editing or pasting a page. The site head code still loads `cl.css`, `cl.js` and the fonts, which then come from the browser cache.
+
 ## Embed in GoHighLevel
 
 Add a **Custom JS/HTML** element to the page and paste:
