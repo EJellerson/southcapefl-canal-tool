@@ -113,10 +113,9 @@ PAGES = {
 }
 
 # /links and /open-house. The street-sign QR code and Soline's Instagram bio open /links; the open-house door QR
-# code opens /open-house. Both read her Google Sheet "Soline's links page (solinesellsswfl.com/links)" (SHEET), with
-# two tabs published to the web as CSV; sw.js does the reading. LINKS is the page's own copy of the Sheet's first
-# rows: it shows whenever the Sheet can't be read, and to visitors without JavaScript.
-SHEET = "https://docs.google.com/spreadsheets/d/SHEET_ID/edit"
+# code opens /open-house. Both read her Google Sheet "Soline's links page (solinesellsswfl.com/links)", with two
+# tabs published to the web as CSV; sw.js does the reading. LINKS is the page's own copy of the Sheet's first rows:
+# it shows whenever the Sheet can't be read, and to visitors without JavaScript.
 PUBLISHED = ("https://docs.google.com/spreadsheets/d/e/2PACX-1vTfii_onT6AhUxQS_WLhg_-XzSGx2WekGYo-881vKPgSeA3QwBoAVF4V0RDqHVfYX"
              "_SujfKMKld37pB/pub")   # File > Share > Publish to web: the Links and Open house tabs, as CSV (Dec 9)
 LINKS_CSV = PUBLISHED + "?gid=0&single=true&output=csv"

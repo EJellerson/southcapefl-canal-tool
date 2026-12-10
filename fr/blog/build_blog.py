@@ -117,7 +117,7 @@ def todo():
 
 BLOG_ID = "AnlLOhYJpdcHJ7EIiMQl"          # "Blog immobilier en Floride du Sud-Ouest | Soline Jellerson", made Dec 4
 AUTHOR_ID = "6b132bddb23865483f433b96"    # Soline Jellerson with the French bio, made Dec 4 (the English blogs use
-                                          # AUTHOR_ID, same name and photo, English bio)
+                                          # their own entry, same name and photo, English bio)
 ORIGIN = "https://swflimmobilier.com"
 # copied into GHL's media library before the posts go up: GoDaddy's image CDN (Soline's own images from her old
 # site) and this repo's GitHub Pages (the covers in fr/blog/covers/)
@@ -181,7 +181,7 @@ def package():
 
 PREVIEW_BASE = "https://go.agenticdesksolutions.com/preview/"   # GHL previews, readable without a login
 BLOG_PREVIEW = PREVIEW_BASE + "UeoM1muvewdQnyY2L9en/post-preview/"
-SITE_PAGES = [  # the French website's pages in GHL (website WEBSITE_ID), path on swflimmobilier.com and preview id
+SITE_PAGES = [  # the French website's pages in GHL, path on swflimmobilier.com and preview id
     ("Accueil", "/", "Y2syDdgOUmgjmsnQGqrv"),
     ("Temps en bateau", "/temps-en-bateau", "2uZRytz7oCJy0ZIVzAub"),
     ("Rendez-vous", "/rendez-vous", "WxUYEBT9OS4mcYIMTAcx"),
