@@ -8,6 +8,30 @@
   function ready(fn) { if (d.readyState !== 'loading') fn(); else d.addEventListener('DOMContentLoaded', fn); }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
 
+  /* hreflang: solinesellsswfl.com and swflimmobilier.com are translations of each other, page for page. These links
+     tell search engines which page is the other language's version (GHL has no setting for them). Keep the same
+     block in swfl/sw.js and fr/fr.js; the French build copies it unchanged. */
+  var HREFLANG = [
+    ['https://solinesellsswfl.com/', 'https://swflimmobilier.com/'],
+    ['https://solinesellsswfl.com/boat-time', 'https://swflimmobilier.com/temps-en-bateau'],
+    ['https://solinesellsswfl.com/book', 'https://swflimmobilier.com/rendez-vous'],
+    ['https://solinesellsswfl.com/privacy', 'https://swflimmobilier.com/politique-de-confidentialite'],
+    ['https://solinesellsswfl.com/terms', 'https://swflimmobilier.com/mentions-legales'],
+    ['https://solinesellsswfl.com/accessibility', 'https://swflimmobilier.com/accessibilite']
+  ];
+  (function () {
+    var here = 'https://' + location.hostname.replace(/^www\./, '') + (location.pathname.replace(/\/+$/, '') || '/');
+    HREFLANG.forEach(function (pair) {
+      if (pair.indexOf(here) < 0) return;
+      [['en', pair[0]], ['fr', pair[1]], ['x-default', pair[0]]].forEach(function (alt) {
+        if (d.querySelector('link[rel="alternate"][hreflang="' + alt[0] + '"]')) return;
+        var l = d.createElement('link');
+        l.rel = 'alternate'; l.hreflang = alt[0]; l.href = alt[1];
+        d.head.appendChild(l);
+      });
+    });
+  })();
+
   /* GHL's tracking script records a form as soon as its submit button is clicked, even with a required
      field still empty, which leaves blank contacts. Keep those clicks from reaching it; the browser still
      shows its own "please fill in this field" message. Only our own forms, inside .sw. */
