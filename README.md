@@ -18,6 +18,8 @@ still scroll the page, so the map never traps a visitor on a phone.
 
 Each page body in `site/` (home, boat time, book, the listings, privacy, terms, accessibility) goes into one GHL Custom Code element and starts with a fonts-and-styles block. GHL adds the site head code with JavaScript only after the page has been drawn, so without the block a page showed unstyled for a moment; in the page itself, the browser waits for the stylesheets first. Keep the block first when editing or pasting a page. The site head code still loads `cl.css`, `cl.js` and the fonts, which then come from the browser cache.
 
+The blog (`/southwest-florida-real-estate`, posts at `/post/<slug>`) works the same way. `site/blog-top.html` sits in a Custom Code element at the very top of the blog's Blog Home and Blog Post pages (Sites > Blogs > the blog > Edit blog site), above the old menu that `blog.css` hides. It loads the fonts, `cl.css`, `blog.css` and `blog.js` in the page itself, so the blog is styled and has its menu and breadcrumb before anything is drawn; `blog.css` keeps the element out of the layout. The blog's head code (`site/blog-head.html`) loads `blog.js` again once GHL has drawn the page, and that copy adds the footer and the markdown clean-up.
+
 ## Embed in GoHighLevel
 
 Add a **Custom JS/HTML** element to the page and paste:

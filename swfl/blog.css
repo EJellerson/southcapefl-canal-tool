@@ -1,5 +1,7 @@
 /* solinesellsswfl.com look for Soline's GHL blog. Loaded only on blog pages, after sw.css. */
 #__nuxt{background:#F7F2EA}
+/* the code element at the top of the blog's pages (blog-top.html) only loads styles and scripts */
+#__nuxt .c-custom-code:has(#sw-blog-code){display:none!important}
 #__nuxt .c-section,#__nuxt .bgCover,#__nuxt .hl-blog-post-home{background:transparent!important}
 #sw-blog-foot .sw-foot{margin-top:0}
 .sw-links a[aria-current="page"]{color:var(--sw-accent)}

@@ -12,9 +12,6 @@
     var top = d.createElement('div');
     top.id = 'scf-top'; top.className = 'cl'; top.innerHTML = NAV;
     d.body.insertBefore(top, d.body.firstChild);
-    var foot = d.createElement('div');
-    foot.id = 'scf-foot'; foot.className = 'cl'; foot.innerHTML = FOOT;
-    d.body.appendChild(foot);
     var nav = top.querySelector('.cl-nav');
     if (!nav) return;
     nav.classList.add('is-solid');
@@ -29,6 +26,15 @@
         a.addEventListener('click', function () { nav.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); });
       });
     }
+  }
+
+  /* the footer comes from the head code's copy of this script (see the end): it sits below the blog,
+     where nobody sees it arrive */
+  function footer() {
+    if (d.getElementById('scf-foot')) return;
+    var foot = d.createElement('div');
+    foot.id = 'scf-foot'; foot.className = 'cl'; foot.innerHTML = FOOT;
+    d.body.appendChild(foot);
   }
 
   /* breadcrumb under the menu: Home > Blog > post title, so readers always have a plain way back */
@@ -100,6 +106,7 @@
 
   function start() {
     shell();
+    footer();
     crumbs();
     /* let the blog finish loading before touching its content, then follow page changes */
     setTimeout(tidy, 600);
@@ -110,5 +117,12 @@
         .observe(root, { childList: true, subtree: true });
     }
   }
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
+  /* This script runs twice on a blog page. The copy at the top of the page itself (blog-top.html, in a Custom
+     Code element on the blog's Blog Home and Blog Post pages) runs while the page is still loading: it puts
+     the menu and the breadcrumb in place before anything is drawn. The copy in the blog's head code, which
+     GHL adds once the page is drawn, finds them there and does the rest: the footer, then the clean-up once the
+     blog has loaded. */
+  if (d.readyState !== 'loading') start();
+  else if (d.body) { shell(); crumbs(); }
+  else d.addEventListener('DOMContentLoaded', start);
 })();

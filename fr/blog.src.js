@@ -33,9 +33,6 @@
     var top = d.createElement('div');
     top.id = 'sw-blog-top'; top.className = 'sw sw-fr'; top.setAttribute('lang', 'fr'); top.innerHTML = HEADER;
     d.body.insertBefore(top, d.body.firstChild);
-    var foot = d.createElement('div');
-    foot.id = 'sw-blog-foot'; foot.className = 'sw sw-fr'; foot.setAttribute('lang', 'fr'); foot.innerHTML = FOOTER;
-    d.body.appendChild(foot);
     var nav = top.querySelector('.sw-nav'), btn = top.querySelector('.sw-menu-btn');
     each(top.querySelectorAll('a[href="' + BLOG + '"]'), function (a) { a.setAttribute('aria-current', 'page'); });
     if (nav && btn) {
@@ -47,6 +44,15 @@
         a.addEventListener('click', function () { nav.classList.remove('sw-menu-open'); btn.setAttribute('aria-expanded', 'false'); });
       });
     }
+  }
+
+  /* the footer comes from the head code's copy of this script (see the end): it sits below the blog,
+     where nobody sees it arrive */
+  function footer() {
+    if (d.getElementById('sw-blog-foot')) return;
+    var foot = d.createElement('div');
+    foot.id = 'sw-blog-foot'; foot.className = 'sw sw-fr'; foot.setAttribute('lang', 'fr'); foot.innerHTML = FOOTER;
+    d.body.appendChild(foot);
   }
 
   /* breadcrumb under the header: Accueil > Blog > post title, with the same trail as structured data */
@@ -160,6 +166,7 @@
 
   function start() {
     shell();
+    footer();
     crumbs();
     intro();
     /* let the blog finish loading before touching its content, then follow page changes */
@@ -171,5 +178,12 @@
         .observe(root, { childList: true, subtree: true });
     }
   }
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
+  /* This script runs twice on a blog page. The copy at the top of the page itself (blog-top.html, in a Custom
+     Code element on the blog's Blog Home and Blog Post pages) runs while the page is still loading: it puts
+     the header, the breadcrumb and the blog home's heading in place before anything is drawn. The copy in the blog's head code, which
+     GHL adds once the page is drawn, finds them there and does the rest: the footer, then the clean-up once the
+     blog has loaded. */
+  if (d.readyState !== 'loading') start();
+  else if (d.body) { shell(); crumbs(); intro(); }
+  else d.addEventListener('DOMContentLoaded', start);
 })();

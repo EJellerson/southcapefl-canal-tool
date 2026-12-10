@@ -1,6 +1,8 @@
 /* South Cape Florida look for Soline's GHL blog. Loaded only on blog pages, after cl.css. */
 #__nuxt{padding-top:84px;background:#FFFFFF}
 #section-9bkq1SJhXt,#__nuxt [id^="section-"]:has(.nav-menu-body){display:none!important}
+/* the code element at the top of the blog's pages (blog-top.html) only loads styles and scripts */
+#__nuxt .c-custom-code:has(#scf-blog-code){display:none!important}
 #scf-foot{margin-top:24px}
 .cl-links a[aria-current="page"]::after{transform:scaleX(1)}
 /* breadcrumb under the fixed menu; it takes over the space the menu needs */
