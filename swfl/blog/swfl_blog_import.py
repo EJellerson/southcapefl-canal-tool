@@ -11,6 +11,8 @@ prints the token. Next to it: import_plan.json (from `python3 swfl/blog/build_bl
                                                                     # redirect access and the new posts' covers
     python swfl_blog_import/swfl_blog_import.py --go --only <slug>  # moves that one post (the pilot)
     python swfl_blog_import/swfl_blog_import.py --go                # moves the rest, then publishes the new posts
+    python swfl_blog_import/swfl_blog_import.py --copies            # the moved posts back on southcapeflorida.com,
+                                                                    # marked as copies of the solinesellsswfl.com ones
     python swfl_blog_import/swfl_blog_import.py --verify            # read-only: both blogs and every address, live
 
 GHL keeps a post's slug unique across the sub-account: a new post whose slug another post holds gets a number added
@@ -25,6 +27,11 @@ GHL keeps a post's slug unique across the sub-account: a new post whose slug ano
   5. checks both addresses live.
 Both addresses are down for the few seconds between steps 1 and 4. If step 2 or 3 doesn't take, the script puts
 everything back as it was (copy published at its address, old redirect restored) and stops.
+
+--copies (added Dec 15, once the move left southcapeflorida.com with 5 posts) publishes 34 of those drafts again on
+southcapeflorida.com, each at a new address from the plan's cape_copies and with the solinesellsswfl.com post as its
+canonical, so search engines count the solinesellsswfl.com post and readers find a full blog on both sites. The old
+southcapeflorida.com addresses keep redirecting to solinesellsswfl.com.
 
 Progress is kept in import_state.json, so a second run continues where the first stopped and never creates a post
 twice. A request that may have reached GHL without an answer stays "requested" there, and the run stops until
@@ -756,6 +763,71 @@ def most_common_author():
     return max(counts, key=counts.get)
 
 
+# ---------- --copies: the moved posts back on southcapeflorida.com, marked as copies ----------
+
+def copy_ok(new, slug, tries=8, wait=10):
+    """The copy shows on southcapeflorida.com and names the solinesellsswfl.com post as the original."""
+    url, original = f"https://{CAPE}/post/{new}", f"https://{SW}/post/{slug}"
+    for i in range(tries):
+        s1, _, canon = live(url)
+        if s1 == 200 and canon.rstrip("/") == original:
+            return True, f"{CAPE} 200, canonical {SW}/post/..."
+        if i < tries - 1:
+            time.sleep(wait)
+    return False, f"{CAPE}: {s1} canonical {canon or '-'}"
+
+
+def copies():
+    """Publishes each southcapeflorida.com draft again at its new address, with the solinesellsswfl.com post as its
+    canonical, so Google treats it as a copy of that post (Eric, Dec 15). Its old address keeps redirecting."""
+    state = load_state()
+    stop_if_pending(state)
+    plan = PLAN.get("cape_copies") or []
+    if not plan:
+        raise SystemExit("Stopped: import_plan.json has no cape_copies")
+    saved = json.loads(BACKUP_FILE.read_text(encoding="utf-8"))
+    state.setdefault("copies", {})
+    for i, c in enumerate(plan, 1):
+        slug, new = c["slug"], c["cape_slug"]
+        cp = state["copies"].setdefault(slug, {})
+        say(f"[{i}/{len(plan)}] {CAPE}/post/{new}")
+        if cp.get("done"):
+            say("  already published")
+            continue
+        mv = state["moves"].get(slug, {})
+        if not mv.get("done") or not mv.get("cape_id"):
+            raise SystemExit(f"Stopped: /post/{slug} hasn't been moved, so it has no copy to publish")
+        src = saved[slug]
+        if not cp.get("published"):
+            if slug_used_in_location(new) and find_post(SOUTH_CAPE.blog_id, mv["cape_id"]).get("urlSlug") != new:
+                raise SystemExit(f"Stopped: another post already uses /post/{new}. Nothing was changed for this one; "
+                                 "tell Claude.")
+            body = draft_payload(src, new)
+            body.update({"status": "PUBLISHED", "canonicalLink": f"https://{SW}/post/{slug}"})
+            back = put_post(mv["cape_id"], body, f"publishing the {CAPE} copy of /post/{slug} as /post/{new}")
+            if status_of(back) != "PUBLISHED" or back.get("urlSlug") != new:
+                if status_of(back) == "PUBLISHED":
+                    spare = mv.get("cape_slug_now") or f"moved-{mv['cape_id'].lower()}"
+                    put_post(mv["cape_id"], draft_payload(src, spare), f"setting the {CAPE} copy back to draft")
+                    why = f"GHL put the copy at /post/{back.get('urlSlug')} instead of /post/{new}, so it went back to draft"
+                else:
+                    why = f"GHL didn't apply it: the copy is still {status_of(back) or 'unlisted'} at /post/{back.get('urlSlug')}"
+                raise SystemExit(f"Stopped: {why}. Tell Claude.")
+            cp.update({"published": True, "cape_slug": new})
+            save_state(state)
+            say(f"  published again, marked as a copy of the {SW} post")
+        ok, how = copy_ok(new, slug)
+        cp.update({"checked": how, "done": ok})
+        save_state(state)
+        if not ok:
+            raise SystemExit(f"Stopped: {CAPE}/post/{new} doesn't check out live yet: {how}")
+        say(f"  live: {how}")
+        time.sleep(1)
+    n = len(blog_posts(SOUTH_CAPE.blog_id, "PUBLISHED"))
+    say(f"{CAPE} blog now has {n} published posts ({sum(bool(v.get('done')) for v in state['copies'].values())} "
+        f"of them copies marked with their {SW} original).")
+
+
 # ---------- --verify ----------
 
 def verify(state=None):
@@ -784,6 +856,8 @@ def main(args):
         check()
     elif args[:1] == ["--go"] and len(args) in (1, 3) and (len(args) == 1 or args[1] == "--only"):
         go(args[2] if len(args) == 3 else None)
+    elif args == ["--copies"]:
+        copies()
     elif args == ["--verify"]:
         verify()
     elif not args:

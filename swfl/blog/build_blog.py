@@ -8,7 +8,9 @@ The plan has two parts:
 - moves: Soline's regional posts that leave the southcapeflorida.com blog for this one, keeping their slugs (the
   35 regional posts of the 38 listed in swfl/blog.src.js, plus a Fort Myers post from Dec 2026);
 - new_posts: English versions of Soline's own French posts from her old GoDaddy site (fr/blog/posts/39-50), one
-  Markdown file each, with the header below. They go up with today's date.
+  Markdown file each, with the header below. They go up with today's date;
+- cape_copies: the moved posts that come back on southcapeflorida.com as copies marked with the solinesellsswfl.com
+  canonical (34: all of the 38's moves but the Naples Halcyon post), each at a new address made from its label.
 
     ---
     src: <the French post they come from, fr/blog/posts/NN-...>
@@ -62,10 +64,40 @@ LATER_KEEPS = [
 PILOT = "halcyon-residences-naples-what-this-new-luxury-address-signals-for-swfl-buyers-sellers-in"
 
 
-def earlier_slugs():
-    """The 38 posts listed in swfl/blog.src.js, in its order."""
+def archive():
+    """The 38 posts listed in the ARCHIVE list of swfl/blog.src.js, in its order: slug -> its short label there.
+    Only that list counts: the guides added later are in other lists of the same file."""
     src = (HERE.parent / "blog.src.js").read_text(encoding="utf-8")
-    return re.findall(r"\['([a-z0-9\-]+)', '", src)
+    block = src[src.index("var ARCHIVE = ["):]
+    return dict(re.findall(r"\['([a-z0-9\-]+)', '([^']+)'\]", block[:block.index("\n  ];")]))
+
+
+def earlier_slugs():
+    return list(archive())
+
+
+# back on southcapeflorida.com as marked copies (Eric, Dec 15): every moved post of the 38 except this Naples one
+COPY_SKIP = [PILOT]
+
+
+def label_slug(label):
+    s = label.lower().replace("\u2019", "").replace("'", "").replace("&", " and ")
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def cape_copies(taken):
+    """The moved posts republished on southcapeflorida.com, each at a new address made from its label (GHL keeps a
+    slug unique across the sub-account, and the solinesellsswfl.com posts now hold the old ones)."""
+    out, seen = [], set()
+    for slug, label in archive().items():
+        if slug in CAPE_ONLY or slug in COPY_SKIP:
+            continue
+        new = label_slug(label)
+        if new in seen or new in taken or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", new) or len(new) > 90:
+            raise SystemExit(f"cape copy address not usable: {new}")
+        seen.add(new)
+        out.append({"slug": slug, "cape_slug": new})
+    return out
 
 
 def plan_lists():
@@ -178,8 +210,10 @@ def main():
         return 1
     if sys.argv[1:] == ["package"]:
         BUILD.mkdir(exist_ok=True)
+        copies = cape_copies(set(moves) | set(keep) | {p["urlSlug"] for p in posts})
         plan = {"category": CATEGORY, "moves": moves, "keep": keep,
-                "new_posts": [{k: v for k, v in p.items() if k != "words"} for p in posts]}
+                "new_posts": [{k: v for k, v in p.items() if k != "words"} for p in posts],
+                "cape_copies": copies}
         (BUILD / "import_plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
         preview(posts)
         print(f"build/import_plan.json and build/preview.html written; "
