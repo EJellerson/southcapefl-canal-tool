@@ -11,20 +11,20 @@ prints the token. Next to it: import_plan.json (from `python3 swfl/blog/build_bl
                                                                     # redirect access and the new posts' covers
     python swfl_blog_import/swfl_blog_import.py --go --only <slug>  # moves that one post (the pilot)
     python swfl_blog_import/swfl_blog_import.py --go                # moves the rest, then publishes the new posts
-    python swfl_blog_import/swfl_blog_import.py --retire            # only if the redirects were changed by hand
     python swfl_blog_import/swfl_blog_import.py --verify            # read-only: both blogs and every address, live
 
-A move, post by post, in this order, so no address ever 404s or loops:
-  1. creates the post in the solinesellsswfl.com blog with the same text, title, slug, cover, date, author and tags,
-     the canonical https://solinesellsswfl.com/post/<slug> and the category of that blog. Visitors see no change
-     yet: solinesellsswfl.com/post/<slug> still redirects to southcapeflorida.com.
-  2. deletes that redirect, so solinesellsswfl.com/post/<slug> shows the new post;
-  3. adds the redirect southcapeflorida.com/post/<slug> -> https://solinesellsswfl.com/post/<slug>;
-  4. sets the southcapeflorida.com copy to draft: kept, not deleted, so a move can be undone;
+GHL keeps a post's slug unique across the sub-account: a new post whose slug another post holds gets a number added
+(seen Dec 15: ...-sellers-in-3537). So a move frees the address before the new post takes it, post by post:
+  1. deletes the redirect solinesellsswfl.com/post/<slug> -> southcapeflorida.com (the first change: if GHL refuses
+     it, nothing has changed);
+  2. sets the southcapeflorida.com copy to draft under the spare slug moved-<its id>, freeing the address. The copy is
+     kept, not deleted, and read back to confirm;
+  3. publishes the post in the solinesellsswfl.com blog at the same address, with the same text, title, cover, date,
+     author and tags, the canonical https://solinesellsswfl.com/post/<slug> and that blog's category;
+  4. adds the redirect southcapeflorida.com/post/<slug> -> https://solinesellsswfl.com/post/<slug>;
   5. checks both addresses live.
-Steps 2 and 3 use GHL's redirect API (scopes funnels/redirect.readonly and funnels/redirect.write). Without them,
---go does step 1 for every post and lists the redirects to change by hand (Settings > Domains & URL Redirects >
-URL Redirects), and --retire does steps 4 and 5 once they are changed.
+Both addresses are down for the few seconds between steps 1 and 4. If step 2 or 3 doesn't take, the script puts
+everything back as it was (copy published at its address, old redirect restored) and stops.
 
 Progress is kept in import_state.json, so a second run continues where the first stopped and never creates a post
 twice. A request that may have reached GHL without an answer stays "requested" there, and the run stops until
@@ -59,10 +59,6 @@ assert (CAPE, SW) == ("southcapeflorida.com", "solinesellsswfl.com"), "soline_bl
 
 
 class NoAccess(Exception):
-    pass
-
-
-class SlugTaken(Exception):
     pass
 
 
@@ -471,111 +467,167 @@ def draft_payload(src, slug=None):
 
 
 def create_post(payload, state, part, key):
+    """Creates a post and records it in the state file; returns its id and the slug GHL gave it."""
     state[part].setdefault(key, {})["pending"] = datetime.now(timezone.utc).isoformat()
     save_state(state)
     try:
         resp = requests.post(f"{BASE}/blogs/posts", headers=headers(), json=payload, timeout=60)
     except requests.RequestException as e:
         raise SystemExit(f"Stopped on {key}: no answer from GHL ({type(e).__name__}). The post may or may not exist "
-                         "now: check the solinesellsswfl.com blog in GHL before running again.")
+                         f"now: check the {SW} blog in GHL before running again.")
+    state[part][key].pop("pending", None)
+    save_state(state)
     if resp.status_code not in (200, 201):
-        state[part][key].pop("pending", None)
-        save_state(state)
-        if resp.status_code in (400, 409, 422) and "slug" in (resp.text or "").lower():
-            raise SlugTaken((resp.text or "")[:200])
         fail(f"creating /post/{key}", resp)
     body = resp.json() if resp.text else {}
     post = body.get("data") or body.get("blogPost") or body.get("post") or body
     new_id = str(post.get("_id") or post.get("id") or "")
     got = post.get("urlSlug") or key
-    state[part][key].pop("pending", None)
+    if not new_id:
+        raise SystemExit(f"Stopped: GHL created /post/{key} but returned no id. Find it in the {SW} blog and tell Claude.")
     state[part][key].update({"id": new_id, "slug": got})
     save_state(state)
-    if not new_id:
-        raise SystemExit(f"Stopped: GHL created /post/{key} but returned no id. Record it in import_state.json.")
-    if got != key:
-        raise SystemExit(f"Stopped: GHL gave the new post the slug {got!r} instead of {key!r}, which would leave the "
-                         f"old addresses pointing nowhere. The post is in the {SW} blog as a published post: set it "
-                         "to draft in GHL, then tell Claude.")
-    return new_id
+    return new_id, got
+
+
+def put_post(post_id, body, what):
+    """Updates a post, then reads it back: GHL can accept an update without applying all of it."""
+    call("PUT", f"/blogs/posts/{post_id}", what, body=body)
+    return post_by_id(post_id)
+
+
+def status_of(post):
+    return (post.get("status") or "").upper()
+
+
+def source(slug, st):
+    """The southcapeflorida.com post as it was: read fresh while that copy is untouched, else from the backup."""
+    if not st.get("drafted"):
+        src = post_by_id(st["cape_id"])
+        if src.get("urlSlug") == slug and status_of(src) == "PUBLISHED":
+            backup({slug: src})
+            return src
+    return json.loads(BACKUP_FILE.read_text(encoding="utf-8"))[slug]
+
+
+def put_back(slug, st, src, rows, state, why):
+    """Undoes steps 1 and 2 for a post whose move can't finish, then stops: the copy is published again at its
+    address and the old redirect is back, as before the run."""
+    notes = []
+    if st.get("drafted"):
+        body = draft_payload(src)
+        body["status"] = "PUBLISHED"
+        back = put_post(st["cape_id"], body, f"publishing the {CAPE} copy of /post/{slug} again")
+        if status_of(back) == "PUBLISHED" and back.get("urlSlug") == slug:
+            st.update({"drafted": False, "cape_slug_now": None})
+            notes.append(f"the {CAPE} copy is published again at its address")
+        else:
+            if status_of(back) == "PUBLISHED":
+                put_post(st["cape_id"], draft_payload(src, st.get("cape_slug_now") or f"moved-{st['cape_id'].lower()}"),
+                         f"setting the {CAPE} copy of /post/{slug} back to draft")
+            notes.append(f"the {CAPE} copy could NOT be put back at its address (GHL gave it /post/{back.get('urlSlug')}), "
+                         f"so it stays a draft: publish it again at /post/{slug} in GHL")
+    if st.get("sw_redirect_gone"):
+        create_redirect(SW, f"/post/{slug}", f"https://{CAPE}/post/{slug}", rows)
+        st["sw_redirect_gone"] = False
+        notes.append(f"the redirect {SW}/post/... -> {CAPE} is back")
+    save_state(state)
+    raise SystemExit(f"Stopped on /post/{slug}: {why}. Put back as it was: {'; '.join(notes) or 'nothing had changed'}. "
+                     "Tell Claude.")
 
 
 def move(slug, cape_ids, cat, rows, state):
     st = state["moves"].setdefault(slug, {})
     if st.get("done"):
         return "already moved"
-    src = None
-    if not st.get("id"):
+    if not st.get("cape_id"):
         if slug not in cape_ids:
             raise SystemExit(f"Stopped: /post/{slug} is not a published post of the {CAPE} blog")
-        src = post_by_id(cape_ids[slug])
-        backup({slug: src})
-        st["cape_id"] = str(src.get("_id") or src.get("id") or cape_ids[slug])
+        st["cape_id"] = cape_ids[slug]
         save_state(state)
-        try:
-            create_post(move_payload(src, cat, slug), state, "moves", slug)
-        except SlugTaken as e:
-            # GHL keeps a slug unique across the sub-account: free it first by setting the southcapeflorida.com
-            # copy to draft under another slug. Its address 404s until step 3 adds the redirect, a minute later.
-            say(f"  GHL refused the slug while the {CAPE} copy holds it ({e}); freeing it first")
-            spare = f"moved-{st['cape_id'].lower()}"
-            call("PUT", f"/blogs/posts/{st['cape_id']}", f"setting the {CAPE} copy of /post/{slug} to draft",
-                 body=draft_payload(src, spare))
-            back = post_by_id(st["cape_id"])
-            if (back.get("status") or "").upper() != "DRAFT" or back.get("urlSlug") != spare:
-                raise SystemExit(f"Stopped: GHL accepted the change but the {CAPE} copy of /post/{slug} is still "
-                                 f"{back.get('status')} at /post/{back.get('urlSlug')}. Nothing else was changed for "
-                                 "this post; tell Claude.")
-            st.update({"drafted": True, "cape_slug_now": spare})
-            save_state(state)
-            say(f"  4. set the {CAPE} copy to draft, as /post/{spare} (read back: DRAFT)")
-            try:
-                create_post(move_payload(src, cat, slug), state, "moves", slug)
-            except SlugTaken as e2:
-                raise SystemExit(f"Stopped: GHL still refuses /post/{slug} after the {CAPE} copy moved to "
-                                 f"/post/{spare} ({e2}). The old address now 404s: in GHL, set that copy back to "
-                                 f"published at /post/{slug}, then tell Claude.")
-        say(f"  1. created in the {SW} blog")
-    if rows is None:
-        return f"created; its redirects are to change by hand, then --retire"
+    src = source(slug, st)
+
+    # 1. the old redirect goes first: the first change, so a refusal here changes nothing
     if not st.get("sw_redirect_gone"):
         r = redirect_for(rows, SW, f"/post/{slug}")
         if r:
-            delete_redirect(r.get("id") or r.get("_id"))
+            try:
+                delete_redirect(r.get("id") or r.get("_id"))
+            except NoAccess as e:
+                raise SystemExit(f"Stopped: GHL refused to delete a URL redirect ({e}). Nothing was changed. The "
+                                 "token needs the funnels/redirect.write scope.")
             rows.remove(r)
-            say(f"  2. deleted the redirect {SW}/post/... -> {CAPE}")
+            say(f"  1. deleted the redirect {SW}/post/... -> {CAPE}")
         st["sw_redirect_gone"] = True
         save_state(state)
+
+    # 2. free the address: the copy goes to draft under a spare slug, kept for an undo
+    if not st.get("drafted"):
+        spare = f"moved-{st['cape_id'].lower()}"
+        back = put_post(st["cape_id"], draft_payload(src, spare), f"setting the {CAPE} copy of /post/{slug} to draft")
+        if status_of(back) != "DRAFT" or back.get("urlSlug") != spare:
+            put_back(slug, st, src, rows, state, f"GHL didn't apply the draft (the copy is {status_of(back)} at "
+                                                 f"/post/{back.get('urlSlug')})")
+        st.update({"drafted": True, "cape_slug_now": spare})
+        save_state(state)
+        say(f"  2. set the {CAPE} copy to draft as /post/{spare}, freeing the address")
+
+    # 3. the post at the same address on solinesellsswfl.com
+    if not st.get("id") or st.get("slug") != slug or not st.get("published"):
+        payload = move_payload(src, cat, slug)
+        if not st.get("id"):
+            new_id, got = create_post(payload, state, "moves", slug)
+            published, what = True, f"published it in the {SW} blog"
+        else:
+            # made before the address was free (GHL numbered its slug): it takes the planned slug now
+            payload.pop("type", None)
+            old = st.get("slug")
+            back = put_post(st["id"], payload, f"giving the {SW} copy of /post/{slug} its address")
+            got, published = back.get("urlSlug"), status_of(back) == "PUBLISHED"
+            st["slug"] = got
+            what = f"gave the {SW} copy its address (it was /post/{old})"
+        for attempt in range(3):
+            if got == slug and published:
+                break
+            time.sleep(5)  # GHL may still count the freed address as taken for a moment
+            retry = move_payload(src, cat, slug)
+            retry.pop("type", None)
+            back = put_post(st["id"], retry, f"giving the {SW} copy of /post/{slug} its address")
+            got, published = back.get("urlSlug"), status_of(back) == "PUBLISHED"
+            st["slug"] = got
+            save_state(state)
+            if got == slug and published:
+                what += f" (address taken on try {attempt + 2})"
+        if got != slug or not published:
+            draft = move_payload(src, cat, got or slug)
+            draft.pop("type", None)
+            draft["status"] = "DRAFT"
+            now = status_of(put_post(st["id"], draft, f"setting the {SW} copy of /post/{slug} to draft"))
+            put_back(slug, st, src, rows, state, f"GHL put the new post at /post/{got} instead, so it was set to draft "
+                                                 f"(read back: {now}{'' if now == 'DRAFT' else ': set it to draft in GHL'})")
+        st["published"] = True
+        save_state(state)
+        say(f"  3. {what}")
+
+    # 4. the old address sends visitors to the new one
     if not st.get("cape_redirect"):
         r = redirect_for(rows, CAPE, f"/post/{slug}")
         if r:
             st["cape_redirect"] = str(r.get("id") or r.get("_id"))
         else:
-            rid, kind = create_redirect(CAPE, f"/post/{slug}", f"https://{SW}/post/{slug}", rows)
-            st["cape_redirect"] = rid
-            st["cape_redirect_type"] = kind
-            say(f"  3. added the redirect {CAPE}/post/... -> {SW} ({kind or 'type not given'})")
+            try:
+                rid, kind = create_redirect(CAPE, f"/post/{slug}", f"https://{SW}/post/{slug}", rows)
+            except NoAccess as e:
+                raise SystemExit(f"Stopped: GHL refused to add a URL redirect ({e}). The post is live at "
+                                 f"https://{SW}/post/{slug}; add the redirect {CAPE}/post/{slug} -> that address by "
+                                 "hand in GHL (Settings > Domains & URL Redirects), then tell Claude.")
+            st.update({"cape_redirect": rid, "cape_redirect_type": kind})
+            say(f"  4. added the redirect {CAPE}/post/... -> {SW}")
         save_state(state)
-    return retire(slug, state, src)
 
-
-def retire(slug, state, src=None):
-    st = state["moves"][slug]
-    if not st.get("drafted"):
-        src = src or json.loads(BACKUP_FILE.read_text(encoding="utf-8"))[slug]
-        call("PUT", f"/blogs/posts/{st['cape_id']}", f"setting the {CAPE} copy of /post/{slug} to draft",
-             body=draft_payload(src))
-        now = (post_by_id(st["cape_id"]).get("status") or "").upper()
-        if now != "DRAFT":
-            raise SystemExit(f"Stopped: GHL accepted the change but the {CAPE} copy of /post/{slug} is still {now or '?'}. "
-                             f"Its address already redirects to {SW}, so readers reach the new post. Set that copy to "
-                             "draft in GHL (Sites > Blogs > Posts), then tell Claude.")
-        st["drafted"] = True
-        save_state(state)
-        say(f"  4. set the {CAPE} copy to draft (read back: {now})")
+    # 5. both addresses, live
     ok, how = moved_ok(slug)
-    st["checked"] = how
-    st["done"] = ok
+    st.update({"checked": how, "done": ok})
     save_state(state)
     if not ok:
         raise SystemExit(f"Stopped: /post/{slug} doesn't check out live yet: {how}")
@@ -590,36 +642,22 @@ def go(only=None):
     try:
         rows = all_redirects()
     except NoAccess as e:
-        say(f"Redirect API: no access ({e}). Creating the posts only; their redirects are then changed by hand.")
-        rows = None
+        raise SystemExit(f"Stopped: the move needs GHL's redirect API, which refused ({e}). Nothing was changed.")
     slugs = [only] if only else PLAN["moves"]
     if only and only not in PLAN["moves"]:
         raise SystemExit(f"Stopped: {only} is not one of the moves in import_plan.json")
-    if rows is not None and not any(redirect_for(rows, SW, f"/post/{s}") or state["moves"].get(s, {}).get("sw_redirect_gone")
-                                    for s in PLAN["moves"]):
+    if not any(redirect_for(rows, SW, f"/post/{s}") or state["moves"].get(s, {}).get("sw_redirect_gone")
+               for s in PLAN["moves"]):
         raise SystemExit(f"Stopped: the redirect list holds none of the {SW}/post/... redirects the moves replace; "
                          "run --check and show Claude the log")
     for i, slug in enumerate(slugs, 1):
         say(f"[{i}/{len(slugs)}] /post/{slug}")
-        try:
-            msg = move(slug, cape_ids, cat, rows, state)
-        except NoAccess as e:
-            say(f"  the redirect API refused a change ({e}); from here on the redirects are changed by hand")
-            rows = None
-            msg = "created; its redirects are to change by hand, then --retire"
-        say(f"  {msg}")
+        say(f"  {move(slug, cape_ids, cat, rows, state)}")
         time.sleep(1)
-    if not only:
-        publish_new(state, cat)  # the new posts need no redirects, so they go out either way
-    if rows is None:
-        say("\nChange these redirects in GHL (Settings > Domains & URL Redirects > URL Redirects), then run --retire:")
-        for slug in slugs:
-            if not state["moves"].get(slug, {}).get("done"):
-                say(f"  delete {SW}/post/{slug}   add {CAPE}/post/{slug} -> https://{SW}/post/{slug}")
-        return
     if only:
         say(f"\nPilot done. Check https://{SW}/post/{only} and https://{CAPE}/post/{only}, then run --go.")
         return
+    publish_new(state, cat)
     verify(state)
 
 
@@ -687,22 +725,7 @@ def most_common_author():
     return max(counts, key=counts.get)
 
 
-# ---------- --retire and --verify ----------
-
-def retire_all():
-    state = load_state()
-    stop_if_pending(state)
-    for slug in PLAN["moves"]:
-        st = state["moves"].get(slug, {})
-        if st.get("done") or not st.get("id"):
-            continue
-        s, loc, _ = live(f"https://{CAPE}/post/{slug}")
-        if loc.rstrip("/") != f"https://{SW}/post/{slug}":
-            say(f"skipped /post/{slug}: {CAPE} doesn't redirect it to {SW} yet ({s} -> {loc or '-'})")
-            continue
-        say(f"/post/{slug}: {retire(slug, state)}")
-    verify(state)
-
+# ---------- --verify ----------
 
 def verify(state=None):
     state = state or load_state()
@@ -725,15 +748,11 @@ def verify(state=None):
     say(f"{SW} blog now has {len(swfl)} published posts; {CAPE} has {len(cape)}.")
 
 
-if __name__ == "__main__":
-    args = sys.argv[1:]
-    say(f"\n=== {datetime.now().astimezone().strftime('%Y-%m-%d %H:%M %Z')}: swfl_blog_import.py {' '.join(args)}")
+def main(args):
     if args == ["--check"]:
         check()
     elif args[:1] == ["--go"] and len(args) in (1, 3) and (len(args) == 1 or args[1] == "--only"):
         go(args[2] if len(args) == 3 else None)
-    elif args == ["--retire"]:
-        retire_all()
     elif args == ["--verify"]:
         verify()
     elif not args:
@@ -742,3 +761,15 @@ if __name__ == "__main__":
             "--go moves the rest and publishes the new posts; --verify checks everything live.")
     else:
         raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    argv = sys.argv[1:]
+    say(f"\n=== {datetime.now().astimezone().strftime('%Y-%m-%d %H:%M %Z')}: swfl_blog_import.py {' '.join(argv)}")
+    try:
+        main(argv)
+    except SystemExit as e:
+        if isinstance(e.code, str):
+            with LOG.open("a", encoding="utf-8") as f:  # the stop message too, so the log tells the whole run
+                f.write(e.code + "\n")
+        raise
