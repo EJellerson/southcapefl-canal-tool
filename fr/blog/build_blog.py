@@ -100,9 +100,11 @@ def check(path, meta, body, seen):
 
 
 def english_slugs():
-    """The 38 English posts, in the order of swfl/blog.src.js (the French files are numbered the same way)."""
+    """The 38 English posts, in the order of the ARCHIVE list in swfl/blog.src.js (the French files are numbered the
+    same way). Only that list counts: the guides written later are in other lists of the same file."""
     src = (HERE.parent.parent / "swfl" / "blog.src.js").read_text(encoding="utf-8")
-    return re.findall(r"\['([a-z0-9\-]+)', '", src)
+    block = src[src.index("var ARCHIVE = ["):]
+    return re.findall(r"\['([a-z0-9\-]+)', '", block[:block.index("\n  ];")])
 
 
 def todo():

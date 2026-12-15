@@ -1,15 +1,16 @@
 /* solinesellsswfl.com blog shell: the site's header and footer around Soline's GHL blog (blog home at /blog,
    posts at /post/<slug>), a breadcrumb, a light clean-up of markdown left as plain text, and on the blog home
-   the list of her earlier guides, which live on southcapeflorida.com.
+   her guides grouped by topic.
    Source file: build_pages.py fills in the header and footer from home.html and writes blog.js. */
 (function () {
   var d = document;
   var HEADER = __HEADER__;
   var FOOTER = __FOOTER__;
   var BLOG = '/blog';
-  var CAPE = 'https://southcapeflorida.com/post/';
 
-  /* the 38 posts written before this site had its own blog, grouped by topic, newest first in each group */
+  /* the 38 posts written before this site had its own blog, grouped by topic, newest first in each group. They
+     moved here from southcapeflorida.com on Dec 15, 2026, except CAPE_ONLY, which stay there. fr/blog/build_blog.py
+     reads this list (the French posts 01 to 38 are numbered in its order): keep its entries and their order. */
   var ARCHIVE = [
     ['Flood zones, insurance and storms', [
       ['how-swfl-buyers-can-evaluate-insurance-roof-age-wind-credits-and-deductibles-before-choosi', 'Insurance, roof age, wind credits and deductibles'],
@@ -60,6 +61,41 @@
       ['bimini-square-in-cape-coral-a-new-waterfront-hub-on-cape-coral-parkway', 'Bimini Square, a new waterfront hub on Cape Coral Parkway']
     ]]
   ];
+  var CAPE_ONLY = ['comparing-cape-coral-off-water-homes-boat-trailer-storage-ramp-access-and-costs',
+    'bimini-square-on-cape-coral-parkway-what-a-new-mixed-use-hub-could-mean-for-home-values-wa',
+    'bimini-square-in-cape-coral-a-new-waterfront-hub-on-cape-coral-parkway'];
+
+  /* later guides: a group named like one above adds to it, a new group goes first; a post listed here leaves
+     its place in ARCHIVE */
+  var MORE = [
+    ['Areas and neighborhoods', [
+      ['best-neighborhoods-in-naples-florida', 'The best neighborhoods in Naples'],
+      ['best-neighborhoods-on-marco-island', 'The best neighborhoods on Marco Island'],
+      ['a-perfect-day-on-fifth-avenue-south-naples', 'A perfect day on Fifth Avenue South'],
+      ['halcyon-residences-naples-what-this-new-luxury-address-signals-for-swfl-buyers-sellers-in', 'Halcyon Residences, Naples: what the new address signals'],
+      ['best-schools-in-naples-florida', 'The best schools in Naples'],
+      ['fort-myers-schools-guide-for-families', 'Fort Myers schools: a guide for families']
+    ]],
+    ['Pricing and negotiating', [
+      ['fort-myers-sellers-verify-your-enclosed-lanai-before-counting-it-as-living-area', 'Enclosed lanais: check before counting them as living area']
+    ]]
+  ];
+
+  function topics() {
+    var skip = {}, out = [], byName = {};
+    CAPE_ONLY.forEach(function (x) { skip[x] = 1; });
+    MORE.forEach(function (g) { g[1].forEach(function (p) { skip[p[0]] = 1; }); });
+    ARCHIVE.forEach(function (g) {
+      var items = g[1].filter(function (p) { return !skip[p[0]]; });
+      byName[g[0]] = [g[0], items];
+      out.push(byName[g[0]]);
+    });
+    MORE.slice().reverse().forEach(function (g) {
+      if (byName[g[0]]) byName[g[0]][1] = byName[g[0]][1].concat(g[1]);
+      else out.unshift([g[0], g[1]]);
+    });
+    return out.filter(function (g) { return g[1].length; });
+  }
 
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -138,7 +174,7 @@
       '<h1 class="sw-h1">Southwest Florida waterfront blog</h1>' +
       '<p class="sw-lead" style="margin-top: 18px">Area comparisons and waterfront guides for Naples, Marco Island, ' +
       'Bonita Springs, Fort Myers and Sanibel.</p>' +
-      '<p class="sw-blog-empty-note">The first regional guides are on their way. Soline’s earlier guides are below.</p>' +
+      '<p class="sw-blog-empty-note">New guides are on their way. Soline’s guides by topic are below.</p>' +
       '</div></section>';
     crumbs.parentNode.insertBefore(box, crumbs.nextSibling);
   }
@@ -150,23 +186,21 @@
     d.documentElement.classList.toggle('sw-blog-is-empty', none);
   }
 
-  /* blog home only: Soline's earlier guides, which stay at their southcapeflorida.com addresses */
+  /* blog home only: Soline's guides grouped by topic, below GHL's list of the newest posts */
   function archive() {
     var foot = d.getElementById('sw-blog-foot');
     if (path() !== BLOG || !foot || d.getElementById('sw-arch')) return;
-    var n = 0;
-    var cols = ARCHIVE.map(function (g) {
-      n += g[1].length;
+    var cols = topics().map(function (g) {
       return '<div class="sw-arch-col"><h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) {
-        return '<li><a href="' + CAPE + p[0] + '">' + esc(p[1]) + '</a></li>';
+        return '<li><a href="/post/' + p[0] + '">' + esc(p[1]) + '</a></li>';
       }).join('') + '</ul></div>';
     }).join('');
     var box = d.createElement('div');
     box.id = 'sw-arch'; box.className = 'sw';
     box.innerHTML = '<section class="sw-arch" aria-labelledby="sw-arch-h"><div class="sw-wrap">' +
-      '<h2 class="sw-h2" id="sw-arch-h">Earlier guides</h2>' +
-      '<p class="sw-lead" style="margin-top: 18px">Soline’s first ' + n + ' guides live on her Cape Coral site. ' +
-      'Most of them compare Naples, Bonita Springs, Fort Myers and Cape Coral.</p>' +
+      '<h2 class="sw-h2" id="sw-arch-h">Guides by topic</h2>' +
+      '<p class="sw-lead" style="margin-top: 18px">Soline’s in-depth guides, grouped by topic. Most of them compare ' +
+      'Naples, Bonita Springs, Fort Myers and Cape Coral side by side.</p>' +
       '<div class="sw-arch-grid">' + cols + '</div></div></section>';
     foot.parentNode.insertBefore(box, foot);
   }
