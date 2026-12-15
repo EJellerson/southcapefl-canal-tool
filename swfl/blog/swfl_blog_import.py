@@ -235,9 +235,10 @@ def norm_path(path):
 
 
 def stored_domain(rows, domain):
-    """The domain spelled the way GHL already stores it for this site (with or without www.), for new redirects."""
+    """The domain spelled the way GHL stores this site's own page redirects, for new ones. The catch-all rows
+    (path *, such as www.southcapeflorida.com -> southcapeflorida.com) don't count: they name the www host."""
     for r in rows or []:
-        if bare(r.get("domain")) == domain:
+        if bare(r.get("domain")) == domain and (r.get("path") or "").strip() not in ("*", "/*") and r.get("action") != "all":
             return r["domain"]
     return domain
 
@@ -279,6 +280,9 @@ def live(url):
     return r.status_code, r.headers.get("Location", ""), canon
 
 
+REDIRECT_CODES = (301, 302, 307, 308)
+
+
 def moved_ok(slug, tries=8, wait=10):
     """The new address shows the post with its own canonical, and the old one sends visitors there."""
     new, old = f"https://{SW}/post/{slug}", f"https://{CAPE}/post/{slug}"
@@ -286,9 +290,10 @@ def moved_ok(slug, tries=8, wait=10):
         s1, _, canon = live(new)
         s2, loc, _ = live(old)
         good_new = s1 == 200 and canon.rstrip("/") == new
-        good_old = s2 in (301, 308) and loc.rstrip("/") == new
+        good_old = s2 in REDIRECT_CODES and loc.rstrip("/") == new
         if good_new and good_old:
-            return True, f"{SW} 200, canonical ok; {CAPE} {s2} -> {SW}"
+            kind = "" if s2 in (301, 308) else " (a temporary redirect: GHL chose it, not this script)"
+            return True, f"{SW} 200, canonical ok; {CAPE} {s2} -> {SW}{kind}"
         if i < tries - 1:
             time.sleep(wait)
     return False, f"{SW}: {s1} canonical {canon or '-'}; {CAPE}: {s2} -> {loc or '-'}"
@@ -516,10 +521,20 @@ def move(slug, cape_ids, cat, rows, state):
             spare = f"moved-{st['cape_id'].lower()}"
             call("PUT", f"/blogs/posts/{st['cape_id']}", f"setting the {CAPE} copy of /post/{slug} to draft",
                  body=draft_payload(src, spare))
+            back = post_by_id(st["cape_id"])
+            if (back.get("status") or "").upper() != "DRAFT" or back.get("urlSlug") != spare:
+                raise SystemExit(f"Stopped: GHL accepted the change but the {CAPE} copy of /post/{slug} is still "
+                                 f"{back.get('status')} at /post/{back.get('urlSlug')}. Nothing else was changed for "
+                                 "this post; tell Claude.")
             st.update({"drafted": True, "cape_slug_now": spare})
             save_state(state)
-            say(f"  4. set the {CAPE} copy to draft, as /post/{spare}")
-            create_post(move_payload(src, cat, slug), state, "moves", slug)
+            say(f"  4. set the {CAPE} copy to draft, as /post/{spare} (read back: DRAFT)")
+            try:
+                create_post(move_payload(src, cat, slug), state, "moves", slug)
+            except SlugTaken as e2:
+                raise SystemExit(f"Stopped: GHL still refuses /post/{slug} after the {CAPE} copy moved to "
+                                 f"/post/{spare} ({e2}). The old address now 404s: in GHL, set that copy back to "
+                                 f"published at /post/{slug}, then tell Claude.")
         say(f"  1. created in the {SW} blog")
     if rows is None:
         return f"created; its redirects are to change by hand, then --retire"
@@ -550,9 +565,14 @@ def retire(slug, state, src=None):
         src = src or json.loads(BACKUP_FILE.read_text(encoding="utf-8"))[slug]
         call("PUT", f"/blogs/posts/{st['cape_id']}", f"setting the {CAPE} copy of /post/{slug} to draft",
              body=draft_payload(src))
+        now = (post_by_id(st["cape_id"]).get("status") or "").upper()
+        if now != "DRAFT":
+            raise SystemExit(f"Stopped: GHL accepted the change but the {CAPE} copy of /post/{slug} is still {now or '?'}. "
+                             f"Its address already redirects to {SW}, so readers reach the new post. Set that copy to "
+                             "draft in GHL (Sites > Blogs > Posts), then tell Claude.")
         st["drafted"] = True
         save_state(state)
-        say(f"  4. set the {CAPE} copy to draft")
+        say(f"  4. set the {CAPE} copy to draft (read back: {now})")
     ok, how = moved_ok(slug)
     st["checked"] = how
     st["done"] = ok
@@ -696,7 +716,7 @@ def verify(state=None):
         s2, loc, _ = live(f"https://{CAPE}/post/{slug}") if moved else ("", "", "")
         row = [slug, slug in swfl, slug in cape, s1, canon.rstrip("/") == new, s2, (loc.rstrip("/") == new) if moved else ""]
         lines.append(",".join(map(str, row)))
-        if not (row[1] and not row[2] and s1 == 200 and row[4] and (not moved or (s2 in (301, 308) and row[6]))):
+        if not (row[1] and not row[2] and s1 == 200 and row[4] and (not moved or (s2 in REDIRECT_CODES and row[6]))):
             bad.append(f"{slug}: {row[1:]}")
     RESULTS.write_text("\n".join(lines) + "\n", encoding="utf-8")
     say(f"Verified {len(lines) - 1} addresses: {len(lines) - 1 - len(bad)} right (details in {RESULTS.name})")
