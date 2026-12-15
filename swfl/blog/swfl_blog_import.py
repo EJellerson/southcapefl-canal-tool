@@ -139,12 +139,37 @@ def tag_list(tags):
     return out
 
 
-def post_by_id(post_id):
-    body = call("GET", f"/blogs/posts/post/{post_id}", "reading a post", version="2023-02-21")
+def post_by_id(post_id, missing_ok=False):
+    """A post with its text. GHL's single-post read finds published posts only: for a draft it answers 404
+    ("Blog not found for id", seen Dec 15)."""
+    body = call("GET", f"/blogs/posts/post/{post_id}", "reading a post", version="2023-02-21",
+                ok=(200, 201, 404) if missing_ok else (200, 201))
     post = body.get("blogPost") or body.get("data") or body
     if not isinstance(post, dict) or not post.get("rawHTML"):
+        if missing_ok:
+            return None
         raise SystemExit(f"Stopped: GHL returned post {post_id} without its text")
     return post
+
+
+def find_post(blog_id, post_id):
+    """A post's current status and slug, from its blog's post lists, which show drafts too. {} if GHL lists it
+    under neither status (or won't list a status)."""
+    for status in ("PUBLISHED", "DRAFT"):
+        offset = 0
+        while True:
+            page = call("GET", "/blogs/posts/all", "reading a blog's posts", ok=(200, 201, 400, 404, 422),
+                        params={"blogId": blog_id, "status": status, "limit": 50, "offset": offset})
+            rows = page.get("blogs") or page.get("blogPosts") or page.get("data") or []
+            if not isinstance(rows, list):
+                break
+            for r in rows:
+                if str(r.get("_id") or r.get("id")) == str(post_id):
+                    return dict(r, status=r.get("status") or status)
+            if len(rows) < 50:
+                break
+            offset += len(rows)
+    return {}
 
 
 def category_id(label):
@@ -491,9 +516,9 @@ def create_post(payload, state, part, key):
 
 
 def put_post(post_id, body, what):
-    """Updates a post, then reads it back: GHL can accept an update without applying all of it."""
+    """Updates a post, then reads back its status and slug: GHL can accept an update without applying all of it."""
     call("PUT", f"/blogs/posts/{post_id}", what, body=body)
-    return post_by_id(post_id)
+    return find_post(body["blogId"], post_id)
 
 
 def status_of(post):
@@ -503,8 +528,8 @@ def status_of(post):
 def source(slug, st):
     """The southcapeflorida.com post as it was: read fresh while that copy is untouched, else from the backup."""
     if not st.get("drafted"):
-        src = post_by_id(st["cape_id"])
-        if src.get("urlSlug") == slug and status_of(src) == "PUBLISHED":
+        src = post_by_id(st["cape_id"], missing_ok=True)  # None once it's a draft
+        if src and src.get("urlSlug") == slug and status_of(src) == "PUBLISHED":
             backup({slug: src})
             return src
     return json.loads(BACKUP_FILE.read_text(encoding="utf-8"))[slug]
@@ -565,12 +590,18 @@ def move(slug, cape_ids, cat, rows, state):
     if not st.get("drafted"):
         spare = f"moved-{st['cape_id'].lower()}"
         back = put_post(st["cape_id"], draft_payload(src, spare), f"setting the {CAPE} copy of /post/{slug} to draft")
-        if status_of(back) != "DRAFT" or back.get("urlSlug") != spare:
-            put_back(slug, st, src, rows, state, f"GHL didn't apply the draft (the copy is {status_of(back)} at "
-                                                 f"/post/{back.get('urlSlug')})")
+        if back:
+            freed = status_of(back) == "DRAFT" and back.get("urlSlug") == spare
+            seen = f"read back: {status_of(back)} at /post/{back.get('urlSlug')}"
+        else:
+            # not in the blog's lists: no longer published, and GHL counts the address as free
+            freed = post_by_id(st["cape_id"], missing_ok=True) is None and slug_used_in_location(slug) is False
+            seen = "the address reads as free" if freed else "the copy reads as unchanged"
+        if not freed:
+            put_back(slug, st, src, rows, state, f"GHL didn't apply the draft ({seen})")
         st.update({"drafted": True, "cape_slug_now": spare})
         save_state(state)
-        say(f"  2. set the {CAPE} copy to draft as /post/{spare}, freeing the address")
+        say(f"  2. set the {CAPE} copy to draft as /post/{spare}, freeing the address ({seen})")
 
     # 3. the post at the same address on solinesellsswfl.com
     if not st.get("id") or st.get("slug") != slug or not st.get("published"):
