@@ -166,17 +166,24 @@ def category_id(label):
     raise SystemExit(f"Stopped: no category {label!r} in GHL")
 
 
+SLUG_NOTE = []
+
+
 def slug_free_in_blog(blog_id, slug):
     try:
         data = call("POST", "/blogs/posts/check-url-slug", "checking a slug", soft=True,
                     body={"locationId": GHL_LOCATION_ID, "blogId": blog_id, "urlSlug": slug})
-    except (NoAccess, SystemExit):
+    except (NoAccess, SystemExit) as e:
+        if not SLUG_NOTE:
+            SLUG_NOTE.append(str(e)[:240])
         return None
     for k in ("available", "isAvailable"):
         if isinstance(data.get(k), bool):
             return data[k]
     if isinstance(data.get("exists"), bool):
         return not data["exists"]
+    if not SLUG_NOTE:
+        SLUG_NOTE.append(f"answer with keys {sorted(data)}")
     return None
 
 
@@ -191,25 +198,53 @@ def slug_used_in_location(slug):
 # ---------- redirects ----------
 
 def all_redirects():
-    rows, offset = [], 0
-    while True:
+    """Every URL redirect in the sub-account, read 20 at a time (GHL's limit). Stops on an answer it doesn't
+    recognize: a list misread as empty would leave the old redirects in place and send moved posts in a loop."""
+    rows, offset, total = [], 0, None
+    for _ in range(100):
         page = call("GET", "/funnels/lookup/redirect/list", "reading the URL redirects", soft=True,
-                    params={"limit": 100, "offset": offset})
-        data = page.get("data") or {}
-        chunk = data.get("data") if isinstance(data, dict) else data
-        chunk = chunk or []
+                    params={"limit": 20, "offset": offset})
+        data = page.get("data")
+        if isinstance(data, dict) and isinstance(data.get("data"), list):
+            chunk, total = data["data"], data.get("count", total)
+        elif isinstance(data, list):
+            chunk, total = data, page.get("count", page.get("total", total))
+        else:
+            inner = f" / data: {sorted(data)}" if isinstance(data, dict) else ""
+            raise SystemExit(f"Stopped: GHL listed the URL redirects in a shape this script doesn't know "
+                             f"(keys: {sorted(page)}{inner})")
+        if chunk and not all(isinstance(r, dict) and r.get("domain") and r.get("path") for r in chunk):
+            raise SystemExit(f"Stopped: a URL redirect came back without a domain or path (fields: {sorted(chunk[0])})")
         rows += chunk
-        if len(chunk) < 100:
-            break
         offset += len(chunk)
+        if len(chunk) < 20 or (isinstance(total, int) and offset >= total):
+            break
+    else:
+        raise SystemExit("Stopped: more than 2,000 URL redirects listed; check the list in GHL")
+    if isinstance(total, int) and total != len(rows):
+        raise SystemExit(f"Stopped: GHL says there are {total} URL redirects but listed {len(rows)}")
     return rows
+
+
+def bare(domain):
+    return (domain or "").lower().removeprefix("https://").removeprefix("http://").strip("/").removeprefix("www.")
+
+
+def norm_path(path):
+    return "/" + (path or "").split("?")[0].strip("/").lower()
+
+
+def stored_domain(rows, domain):
+    """The domain spelled the way GHL already stores it for this site (with or without www.), for new redirects."""
+    for r in rows or []:
+        if bare(r.get("domain")) == domain:
+            return r["domain"]
+    return domain
 
 
 def redirect_for(rows, domain, path):
     for r in rows:
-        d = (r.get("domain") or "").lower().removeprefix("https://").removeprefix("http://").strip("/")
-        p = r.get("path") or r.get("pathLowercase") or ""
-        if d == domain and p.rstrip("/").lower() == path.lower():
+        if bare(r.get("domain")) == domain and norm_path(r.get("path") or r.get("pathLowercase")) == norm_path(path):
             return r
     return None
 
@@ -218,9 +253,10 @@ def delete_redirect(rid):
     call("DELETE", f"/funnels/lookup/redirect/{rid}", "deleting a URL redirect", soft=True)
 
 
-def create_redirect(domain, path, target):
+def create_redirect(domain, path, target, rows=None):
     body = call("POST", "/funnels/lookup/redirect", "adding a URL redirect", soft=True,
-                body={"locationId": GHL_LOCATION_ID, "domain": domain, "path": path, "target": target, "action": "url"})
+                body={"locationId": GHL_LOCATION_ID, "domain": stored_domain(rows, domain), "path": path,
+                      "target": target, "action": "url"})
     data = body.get("data") or body
     return str(data.get("id") or data.get("_id") or ""), data.get("type")
 
@@ -357,6 +393,8 @@ def check():
         f"{loc_used} in use somewhere in the sub-account (the {CAPE} copies)")
     for s in clash:
         say(f"  taken: {s}")
+    if unsure and SLUG_NOTE:
+        say(f"  the per-blog check gave no yes or no ({SLUG_NOTE[0]}); Newton_ADS treats that as free too")
 
     try:
         rows = all_redirects()
@@ -365,6 +403,14 @@ def check():
         rows = None
     if rows is not None:
         REDIRECTS_FILE.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        doms = {}
+        for r in rows:
+            doms[r.get("domain")] = doms.get(r.get("domain"), 0) + 1
+        say("Redirects by domain: " + ", ".join(f"{d} x{n}" for d, n in sorted(doms.items(), key=lambda x: -x[1])))
+        ex = next((r for r in rows if bare(r.get("domain")) == SW and "/post/" in norm_path(r.get("path"))), None)
+        if ex:
+            say(f"  one as GHL stores it: domain {ex.get('domain')!r}, path {ex.get('path')!r}, "
+                f"target {ex.get('target')!r}, action {ex.get('action')!r}, type {ex.get('type')!r}")
         have_sw = [s for s in PLAN["moves"] if redirect_for(rows, SW, f"/post/{s}")]
         have_cape = [s for s in PLAN["moves"] if redirect_for(rows, CAPE, f"/post/{s}")]
         types = {(redirect_for(rows, SW, f"/post/{s}") or {}).get("type") for s in have_sw}
@@ -490,7 +536,7 @@ def move(slug, cape_ids, cat, rows, state):
         if r:
             st["cape_redirect"] = str(r.get("id") or r.get("_id"))
         else:
-            rid, kind = create_redirect(CAPE, f"/post/{slug}", f"https://{SW}/post/{slug}")
+            rid, kind = create_redirect(CAPE, f"/post/{slug}", f"https://{SW}/post/{slug}", rows)
             st["cape_redirect"] = rid
             st["cape_redirect_type"] = kind
             say(f"  3. added the redirect {CAPE}/post/... -> {SW} ({kind or 'type not given'})")
@@ -529,6 +575,10 @@ def go(only=None):
     slugs = [only] if only else PLAN["moves"]
     if only and only not in PLAN["moves"]:
         raise SystemExit(f"Stopped: {only} is not one of the moves in import_plan.json")
+    if rows is not None and not any(redirect_for(rows, SW, f"/post/{s}") or state["moves"].get(s, {}).get("sw_redirect_gone")
+                                    for s in PLAN["moves"]):
+        raise SystemExit(f"Stopped: the redirect list holds none of the {SW}/post/... redirects the moves replace; "
+                         "run --check and show Claude the log")
     for i, slug in enumerate(slugs, 1):
         say(f"[{i}/{len(slugs)}] /post/{slug}")
         try:
