@@ -275,7 +275,7 @@
       });
     }
 
-    /* "Which coast fits you?": the areas with the most picked tags light up */
+    /* "Which area fits you?": the areas with the most picked tags light up */
     var match = d.getElementById('sw-match');
     if (match) {
       var chips = match.querySelectorAll('.sw-chip'), cards = match.querySelectorAll('.sw-area');
