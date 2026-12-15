@@ -7,7 +7,7 @@ every file from `https://ejellerson.github.io/southcapefl-canal-tool/`.
 |---|---|
 | `index.html`, `data.json`, `pipeline/` | The Cape Coral canal map: boat time to open water for about 38,000 waterfront homes |
 | `site/` | southcapeflorida.com: page bodies, `cl.css`, `cl.js`, blog shell, images and videos |
-| `swfl/` | solinesellsswfl.com: page bodies, `sw.css`, `sw.js`, blog shell, and the Southwest Florida boat-time map (`swfl/tool/`) |
+| `swfl/` | solinesellsswfl.com: page bodies, `sw.css`, `sw.js`, blog shell, English blog guides and covers (`swfl/blog/`), and the Southwest Florida boat-time map (`swfl/tool/`) |
 | `fr/` | swflimmobilier.com, the French version of solinesellsswfl.com: pages, `fr.js`, the French map, self-hosted fonts and the French blog posts |
 
 ## How the sites use these files
@@ -19,7 +19,10 @@ every file from `https://ejellerson.github.io/southcapefl-canal-tool/`.
 - Generated files: `swfl/build_pages.py` writes the solinesellsswfl.com subpages and blog shell from `swfl/home.html`.
   `fr/build_fr.py` builds the French site from the English sources through translation tables, and stops when an
   English string goes missing rather than leaving English on a French page. `fr/blog/build_blog.py` checks and
-  packages the French blog posts.
+  packages the French blog posts, and `swfl/blog/build_blog.py` does the same for the English guides.
+- `swfl/blog/swfl_blog_import.py` moves the regional posts from the southcapeflorida.com blog to solinesellsswfl.com
+  through the GHL API, swaps their redirects and publishes the new guides. It runs on the account owner's computer,
+  which holds the account IDs and key, and `--check` only reads.
 - The forms are plain HTML forms. GHL's external tracking script (in each website's body tracking code) records them,
   and names each form by its `id`.
 - Setup notes for the GHL account (workflows, IDs, domains, tests) are kept outside this repo.
