@@ -5,6 +5,9 @@
 Writes, for each listing whose page is on solinesellsswfl.com ("home": "swfl"):
   swfl/listing-<slug>.html   its page at solinesellsswfl.com/<slug>
   fr/listing-<slug>.html     its French twin at swflimmobilier.com/<slug>
+for each Cape Coral listing ("home": "cape"), whose English page is hand-built on southcapeflorida.com:
+  fr/listing-<slug>.html     its French page at swflimmobilier.com/<slug>, made from site/listing-<slug>.html (see
+                             cape_spec below: every English string on it must have a French version)
 and rewrites the cards between the "listings:start" and "listings:end" marks in:
   swfl/home.html                       Homes I'm representing: every listing
   fr/home.src.html and fr/home.html    Les biens que je représente: every listing (fr/build_fr.py doesn't run for now)
@@ -12,8 +15,8 @@ and rewrites the cards between the "listings:start" and "listings:end" marks in:
 
 Each page body goes into one full-width Custom Code element in GHL, like the site's other pages (keep the
 fonts-and-styles block first). The boat-route numbers come from listings/routes/<key>.json (route_map.py), so the
-page agrees with the boat-time map. Each page pair also needs its hreflang pair in swfl/sw.js and fr/fr.js; the build
-stops if one is missing.
+page agrees with the boat-time map. Each page pair also needs its hreflang pair in swfl/sw.js and fr/fr.js (a Cape
+Coral pair: in fr/fr.js and site/cl.js); the build stops if one is missing.
 """
 import json
 import os
@@ -81,9 +84,9 @@ def route_of(lst):
 
 
 def page_url(lst, lang):
-    if lst["home"] == "cape":
-        return f"{CAPE_SITE}/{lst['slug']}"
-    return f"{EN_SITE if lang == 'en' else FR_SITE}/{lst['slug']}"
+    if lang == "fr":
+        return f"{FR_SITE}/{lst['slug']}"                                 # every listing has its French page
+    return f"{CAPE_SITE if lst['home'] == 'cape' else EN_SITE}/{lst['slug']}"
 
 
 # ---------- cards ----------
@@ -92,10 +95,11 @@ def sw_card(lst, lang, pad=12):
     """A card in the regional sites' style (swfl/sw.css .sw-card), on the English (en) or French (fr) site."""
     c = lst["card"]
     t = c[lang]
-    url = "/" + lst["slug"] if lst["home"] == "swfl" else page_url(lst, lang)     # a regional page is on the same site
-    hreflang = ' hreflang="en"' if (lang == "fr" and lst["home"] == "cape") else ""
+    # on the French site every card opens its French page; on the English one a Cape Coral listing's card opens its
+    # page on southcapeflorida.com
+    url = "/" + lst["slug"] if (lang == "fr" or lst["home"] == "swfl") else page_url(lst, lang)
     i = " " * pad
-    return (f'{i}<a class="sw-card" href="{url}"{hreflang}>\n'
+    return (f'{i}<a class="sw-card" href="{url}">\n'
             f'{i}  <img src="{ASSETS}{c["img"]}" alt="{escape(t["alt"], False)}" width="{c["w"]}" height="{c["h"]}" loading="lazy">\n'
             f'{i}  <div><h3>{t["title"]}</h3><p class="sw-price">{money(lst["price"], lang)}</p>'
             f'<p class="sw-small">{lst["address"]}, {lst["city"]}. {t["line"]}</p></div>\n'
@@ -215,55 +219,170 @@ def route_text(s, route, lang):
     return re.sub(r"\{(\w+)\}", lambda m: vals[m.group(1)], s)
 
 
-def page(lst, lang):
+# ---------- French pages of the Cape Coral listings ----------
+# A Cape Coral listing's English page is hand-built on southcapeflorida.com. Its French page is made from that page:
+# its photos, chips, description, facts, map and route figures, each English string put into French by the
+# listing's own "tr" in listings.py (fr_page), then by CAPE_FR below. Numbers, years and codes (R1-W) stay as they
+# are. An English string with no French version stops the build, so an edit to an English page can't leave English
+# on its French page.
+
+CAPE_FR = {
+    # headings and lines every Cape Coral page has
+    "About this home": "Le bien", "About this lot": "Le terrain",
+    "Soline shows homes by land or by water, in English or French.":
+        "Soline fait visiter la maison par la route ou par l’eau, en français ou en anglais.",
+    "Soline shows lots by land or by water, in English or French.":
+        "Soline fait visiter le terrain par la route ou par l’eau, en français ou en anglais.",
+    "Listed by Soline Jellerson, REALTOR®, Premiere Plus Realty Co. Information deemed reliable but not guaranteed.":
+        "Bien présenté par Soline Jellerson, REALTOR®, Premiere Plus Realty Co. Informations jugées fiables, mais non garanties.",
+    "The ride out": "La sortie en bateau", "Getting on the water": "Pour aller sur l’eau",
+    "Getting to the Gulf": "Pour rejoindre le golfe", "Directions to the ramp": "Itinéraire jusqu’à la rampe",
+    "Boat time is an estimate at a steady canal pace. Clearances are City figures at mean high water and shrink at high tide.":
+        ("Le temps en bateau est une estimation à allure régulière dans les canaux. Les tirants d’air sont ceux de la "
+         "Ville à marée haute moyenne, et diminuent lors des plus hautes marées."),
+    "Drive time from Google Maps in typical traffic. Trailer parking is paid with the Passport Parking app; the $75 annual decal (plus tax) is for Cape Coral residents.":
+        ("Temps de trajet selon Google Maps, en circulation habituelle. Le stationnement de la remorque se paie avec "
+         "l’application Passport Parking&nbsp;; la vignette annuelle à 75&nbsp;$ (plus taxes) est réservée aux "
+         "résidents de Cape Coral."),
+    # facts
+    "Price": "Prix", "Bedrooms": "Chambres", "Bathrooms": "Salles de bains", "Living area": "Surface habitable",
+    "Total area": "Surface totale", "Lot": "Terrain", "Lot size": "Terrain", "Lots": "Lots",
+    "Year built": "Année de construction", "Water access": "Accès à l’eau", "Canal width": "Largeur du canal",
+    "Dock": "Ponton", "Seawall": "Mur de quai", "Roof": "Toiture", "Impact sliders": "Baies vitrées anti-ouragan",
+    "A/C": "Climatisation", "Flood zone": "Zone inondable", "Water frontage": "Façade sur l’eau",
+    "Exposure": "Exposition", "Rear exposure": "Exposition à l’arrière", "East": "Est", "North": "Nord",
+    "Zoning": "Zonage", "Utilities": "Réseaux", "Utility project": "Raccordement prévu",
+    "Annual taxes": "Taxe foncière annuelle", "Water": "Eau", "Nearest Gulf ramp": "Rampe la plus proche vers le golfe",
+    "Also connected": "Aussi raccordé", "Gulf access": "Accès au golfe", "MLS#": "MLS n°",
+    "80 × 125 ft, 0.23 acre": "24&nbsp;×&nbsp;38&nbsp;m, 929&nbsp;m²",
+    # the route: figures, map tags and legend
+    "Boat time": "Temps en bateau", "Canal distance": "Distance par les canaux", "Open water": "Eaux libres",
+    "Bridge": "Pont", "Bridges": "Ponts", "None": "Aucun", "Lowest clearance": "Tirant d’air le plus bas",
+    "Nearest Gulf-access ramp": "Rampe la plus proche avec accès au golfe", "Drive": "En voiture",
+    "From the ramp": "Depuis la rampe", "Boat time from the ramp": "En bateau depuis la rampe",
+    "Trailer parking": "Stationnement de la remorque", "$15 a day or $75 a year": "15&nbsp;$ par jour ou 75&nbsp;$ par an",
+    "River": "Rivière", "Caloosahatchee River": "Rivière Caloosahatchee", "Matlacha Pass": "Matlacha Pass",
+    "Horton Park ramp": "Rampe de Horton Park", "Boat": "En bateau", "Public ramp": "Rampe publique",
+    "Fresh water": "Eau douce",
+}
+
+
+def tr_fr(s, lst, used):
+    """The French of an English string from a Cape Coral listing's page."""
+    t = lst["fr_page"]["tr"]
+    if s in t:
+        used.add(s)
+        return t[s]
+    if s in CAPE_FR:
+        return CAPE_FR[s]
+    if s == money(lst["price"], "en"):
+        return money(lst["price"], "fr")
+    m = re.fullmatch(r"Photo (\d+) of (.+)", s)
+    if m and m.group(2) == lst["address"]:
+        return f"Photo {m.group(1)} du {lst['address']}"
+    if re.fullmatch(r"[0-9A-Z][0-9A-Z\-]*", s):        # numbers, years and codes: 3, 1965, R1-W
+        return s
+    raise SystemExit(f"{lst['slug']}: no French for {s!r}. Add it to the listing's fr_page tr in listings.py "
+                     f"(or, if every page has it, to CAPE_FR here).")
+
+
+def one(pattern, text, what, flags=re.S):
+    m = re.search(pattern, text, flags)
+    assert m, f"not found on the English page: {what}"
+    return m
+
+
+def cape_spec(lst):
+    """The parts of a Cape Coral listing's French page, from its English page on southcapeflorida.com."""
+    src, used = read("site", f"listing-{lst['slug']}.html"), set()
+    tr = lambda s: tr_fr(s.strip(), lst, used)                                    # noqa: E731
+    place, price = f'{lst["address"]}, {lst["city"]}, FL {lst["zip"]}', money(lst["price"], "en")
+    for what in (place, price, f'{lst["status"]["en"]}, MLS# {lst["mls"]}'):     # listings.py must agree with the page
+        assert f">{what}</p>" in src, f"{lst['slug']}: the English page doesn't say {what!r}"
+
+    track = one(r'<div class="cl-gal-track"[^>]*>(.*?)</div>', src, "the photo gallery").group(1)
+    photos = [(u, tr(alt), int(w), int(h))
+              for u, alt, w, h in re.findall(r'<img src="([^"]+)" alt="([^"]*)" width="(\d+)" height="(\d+)"', track)]
+    chips_ul = one(r'<ul class="cl-chips">(.*?)</ul>', src, "the chips").group(1)
+    chips = "".join("<li>" + svg.replace('width="16" height="16"', 'width="18" height="18"') + tr(t) + "</li>"
+                    for svg, t in re.findall(r'<li class="cl-chip">(<svg.*?</svg>)(.*?)</li>', chips_ul, re.S))
+    about_h, intro = one(r'<h2[^>]*>(About this (?:home|lot))</h2>\s*<p[^>]*>(.*?)</p>', src, "About").groups()
+    dl = one(r'<dl class="cl-facts">(.*?)</dl>', src, "the facts").group(1)
+    facts = "".join(f'<div><dt>{tr(k)}</dt><dd>{tr(v)}</dd></div>' for k, v in re.findall(r'<dt>(.*?)</dt><dd>(.*?)</dd>', dl))
+    fine = one(r'</dl>\s*<p[^>]*>(.*?)</p>', src, "the fine print").group(1)
+    show_p = one(r'<h2 id="cl-show-h"[^>]*>.*?</h2>\s*<p[^>]*>(.*?)</p>', src, "the showing form's line").group(1)
+    spec = {"h1": tr(one(r"<h1[^>]*>(.*?)</h1>", src, "the title").group(1)), "photos": photos, "chips": chips,
+            "about": tr(about_h), "intro": tr(intro), "body": "", "facts": facts, "fine": tr(fine),
+            "show_p": tr(show_p), "ride": cape_ride(src, tr), "plan": ""}
+    unused = set(lst["fr_page"]["tr"]) - used
+    if unused:
+        print(f"{lst['slug']}: not on the English page any more (stale French in listings.py?): {sorted(unused)}")
+    return spec
+
+
+def cape_ride(src, tr):
+    """The route section of a Cape Coral listing's French page: the English page's map, tags and figures, in French."""
+    sec = src[src.index('aria-labelledby="cl-ride-h"'):src.index('aria-labelledby="cl-more-h"')]
+    inner = one(r'<div class="cl-map-in">(.*?)</div>\s*</div>', sec, "the route map").group(1)
+    W, H = one(r'<svg viewBox="0 0 (\d+) (\d+)"', inner, "the map's size").groups()
+    inner = re.sub(r'(<img src="[^"]*" alt=")([^"]*)(" width="\d+" height="\d+")',
+                   lambda m: m.group(1) + tr(m.group(2)) + m.group(3) + ' loading="lazy"', inner)
+    inner = (inner.replace('class="cl-draw"', 'class="sw-draw"')
+             .replace('class="cl-pin cl-pin-ramp"', 'class="sw-pin sw-pin-ramp"').replace('class="cl-pin"', 'class="sw-pin"'))
+    inner = re.sub(r'<span class="cl-tag"([^>]*)>(.*?)</span>',
+                   lambda m: f'<span class="sw-tag"{m.group(1)}>{tr(m.group(2))}</span>', inner)
+    assert "cl-" not in inner, "a class of the Cape site is left in the map"
+    inner = "".join(f"            {ln.strip()}\n" for ln in inner.strip().splitlines())
+    legend = ""
+    lg = re.search(r'<div class="cl-legend" aria-hidden="true">(.*?)</div>', sec, re.S)
+    if lg:
+        x = lg.group(1).replace('class="cl-pin cl-pin-ramp"', 'class="sw-pin sw-pin-ramp"')
+        x = re.sub(r'(</svg>|</span>)([^<]+)(</span>)', lambda m: m.group(1) + tr(m.group(2)) + m.group(3), x)
+        assert "cl-" not in x, "a class of the Cape site is left in the map's legend"
+        legend = f'          <div class="sw-legend" aria-hidden="true">{x}</div>\n'
+    rows = "".join(f'<div><span>{tr(a)}</span><span>{tr(b)}</span></div>'
+                   for a, b in re.findall(r'<div class="cl-stat-row"><span>(.*?)</span><span>(.*?)</span></div>', sec))
+    # Directions to a ramp (Google Maps) carry over; the button to southcapeflorida.com's boat-time map stays on the
+    # English page, since the French map doesn't cover Cape Coral.
+    btn = "".join(f'          <a class="sw-btn" href="{href}" target="_blank" rel="noopener" style="margin-top: 28px">{tr(t)}</a>\n'
+                  for href, t in re.findall(r'<a class="cl-btn" href="([^"]*)"[^>]*>(.*?)</a>', sec) if href.startswith("https://"))
+    h2 = tr(one(r'<h2 id="cl-ride-h"[^>]*>(.*?)</h2>', sec, "the route heading").group(1))
+    lead = tr(one(r'<p class="cl-lead"[^>]*>(.*?)</p>', sec, "the route line").group(1))
+    note = tr(one(r'<p style="margin-top: 16px; font-size: 14px[^>]*>(.*?)</p>', sec, "the route note").group(1))
+    return (
+        f'    <section class="sw-sec sw-paper" aria-labelledby="{PRE}ride">\n'
+        f'      <div class="sw-wrap sw-lroute">\n'
+        f'        <div>\n'
+        f'          <div class="sw-lmap" style="aspect-ratio: {W} / {H}">\n'
+        f'{inner}'
+        f'          </div>\n'
+        f'{legend}'
+        f'        </div>\n'
+        f'        <div>\n'
+        f'          <h2 id="{PRE}ride" class="sw-h2">{h2}</h2>\n'
+        f'          <p class="sw-lead" style="margin-top: 18px">{lead}</p>\n'
+        f'          <div class="sw-lstats">{rows}</div>\n'
+        f'          <p class="sw-note">{note}</p>\n'
+        f'{btn}'
+        f'        </div>\n'
+        f'      </div>\n'
+        f'    </section>\n')
+
+
+PRE = "sw-l"                                       # ids on a listing page
+
+
+def regional_spec(lst, lang):
+    """The parts of a regional listing's page, from listings.py and its route (routes/<key>.json)."""
     T, P, route = TEXT[lang], lst[lang], route_of(lst)
     key, addr = lst["key"], lst["address"]
     base = f"{ASSETS}swfl/assets/listings/{key}"
-    twin = page_url(lst, "fr" if lang == "en" else "en")
-    if lang == "en":
-        header = bp.HEADER.replace('href="https://swflimmobilier.com/" lang="fr"', f'href="{twin}" lang="fr"')
-        styles, footer, wrap = bp.STYLES, bp.FOOTER, '<div class="sw">'
-    else:
-        header = FR_HEADER.replace('href="https://solinesellsswfl.com/" lang="en"', f'href="{twin}" lang="en"')
-        styles, footer, wrap = FR_STYLES, FR_FOOTER, '<div class="sw sw-fr" lang="fr">'
-    pre = "sw-l"                                   # ids on this page
-
-    photos = []
-    for i, (n, alt_en, alt_fr) in enumerate(lst["photos"], 1):
-        alt = alt_en if lang == "en" else alt_fr
-        lazy = "" if i <= 2 else ' loading="lazy"'
-        prio = ' fetchpriority="high"' if i == 1 else ""
-        photos.append(f'<img src="{base}-{i:02d}.webp" alt="{escape(alt, False)}" width="1600" height="1066"{lazy}{prio}>')
-    gallery = (
-        f'      <div class="sw-gal" data-gal>\n'
-        f'        <div class="sw-gal-track" tabindex="0" role="region" aria-label="{T["gal"].format(addr=addr)}">{"".join(photos)}</div>\n'
-        f'        <button type="button" class="sw-gal-btn sw-gal-prev" aria-label="{T["prev"]}">{ARROW_L}</button>\n'
-        f'        <button type="button" class="sw-gal-btn sw-gal-next" aria-label="{T["next"]}">{ARROW_R}</button>\n'
-        f'      </div>\n'
-        f'      <div class="sw-wrap sw-gal-foot"><p>{len(photos)} {T["photos"]}</p>'
-        + (f'<a class="sw-tlink" href="#{pre}plan">{T["plan_link"]} {small(ARROW_R, 18)}</a>' if lst.get("floorplan") else "")
-        + '</div>\n')
-
+    pre = PRE
+    photos = [(f"{base}-{i:02d}.webp", alt_en if lang == "en" else alt_fr, 1600, 1066)
+              for i, (n, alt_en, alt_fr) in enumerate(lst["photos"], 1)]
     chips = "".join(f'<li>{small(ICONS[k], 18)}{fill(t, lst, route, lang)}</li>' for k, t in P["chips"])
     body = "".join(f'\n          <h3>{h}</h3>\n          <p>{p}</p>' for h, p in P["sections"])
     facts = "".join(f'<div><dt>{k}</dt><dd>{fill(v, lst, route, lang)}</dd></div>' for k, v in P["facts"])
-    status = f'{lst["status"][lang]}, MLS{"#" if lang == "en" else NB + "n°"} {lst["mls"]}'
-    place = f'{addr}, {lst["city"]}, FL {lst["zip"]}'
-
-    form = (
-        f'          <form class="sw-form sw-lead" id="{T["form_id"]}" name="{T["form_name"]}">\n'
-        f'            <div class="sw-fields sw-form">\n'
-        f'              <input type="hidden" name="listing" value="{addr}, {lst["city"]}">\n'
-        f'              <div><label class="sw-label" for="{pre}n">{T["name"]}</label><input id="{pre}n" name="name" class="sw-input" type="text" autocomplete="name" required></div>\n'
-        f'              <div><label class="sw-label" for="{pre}e">{T["email"]}</label><input id="{pre}e" name="email" class="sw-input" type="email" autocomplete="email" required></div>\n'
-        f'              <div><label class="sw-label" for="{pre}p">{T["phone"]}</label><input id="{pre}p" name="phone" class="sw-input" type="tel" autocomplete="tel"></div>\n'
-        f'              <div><label class="sw-label" for="{pre}m">{T["message"]}</label><textarea id="{pre}m" name="message" class="sw-input">{T["msg"].format(addr=addr)}</textarea></div>\n'
-        f'              <label class="sw-check"><input type="checkbox" name="sms_consent" value="yes"><span>{T["sms"]}</span></label>\n'
-        f'              <button type="submit" class="sw-btn">{T["send"]}</button>\n'
-        f'            </div>\n'
-        f'            <p class="sw-ok" role="status">{T["ok"]}</p>\n'
-        f'          </form>\n')
-
     ride = ""
     if route:
         W, H = route["viewbox"]
@@ -306,9 +425,57 @@ def page(lst, lang):
             f'      </div>\n'
             f'    </section>\n')
 
+    return {"h1": P["h1"], "photos": photos, "chips": chips, "about": T["about"], "intro": P["intro"], "body": body,
+            "facts": facts, "fine": P["fine"], "show_p": T["show_p"], "ride": ride, "plan": plan}
+
+
+def page(lst, lang):
+    T, addr = TEXT[lang], lst["address"]
+    S = cape_spec(lst) if lst["home"] == "cape" else regional_spec(lst, lang)
+    twin = page_url(lst, "fr" if lang == "en" else "en")
+    if lang == "en":
+        header = bp.HEADER.replace('href="https://swflimmobilier.com/" lang="fr"', f'href="{twin}" lang="fr"')
+        styles, footer, wrap = bp.STYLES, bp.FOOTER, '<div class="sw">'
+    else:
+        header = FR_HEADER.replace('href="https://solinesellsswfl.com/" lang="en"', f'href="{twin}" lang="en"')
+        styles, footer, wrap = FR_STYLES, FR_FOOTER, '<div class="sw sw-fr" lang="fr">'
+    pre = PRE
+
+    photos = []
+    for i, (src, alt, w, h) in enumerate(S["photos"], 1):
+        lazy = "" if i <= 2 else ' loading="lazy"'
+        prio = ' fetchpriority="high"' if i == 1 else ""
+        photos.append(f'<img src="{src}" alt="{escape(alt, False)}" width="{w}" height="{h}"{lazy}{prio}>')
+    gallery = (
+        f'      <div class="sw-gal" data-gal>\n'
+        f'        <div class="sw-gal-track" tabindex="0" role="region" aria-label="{T["gal"].format(addr=addr)}">{"".join(photos)}</div>\n'
+        f'        <button type="button" class="sw-gal-btn sw-gal-prev" aria-label="{T["prev"]}">{ARROW_L}</button>\n'
+        f'        <button type="button" class="sw-gal-btn sw-gal-next" aria-label="{T["next"]}">{ARROW_R}</button>\n'
+        f'      </div>\n'
+        f'      <div class="sw-wrap sw-gal-foot"><p>{len(photos)} {T["photos"]}</p>'
+        + (f'<a class="sw-tlink" href="#{pre}plan">{T["plan_link"]} {small(ARROW_R, 18)}</a>' if S["plan"] else "")
+        + '</div>\n')
+
+    status = f'{lst["status"][lang]}, MLS{"#" if lang == "en" else NB + "n°"} {lst["mls"]}'
+    place = f'{addr}, {lst["city"]}, FL {lst["zip"]}'
+
+    form = (
+        f'          <form class="sw-form sw-lead" id="{T["form_id"]}" name="{T["form_name"]}">\n'
+        f'            <div class="sw-fields sw-form">\n'
+        f'              <input type="hidden" name="listing" value="{addr}, {lst["city"]}">\n'
+        f'              <div><label class="sw-label" for="{pre}n">{T["name"]}</label><input id="{pre}n" name="name" class="sw-input" type="text" autocomplete="name" required></div>\n'
+        f'              <div><label class="sw-label" for="{pre}e">{T["email"]}</label><input id="{pre}e" name="email" class="sw-input" type="email" autocomplete="email" required></div>\n'
+        f'              <div><label class="sw-label" for="{pre}p">{T["phone"]}</label><input id="{pre}p" name="phone" class="sw-input" type="tel" autocomplete="tel"></div>\n'
+        f'              <div><label class="sw-label" for="{pre}m">{T["message"]}</label><textarea id="{pre}m" name="message" class="sw-input">{T["msg"].format(addr=addr)}</textarea></div>\n'
+        f'              <label class="sw-check"><input type="checkbox" name="sms_consent" value="yes"><span>{T["sms"]}</span></label>\n'
+        f'              <button type="submit" class="sw-btn">{T["send"]}</button>\n'
+        f'            </div>\n'
+        f'            <p class="sw-ok" role="status">{T["ok"]}</p>\n'
+        f'          </form>\n')
+
     others = [x for x in LISTINGS if x is not lst]
-    more = (
-        f'    <section class="sw-sec sw-paper" aria-labelledby="{pre}more">\n'
+    more = (                                       # its background alternates with the route's (and the plan's)
+        f'    <section class="sw-sec{" sw-paper" if S["plan"] else ""}" aria-labelledby="{pre}more">\n'
         f'      <div class="sw-wrap">\n'
         f'        <h2 id="{pre}more" class="sw-h2">{T["more_h"]}</h2>\n'
         f'        <p class="sw-lead" style="margin-top: 16px">{T["more_p"]}</p>\n'
@@ -320,7 +487,7 @@ def page(lst, lang):
         f'      <div class="sw-wrap">\n'
         f'        <a class="sw-tlink sw-lback" href="{T["back_href"]}">{small(ARROW_L, 18)} {T["back"]}</a>\n'
         f'        <div class="sw-lhead">\n'
-        f'          <div>\n            <h1 class="sw-h1">{P["h1"]}</h1>\n            <p class="sw-laddr">{place}</p>\n          </div>\n'
+        f'          <div>\n            <h1 class="sw-h1">{S["h1"]}</h1>\n            <p class="sw-laddr">{place}</p>\n          </div>\n'
         f'          <div>\n            <p class="sw-lprice">{money(lst["price"], lang)}</p>\n            <p class="sw-lstatus">{status}</p>\n          </div>\n'
         f'        </div>\n'
         f'      </div>\n'
@@ -329,36 +496,40 @@ def page(lst, lang):
         f'    <section class="sw-sec sw-lsec">\n'
         f'      <div class="sw-wrap sw-ldetail">\n'
         f'        <div class="sw-lbody">\n'
-        f'          <ul class="sw-lchips">{chips}</ul>\n'
-        f'          <h2>{T["about"]}</h2>\n'
-        f'          <p class="sw-lintro">{P["intro"]}</p>{body}\n'
+        f'          <ul class="sw-lchips">{S["chips"]}</ul>\n'
+        f'          <h2>{S["about"]}</h2>\n'
+        f'          <p class="sw-lintro">{S["intro"]}</p>{S["body"]}\n'
         f'          <h2>{T["facts"]}</h2>\n'
-        f'          <dl class="sw-facts">{facts}</dl>\n'
-        f'          <p class="sw-fine">{P["fine"]}</p>\n'
+        f'          <dl class="sw-facts">{S["facts"]}</dl>\n'
+        f'          <p class="sw-fine">{S["fine"]}</p>\n'
         f'        </div>\n'
         f'        <aside class="sw-lform" aria-labelledby="{pre}show">\n'
         f'          <h2 id="{pre}show">{T["show_h"]}</h2>\n'
-        f'          <p>{T["show_p"]}</p>\n'
+        f'          <p>{S["show_p"]}</p>\n'
         f'{form}'
         f'          <p class="sw-lcall">{T["call"]} <a href="{T["phone_href"]}">{T["phone_txt"]}</a></p>\n'
         f'        </aside>\n'
         f'      </div>\n'
         f'    </section>\n'
-        f'{ride}{plan}{more}')
+        f'{S["ride"]}{S["plan"]}{more}')
     return f'{styles}{wrap}\n\n{header}\n\n  <main>\n{main}  </main>\n\n{footer}\n</div>\n'
 
 
 def check_hreflang(lst):
-    pair = f"['{EN_SITE}/{lst['slug']}', '{FR_SITE}/{lst['slug']}']"
-    for rel in ("swfl/sw.js", "fr/fr.js"):
-        assert pair in read(rel), f"{rel}: add {pair} to HREFLANG"
+    slug = lst["slug"]
+    if lst["home"] == "cape":
+        need = {"fr/fr.js": f"['{CAPE_SITE}/{slug}', '{FR_SITE}/{slug}']", "site/cl.js": f"'/{slug}': '{FR_SITE}/{slug}'"}
+    else:
+        pair = f"['{EN_SITE}/{slug}', '{FR_SITE}/{slug}']"
+        need = {"swfl/sw.js": pair, "fr/fr.js": pair}
+    for rel, pair in need.items():
+        assert pair in read(rel), f"{rel}: add {pair}"
 
 
 if __name__ == "__main__":
     build_cards()
     for lst in LISTINGS:
-        if lst["home"] != "swfl":
-            continue
         check_hreflang(lst)
-        write(f"swfl/listing-{lst['slug']}.html", page(lst, "en"))
+        if lst["home"] == "swfl":
+            write(f"swfl/listing-{lst['slug']}.html", page(lst, "en"))
         write(f"fr/listing-{lst['slug']}.html", page(lst, "fr"))

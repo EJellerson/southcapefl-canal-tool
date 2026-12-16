@@ -223,19 +223,64 @@ LISTINGS = [
                      "garanties."),
         },
     },
+    # Cape Coral listings: their English pages are hand-built on southcapeflorida.com (site/listing-<slug>.html).
+    # Their French pages on swflimmobilier.com are made from those pages by build_listings.py: "fr_page" holds the
+    # French SEO settings and "tr", the French of each English string on the page that the shared table (CAPE_FR in
+    # build_listings.py) doesn't cover. The build stops on any English string it can't put into French.
     {
         "key": "se36",
         "slug": "1150-se-36th-st",
         "home": "cape",
         "address": "1150 SE 36th St",
         "city": "Cape Coral",
+        "zip": "33904",
         "price": 429000,
+        "mls": "2026049727",
+        "status": {"en": "Active", "fr": "En vente"},
         "card": {
             "img": "site/assets/listings/se36-16.webp", "w": 1024, "h": 682,
             "en": {"title": "A slice of paradise", "line": "3 bed, 2 bath, 1,498 sq ft, Gulf access.",
                    "alt": "Dock and boat lift on the canal behind 1150 SE 36th St"},
             "fr": {"title": "Un coin de paradis", "line": "3 chambres, 2 salles de bains, 139&nbsp;m², accès au golfe.",
                    "alt": "Le ponton et l’élévateur à bateau sur le canal, derrière le 1150 SE 36th St"},
+        },
+        "fr_page": {
+            "seo_title": "1150 SE 36th St, Cape Coral : accès au golfe | Soline Jellerson",
+            "seo_desc": ("Maison de 3 chambres sur un canal avec accès au golfe, dans le sud-est de Cape Coral : ponton, "
+                         "élévateur, toit 2022, climatisation 2024. 429 000 $."),
+            "tr": {
+                "A slice of paradise": "Un coin de paradis",
+                "A 3-bedroom, 2-bath canal home on an 11,587 sq ft lot in SE Cape Coral, with Gulf access, a dock, a boat lift with power and a 2018 seawall. The roof was replaced in 2022, impact sliders went in during 2023 and the A/C in 2024. It sits in flood zone X and can be sold turnkey.":
+                    ("Une maison de 3 chambres et 2 salles de bains au bord d’un canal, sur un terrain de 1&nbsp;076&nbsp;m² "
+                     "(11&nbsp;587&nbsp;pi²) dans le sud-est de Cape Coral, avec accès au golfe, un ponton, un élévateur à "
+                     "bateau électrifié et un mur de quai de 2018. Le toit a été refait en 2022, des baies vitrées "
+                     "anti-ouragan posées en 2023 et la climatisation remplacée en 2024. Elle se trouve hors de la zone "
+                     "inondable à haut risque et peut être vendue clés en main."),
+                "18 min to the river": "18&nbsp;min jusqu’à la rivière",
+                "1 bridge, 9′0″": "1 pont, 2,74&nbsp;m",
+                "Dock, lift and electric": "Ponton, élévateur et électricité",
+                "1,498 sq ft": "139&nbsp;m² (1&nbsp;498&nbsp;pi²)",
+                "1,807 sq ft": "168&nbsp;m² (1&nbsp;807&nbsp;pi²)",
+                "11,587 sq ft": "1&nbsp;076&nbsp;m² (11&nbsp;587&nbsp;pi²)",
+                "Gulf, 1 bridge": "Golfe, 1 pont",
+                "81 to 120 ft": "25 à 37&nbsp;m",
+                "Dock, lift, electric": "Ponton, élévateur, électricité",
+                "X": "Hors zone à haut risque (X)",
+                "Front of 1150 SE 36th St at dusk": "La façade du 1150 SE 36th St au crépuscule",
+                "Living room with sliders to the lanai": "Le séjour et ses baies coulissantes ouvertes sur le lanai",
+                "Screened lanai looking out to the canal": "Le lanai moustiquaire, face au canal",
+                "Dock and boat lift on the canal behind the home":
+                    "Le ponton et l’élévateur à bateau sur le canal, derrière la maison",
+                "Boat route from 1150 SE 36th St under one bridge to the Caloosahatchee River":
+                    "L’itinéraire en bateau du 1150 SE 36th St jusqu’à la rivière Caloosahatchee, sous un pont",
+                "Bridge 9′0″": "Pont 2,74&nbsp;m",
+                "About 18 minutes from this dock to the Caloosahatchee River, under one bridge.":
+                    "Environ 18&nbsp;minutes de ce ponton jusqu’à la rivière Caloosahatchee, en passant sous un pont.",
+                "18 min": "18&nbsp;min",
+                "2.0 miles": "3,2&nbsp;km (2,0&nbsp;milles)",
+                "Del Prado Blvd S over Plato Canal, 9′0″": "Del Prado Blvd S, sur le canal Plato, 2,74&nbsp;m (9′0″)",
+                "9′0″": "2,74&nbsp;m (9′0″)",
+            },
         },
     },
     {
@@ -244,13 +289,52 @@ LISTINGS = [
         "home": "cape",
         "address": "1425 NW 41st Pl",
         "city": "Cape Coral",
+        "zip": "33993",
         "price": 299000,
+        "mls": "2026043580",
+        "status": {"en": "Active", "fr": "En vente"},
         "card": {
             "img": "site/assets/listings/nw41-01.webp", "w": 1024, "h": 682,
             "en": {"title": "Build your dream waterfront home", "line": "Double lot on the water, no bridges.",
                    "alt": "The double lot at 1425 NW 41st Pl on its canal"},
             "fr": {"title": "Construisez votre maison au bord de l’eau", "line": "Double terrain sur l’eau, sans pont.",
                    "alt": "Le double terrain du 1425 NW 41st Pl sur son canal"},
+        },
+        "fr_page": {
+            "seo_title": "1425 NW 41st Pl, Cape Coral : terrain sans pont | Soline Jellerson",
+            "seo_desc": ("Double terrain de 987 m² sur un canal avec accès au golfe et sans pont jusqu’à Matlacha Pass : "
+                         "tous les bateaux passent, voiliers compris. 299 000 $."),
+            "tr": {
+                "Build your dream waterfront home": "Construisez votre maison au bord de l’eau",
+                "A 0.244-acre double lot (Lots 12 and 13) with 85 ft on a Gulf-access canal and no bridges between the seawall and Matlacha Pass, so any boat fits, sailboats included. East exposure puts the sunrise over the water. Zoned R1-W, flood zone AE, currently on well and septic, and inside the City’s North 3 Utilities Extension Project area; ask Soline about assessments.":
+                    ("Un double terrain de 987&nbsp;m² (lots 12 et 13) avec 26&nbsp;m de façade sur un canal avec accès "
+                     "au golfe, et aucun pont entre le mur de quai et Matlacha Pass&nbsp;: tous les bateaux passent, "
+                     "voiliers compris. Orienté à l’est, il voit le soleil se lever sur l’eau. Zonage R1-W, en zone "
+                     "inondable à haut risque (AE), actuellement sur puits et fosse septique, et dans le périmètre du "
+                     "projet North 3 de raccordement aux réseaux de la Ville&nbsp;; demandez à Soline le coût prévu du "
+                     "raccordement."),
+                "No bridges, any boat": "Sans pont, tous les bateaux",
+                "31 min to Matlacha Pass": "31&nbsp;min jusqu’à Matlacha Pass",
+                "Sunrise over the water": "Lever de soleil sur l’eau",
+                "0.244 acre, double lot": "987&nbsp;m², double terrain",
+                "85 ft": "26&nbsp;m (85&nbsp;pi)",
+                "Gulf, no bridges": "Golfe, sans pont",
+                "31 to 80 ft": "9 à 24&nbsp;m",
+                "AE": "À haut risque (AE)",
+                "Well and septic": "Puits et fosse septique",
+                "North 3 UEP area": "Secteur North 3 (UEP)",
+                "$3,079": "3&nbsp;079&nbsp;$",
+                "The double lot at 1425 NW 41st Pl with the canal behind it":
+                    "Le double terrain du 1425 NW 41st Pl, avec le canal derrière",
+                "Street view of the lot": "Le terrain vu de la rue",
+                "Boat route from 1425 NW 41st Pl to Matlacha Pass with no bridges":
+                    "L’itinéraire en bateau du 1425 NW 41st Pl jusqu’à Matlacha Pass, sans pont",
+                "About 31 minutes from this lot to Matlacha Pass, with no bridges on the way.":
+                    "Environ 31&nbsp;minutes de ce terrain jusqu’à Matlacha Pass, sans aucun pont sur le trajet.",
+                "31 min": "31&nbsp;min",
+                "3.4 miles": "5,5&nbsp;km (3,4&nbsp;milles)",
+                "None, any boat height fits": "Aucun, quelle que soit la hauteur du bateau",
+            },
         },
     },
     {
@@ -259,7 +343,10 @@ LISTINGS = [
         "home": "cape",
         "address": "1621 SE 19th Ln",
         "city": "Cape Coral",
+        "zip": "33990",
         "price": 78500,
+        "mls": "2026037322",
+        "status": {"en": "Active", "fr": "En vente"},
         "card": {
             "img": "site/assets/listings/se19-01.webp", "w": 1024, "h": 682,
             "en": {"title": "Build in the heart of SE Cape", "line": "Homesite with city water and sewer.",
@@ -268,6 +355,44 @@ LISTINGS = [
                    "line": "Terrain constructible raccordé à l’eau et aux égouts de la ville.",
                    "alt": "Le terrain du 1621 SE 19th Ln entre deux maisons récentes"},
         },
+        "fr_page": {
+            "seo_title": "1621 SE 19th Ln, Cape Coral : terrain à bâtir | Soline Jellerson",
+            "seo_desc": ("Double terrain de 24 × 38 m dans un quartier établi du sud-est de Cape Coral, raccordé à l’eau "
+                         "et aux égouts de la ville. Zonage R1-D. 78 500 $."),
+            "tr": {
+                "Build in the heart of SE Cape": "Construire au cœur du sud-est de Cape Coral",
+                "An 80 × 125 ft double lot (Lots 37 and 38) in an established SE Cape Coral neighborhood, close to Del Prado Blvd, shopping, dining and schools, with quick access to Veterans Memorial Pkwy and Fort Myers. City water and sewer are connected, along with electricity and cable. Zoned R1-D. It isn’t on a canal, but the Horton Park Boat Ramp on the Caloosahatchee River is about 7 minutes away by car.":
+                    ("Un double terrain de 24&nbsp;×&nbsp;38&nbsp;m (lots 37 et 38) dans un quartier établi du sud-est "
+                     "de Cape Coral, près de Del Prado Blvd, des commerces, des restaurants et des écoles, avec un accès "
+                     "rapide à Veterans Memorial Pkwy et à Fort Myers. Il est raccordé à l’eau et aux égouts de la ville, "
+                     "ainsi qu’à l’électricité et au câble. Zonage R1-D. Il n’est pas au bord d’un canal, mais la rampe "
+                     "de mise à l’eau de Horton Park, sur la rivière Caloosahatchee, est à environ 7&nbsp;minutes en voiture."),
+                "City water and sewer": "Eau et égouts de la ville",
+                "7 min to the river ramp": "7&nbsp;min de la rampe sur la rivière",
+                "80 × 125 ft": "24&nbsp;×&nbsp;38&nbsp;m",
+                "Double lot (37 and 38)": "Double terrain (lots 37 et 38)",
+                "Not on the water": "Pas au bord de l’eau",
+                "Horton Park, 7 min": "Horton Park, 7&nbsp;min",
+                "Electric and cable": "Électricité et câble",
+                "$1,290 (2025)": "1&nbsp;290&nbsp;$ (2025)",
+                "The lot at 1621 SE 19th Ln between two newer homes":
+                    "Le terrain du 1621 SE 19th Ln, entre deux maisons récentes",
+                "Street view of the lot with neighboring homes on both sides":
+                    "Le terrain vu de la rue, entre les maisons voisines",
+                "Looking across the lot along the side property line": "Le terrain, le long de sa limite latérale",
+                "The lot and the neighborhood beyond": "Le terrain et le quartier au-delà",
+                "The lot from the edge of the street": "Le terrain depuis le bord de la rue",
+                "Map of the drive from 1621 SE 19th Ln to the Horton Park Boat Ramp on the Caloosahatchee River":
+                    ("Carte du trajet en voiture du 1621 SE 19th Ln jusqu’à la rampe de Horton Park, sur la rivière "
+                     "Caloosahatchee"),
+                "No canal here, but the river is close. Trailer your boat to the Horton Park Boat Ramp, about 7 minutes away, and launch straight into the Caloosahatchee River.":
+                    ("Pas de canal ici, mais la rivière est toute proche. Remorquez votre bateau jusqu’à la rampe de Horton "
+                     "Park, à environ 7&nbsp;minutes, et mettez-le directement à l’eau dans la rivière Caloosahatchee."),
+                "Horton Park Boat Ramp": "Rampe de Horton Park",
+                "2.7 miles, about 7 min": "4,3&nbsp;km, environ 7&nbsp;min",
+                "Straight into the Caloosahatchee": "Directement dans la Caloosahatchee",
+            },
+        },
     },
     {
         "key": "nw6",
@@ -275,13 +400,63 @@ LISTINGS = [
         "home": "cape",
         "address": "2237 NW 6th St",
         "city": "Cape Coral",
+        "zip": "33993",
         "price": 69000,
+        "mls": "2026043587",
+        "status": {"en": "Active", "fr": "En vente"},
         "card": {
             "img": "site/assets/listings/nw6-01.webp", "w": 1024, "h": 682,
             "en": {"title": "A homesite on a freshwater canal", "line": "Freshwater canal lot, 80 by 125 ft.",
                    "alt": "The lot at 2237 NW 6th St seen from the street"},
             "fr": {"title": "Un terrain sur un canal d’eau douce", "line": "Terrain sur canal d’eau douce, 24 × 38&nbsp;m.",
                    "alt": "Le terrain du 2237 NW 6th St vu depuis la rue"},
+        },
+        "fr_page": {
+            "seo_title": "2237 NW 6th St, Cape Coral : terrain sur un canal | Soline Jellerson",
+            "seo_desc": ("Double terrain de 24 × 38 m sur un canal d’eau douce au nord-ouest de Cape Coral, hors zone "
+                         "inondable à haut risque, à 5 min d’une rampe. 69 000 $."),
+            "tr": {
+                "A homesite on a freshwater canal": "Un terrain sur un canal d’eau douce",
+                "An 80 × 125 ft double lot (Lots 19 and 20) on a freshwater canal in northwest Cape Coral, on a quiet, city-maintained street near Pine Island Rd and Burnt Store Rd. It sits in flood zone X, outside the high-risk flood area, which helps when you build and insure. Zoned R1-W with electricity on the property, currently well and septic, and inside the City’s future North 4 Utilities Extension area; ask Soline about assessments. The canal has no Gulf access; for saltwater trips, the Burnt Store Boat Ramp is about 5 minutes away by car.":
+                    ("Un double terrain de 24&nbsp;×&nbsp;38&nbsp;m (lots 19 et 20) sur un canal d’eau douce, dans le "
+                     "nord-ouest de Cape Coral, dans une rue calme entretenue par la ville, près de Pine Island Rd et de "
+                     "Burnt Store Rd. Il se trouve hors de la zone inondable à haut risque, ce qui aide pour construire et "
+                     "pour s’assurer. Zonage R1-W, électricité sur le terrain, actuellement sur puits et fosse septique, "
+                     "et dans le futur périmètre North 4 de raccordement aux réseaux de la Ville&nbsp;; demandez à Soline "
+                     "le coût prévu du raccordement. Le canal n’a pas d’accès au golfe&nbsp;; pour sortir en mer, la "
+                     "rampe de mise à l’eau de Burnt Store est à environ 5&nbsp;minutes en voiture."),
+                "Freshwater canal": "Canal d’eau douce",
+                "5 min to a Gulf ramp": "5&nbsp;min d’une rampe vers le golfe",
+                "Flood zone X": "Hors zone à haut risque",
+                "Double lot (19 and 20)": "Double terrain (lots 19 et 20)",
+                "No, ramp 5 min away": "Non, rampe à 5&nbsp;min",
+                "31 to 80 ft": "9 à 24&nbsp;m",
+                "X": "Hors zone à haut risque (X)",
+                "Well and septic, electric": "Puits, fosse septique, électricité",
+                "Future North 4 UEP area": "Futur secteur North 4 (UEP)",
+                "$964 (2025)": "964&nbsp;$ (2025)",
+                "The lot at 2237 NW 6th St seen from the street": "Le terrain du 2237 NW 6th St, vu de la rue",
+                "The freshwater canal behind the lot, with homes on the far bank":
+                    "Le canal d’eau douce derrière le terrain, avec des maisons sur l’autre rive",
+                "Wide view across the lot from the street": "Vue d’ensemble du terrain depuis la rue",
+                "Map of the drive from 2237 NW 6th St to the Burnt Store Boat Ramp, then the boat route from the ramp under one bridge to Matlacha Pass":
+                    ("Carte du trajet en voiture du 2237 NW 6th St jusqu’à la rampe de Burnt Store, puis de l’itinéraire "
+                     "en bateau depuis la rampe jusqu’à Matlacha Pass, sous un pont"),
+                "Burnt Store ramp": "Rampe de Burnt Store",
+                "Bridge 9′0″": "Pont 2,74&nbsp;m",
+                "The canal out back is fresh water. For the Gulf, trailer your boat to the Burnt Store Boat Ramp, about 5 minutes away, then it’s about 15 minutes by boat to Matlacha Pass.":
+                    ("Le canal derrière le terrain est en eau douce. Pour le golfe, remorquez votre bateau jusqu’à la rampe "
+                     "de Burnt Store, à environ 5&nbsp;minutes, puis comptez environ 15&nbsp;minutes en bateau jusqu’à Matlacha Pass."),
+                "Burnt Store Boat Ramp": "Rampe de Burnt Store",
+                "2.8 miles, about 5 min": "4,5&nbsp;km, environ 5&nbsp;min",
+                "15 min to Matlacha Pass": "15&nbsp;min jusqu’à Matlacha Pass",
+                "Old Burnt Store Rd S, 9′0″": "Old Burnt Store Rd S, 2,74&nbsp;m (9′0″)",
+                "Drive time from Google Maps in typical traffic. Boat time is an estimate at a steady canal pace, and the clearance is the City figure at mean high water, lower at high tide. Trailer parking is paid with the Passport Parking app; the $75 annual decal (plus tax) is for Cape Coral residents.":
+                    ("Temps de trajet selon Google Maps, en circulation habituelle. Le temps en bateau est une estimation à "
+                     "allure régulière dans les canaux, et le tirant d’air est celui de la Ville à marée haute moyenne, plus "
+                     "bas lors des plus hautes marées. Le stationnement de la remorque se paie avec l’application Passport "
+                     "Parking&nbsp;; la vignette annuelle à 75&nbsp;$ (plus taxes) est réservée aux résidents de Cape Coral."),
+            },
         },
     },
 ]
