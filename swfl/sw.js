@@ -15,7 +15,9 @@
     ['https://solinesellsswfl.com/book', 'https://swflimmobilier.com/rendez-vous'],
     ['https://solinesellsswfl.com/privacy', 'https://swflimmobilier.com/politique-de-confidentialite'],
     ['https://solinesellsswfl.com/terms', 'https://swflimmobilier.com/mentions-legales'],
-    ['https://solinesellsswfl.com/accessibility', 'https://swflimmobilier.com/accessibilite']
+    ['https://solinesellsswfl.com/accessibility', 'https://swflimmobilier.com/accessibilite'],
+    /* listing pages (listings/build_listings.py checks that each one's pair is here) */
+    ['https://solinesellsswfl.com/464-willet-ave', 'https://swflimmobilier.com/464-willet-ave']
   ];
   (function () {
     var here = 'https://' + location.hostname.replace(/^www\./, '') + (location.pathname.replace(/\/+$/, '') || '/');
@@ -599,6 +601,35 @@
       var line = 'I’d like to talk about ' + params.get('address');
       if (params.get('minutes')) line += ' (' + params.get('minutes') + ' min to the Gulf' + (params.get('exit') ? ' through ' + params.get('exit') : '') + ')';
       msg.value = line + '.';
+    }
+
+    /* listing pages: the photo row's arrows move one photo at a time (touch, trackpad and the arrow keys scroll it
+       natively), and the boat route draws itself once its map is on screen. No motion for visitors who ask for less. */
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    each(d.querySelectorAll('[data-gal]'), function (g) {
+      var track = g.querySelector('.sw-gal-track'), prev = g.querySelector('.sw-gal-prev'), next = g.querySelector('.sw-gal-next');
+      if (!track || !prev || !next) return;
+      var sync = function () {
+        prev.disabled = track.scrollLeft <= 2;
+        next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+      };
+      var step = function (dir) {
+        var img = track.querySelector('img');
+        track.scrollBy({ left: dir * ((img ? img.getBoundingClientRect().width : 600) + 12), behavior: still ? 'auto' : 'smooth' });
+      };
+      prev.addEventListener('click', function () { step(-1); });
+      next.addEventListener('click', function () { step(1); });
+      track.addEventListener('scroll', sync, { passive: true });
+      window.addEventListener('resize', sync);
+      sync();
+    });
+    var lmap = d.querySelector('.sw-lmap');
+    if (lmap && !still && 'IntersectionObserver' in window) {
+      lmap.classList.add('sw-armed');
+      var seen = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { lmap.classList.add('sw-in'); seen.disconnect(); }
+      }, { threshold: 0.35 });
+      seen.observe(lmap);
     }
 
     /* lead forms: GHL's tracking script records the submission; the thank-you shows in place */

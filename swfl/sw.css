@@ -506,3 +506,102 @@ textarea.sw-input{min-height:120px;resize:vertical}
   .sw-fr .sw-mpanel a{padding:12px 0;text-decoration:none;font-weight:600;border-bottom:1px solid var(--sw-line)}
   .sw-fr .sw-brand::after{display:block}
 }
+
+/* ---- listing pages, Dec 16: solinesellsswfl.com/<listing> and its French twin on swflimmobilier.com, built by
+   listings/build_listings.py from listings/listings.py: the photos, the home, a showing request, the boat route, the
+   floor plan and her other listings ---- */
+.sw-lpage{padding-top:40px}
+.sw-lhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 48px;margin-top:24px}
+.sw-lhead .sw-h1{max-width:840px;font-size:clamp(36px,4.6vw,58px);line-height:1.06}
+.sw-laddr{margin-top:14px;font-size:18px;font-weight:600}
+.sw-lprice{font-family:var(--sw-serif);font-size:clamp(40px,4.4vw,54px);line-height:1;letter-spacing:-.015em;text-align:right}
+.sw-lstatus{margin-top:10px;font-size:15px;color:var(--sw-label);text-align:right}
+/* the photos: one row to scroll sideways, lined up with the page's text column, with arrows on wide screens */
+.sw-gal{position:relative;margin-top:40px}
+.sw-gal-track{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
+  padding:0 max(48px,calc((100% - 1144px)/2));scroll-padding:0 max(48px,calc((100% - 1144px)/2))}
+.sw-gal-track::-webkit-scrollbar{display:none}
+.sw-gal-track:focus-visible{outline-offset:-3px}
+.sw-gal-track img{flex:none;width:auto;height:min(560px,62vh);aspect-ratio:3/2;object-fit:cover;border-radius:var(--sw-r);
+  scroll-snap-align:start;background:var(--sw-sand)}
+.sw-gal-btn{position:absolute;top:50%;width:52px;height:52px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;
+  background:rgba(255,254,251,.95);color:var(--sw-ink);box-shadow:0 8px 24px rgba(15,39,48,.18);cursor:pointer;
+  transform:translateY(-50%);transition:opacity .2s,background-color .2s}
+.sw-gal-btn:hover{background:#FFFEFB}
+.sw-gal-btn:disabled{opacity:0;pointer-events:none}
+.sw-gal-prev{left:20px}
+.sw-gal-next{right:20px}
+.sw-gal-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:18px;font-size:15px;
+  color:var(--sw-label)}
+/* the home, beside the showing request */
+.sw-ldetail{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.75fr);gap:72px;align-items:start}
+.sw-lsec{padding-top:72px}
+.sw-lchips{display:flex;flex-wrap:wrap;gap:10px}
+.sw-lchips li{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border:1px solid var(--sw-line);
+  border-radius:999px;background:var(--sw-paper);font-size:15px;font-weight:600;line-height:1.3}
+.sw-lchips svg{flex:none;color:var(--sw-accent)}
+.sw-lbody h2{margin-top:56px;font-family:var(--sw-serif);font-weight:400;font-size:clamp(32px,3.4vw,42px);line-height:1.1;letter-spacing:-.015em}
+.sw-lchips+h2{margin-top:44px}
+.sw-lbody h3{margin-top:30px;font-family:var(--sw-serif);font-weight:400;font-size:25px;line-height:1.2}
+.sw-lbody p{margin-top:12px;max-width:680px;color:var(--sw-body)}
+.sw-lbody .sw-lintro{margin-top:16px;font-size:19px;color:var(--sw-ink)}
+.sw-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:20px 0 0}
+.sw-facts div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;border-bottom:1px solid var(--sw-line)}
+.sw-facts dt{color:var(--sw-label)}
+.sw-facts dd{margin:0;font-weight:600;text-align:right}
+.sw-lbody .sw-fine{margin-top:20px;font-size:14px;line-height:1.55;color:var(--sw-label)}
+.sw-lform{position:sticky;top:24px;padding:32px 28px;border:1px solid var(--sw-line);border-radius:var(--sw-r);background:var(--sw-paper);
+  box-shadow:0 18px 40px -28px rgba(15,39,48,.45)}
+.sw-lform h2{font-family:var(--sw-serif);font-weight:400;font-size:32px;line-height:1.12;letter-spacing:-.01em}
+.sw-lform>p{margin-top:10px;font-size:16px;line-height:1.55;color:var(--sw-body)}
+.sw-lform form{margin-top:22px;font-size:16px}
+.sw-lform .sw-btn{width:100%}
+.sw-lform .sw-lcall{margin-top:18px;font-size:15px}
+.sw-lcall a{font-weight:600;color:var(--sw-accent);text-decoration:none;white-space:nowrap}
+.sw-lcall a:hover{text-decoration:underline;text-underline-offset:3px}
+/* the ride out: the route over the boat-time map's water; sw.js draws it once the map is on screen */
+.sw-lroute{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:72px;align-items:center}
+.sw-lmap{position:relative;overflow:hidden;border:1px solid var(--sw-line);border-radius:var(--sw-r);background:#EEE9DF}
+.sw-lmap img,.sw-lmap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sw-draw{stroke-dasharray:1;stroke-dashoffset:0}
+.sw-armed .sw-draw{stroke-dashoffset:1}
+.sw-armed.sw-in .sw-draw{stroke-dashoffset:0;transition:stroke-dashoffset 2.6s cubic-bezier(.45,.05,.25,1) .3s}
+.sw-pin{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--sw-ink);box-shadow:0 0 0 3px #FFFEFB}
+.sw-pin::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--sw-ink);animation:sw-ping 2.4s ease-out infinite}
+.sw-pin-end{width:12px;height:12px;margin:-6px 0 0 -6px;background:#B84F16}
+.sw-pin-end::after{display:none}
+@keyframes sw-ping{0%{transform:scale(.7);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.sw-tag{position:absolute;transform:translate(-50%,-150%);white-space:nowrap;padding:7px 10px;border-radius:9px;background:#FFFEFB;
+  color:var(--sw-ink);font-size:13px;font-weight:600;line-height:1;box-shadow:0 6px 16px rgba(15,39,48,.14)}
+.sw-tag-w{transform:translate(calc(-100% - 14px),-50%)}
+.sw-tag-sea{width:6em;padding:0;transform:translate(-50%,-50%);white-space:normal;text-align:center;background:none;box-shadow:none;
+  font-family:var(--sw-serif);font-style:italic;font-size:18px;font-weight:400;line-height:1.15;color:#4F6F7B}
+.sw-lstats{margin-top:28px;border-top:1px solid var(--sw-line)}
+.sw-lstats div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--sw-line)}
+.sw-lstats span:first-child{color:var(--sw-label)}
+.sw-lstats span:last-child{font-weight:600;text-align:right}
+/* the floor plan: a link to the full-size image */
+.sw-plan{display:block;margin-top:36px;padding:24px;border:1px solid var(--sw-line);border-radius:var(--sw-r);background:#FFFFFF;
+  transition:border-color .2s}
+.sw-plan:hover{border-color:var(--sw-accent)}
+.sw-plan img{width:100%;height:auto}
+.sw-plan-note{margin-top:14px;font-size:14px;color:var(--sw-label)}
+@media (max-width:980px){
+  .sw-ldetail,.sw-lroute{grid-template-columns:minmax(0,1fr);gap:48px}
+  .sw-lform{position:static}
+  .sw-lmap{width:100%;max-width:520px}
+}
+@media (max-width:820px){
+  .sw-lpage{padding-top:28px}
+  .sw-lprice,.sw-lstatus{text-align:left}
+  .sw-gal{margin-top:28px}
+  .sw-gal-track{padding:0 20px;scroll-padding:0 20px}
+  .sw-gal-track img{height:260px}
+  .sw-gal-btn{display:none}
+  .sw-lsec{padding-top:56px}
+  .sw-facts{grid-template-columns:minmax(0,1fr)}
+  .sw-lform{padding:26px 22px}
+  .sw-plan{padding:10px}
+  .sw-tag-sea{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.sw-pin::after{animation:none}}
