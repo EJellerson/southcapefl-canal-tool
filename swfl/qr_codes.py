@@ -1,12 +1,15 @@
-"""Make the QR codes for Soline's street sign and open-house door, in swfl/assets/qr/.
+"""Make the QR codes for Soline's street sign, open-house door and listing pages, in swfl/assets/qr/.
 
     pip install segno
-    python3 swfl/qr_codes.py
+    python3 swfl/qr_codes.py                       # every code
+    python3 swfl/qr_codes.py qr-464-willet-ave     # only the codes named
 
 Each code is written as SVG and PDF (vector, for sign printers) and PNG (48 px per module, 600 dpi), black on
 white with the standard 4-module white border. Error correction Q: a quarter of the code can be dirty or covered
 and it still scans. The street sign opens /sign (the links page under its own address, so the website's Stats
 count sign scans apart from /links); short addresses make small codes with big squares, which scan from farther.
+Each listing whose page is on this site (listings/listings.py, "home": "swfl") gets qr-<slug>, opening its page,
+for flyers and the open-house table.
 
 The door page, assets/qr/open-house-sign-in-letter.pdf, is open-house-sign-in-letter.html printed from Chrome
 (Letter, margins None, background graphics on). After changing the door code, paste the new SVG into the HTML's
@@ -14,19 +17,31 @@ The door page, assets/qr/open-house-sign-in-letter.pdf, is open-house-sign-in-le
 """
 import os
 import re
+import sys
 
 import segno
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "assets", "qr")
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "listings"))
+from listings import LISTINGS  # noqa: E402
+
 CODES = {
     "qr-street-sign": "https://solinesellsswfl.com/sign",
     "qr-open-house-door": "https://solinesellsswfl.com/open-house",
 }
+CODES.update({f"qr-{lst['slug']}": f"https://solinesellsswfl.com/{lst['slug']}"
+              for lst in LISTINGS if lst["home"] == "swfl"})
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
+    only = sys.argv[1:]
+    unknown = [n for n in only if n not in CODES]
+    if unknown:
+        sys.exit(f"No such code: {', '.join(unknown)}. Codes: {', '.join(CODES)}")
     for name, url in CODES.items():
+        if only and name not in only:
+            continue
         q = segno.make_qr(url, error="q", boost_error=False)
         base = os.path.join(OUT, name)
         q.save(base + ".svg", scale=10, border=4, dark="#000000", light="#ffffff", xmldecl=False,
