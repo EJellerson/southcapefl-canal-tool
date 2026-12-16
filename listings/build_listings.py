@@ -174,7 +174,7 @@ TEXT = {
         "plan_h": "Floor plan", "plan_p": "All three levels, with room sizes. Open it full size to zoom in.",
         "plan_alt": "Floor plan of all three levels of {addr}, with room dimensions",
         "plan_note": "Floor plan by Cubicasa. Measurements deemed reliable but not guaranteed.",
-        "more_h": "More from Soline", "more_p": "Her other listings, in Cape Coral.",
+        "more_h": "More from Soline", "more_p": "Her other listings, in Southwest Florida.",
     },
     "fr": {
         "back": "Toutes les annonces", "back_href": "/#annonces", "photos": "photos", "plan_link": "Le plan",
@@ -200,7 +200,7 @@ TEXT = {
         "plan_h": "Le plan", "plan_p": "Les trois niveaux, avec les dimensions des pièces (en pieds). Ouvrez-le en grand pour zoomer.",
         "plan_alt": "Plan des trois niveaux du {addr}, avec les dimensions des pièces",
         "plan_note": "Plan réalisé par Cubicasa. Mesures jugées fiables, mais non garanties.",
-        "more_h": "Les autres biens de Soline", "more_p": "Ses autres annonces, à Cape Coral.",
+        "more_h": "Les autres biens de Soline", "more_p": "Ses autres annonces, en Floride du Sud-Ouest.",
     },
 }
 
