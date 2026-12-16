@@ -200,7 +200,7 @@ TEXT = {
         "plan_h": "Le plan", "plan_p": "Les trois niveaux, avec les dimensions des pièces (en pieds). Ouvrez-le en grand pour zoomer.",
         "plan_alt": "Plan des trois niveaux du {addr}, avec les dimensions des pièces",
         "plan_note": "Plan réalisé par Cubicasa. Mesures jugées fiables, mais non garanties.",
-        "more_h": "Les autres biens de Soline", "more_p": "À Cape Coral, chacun avec sa page en anglais.",
+        "more_h": "Les autres biens de Soline", "more_p": "Ses autres annonces, à Cape Coral.",
     },
 }
 
