@@ -17,6 +17,29 @@
   function ready(fn) { if (d.readyState !== 'loading') fn(); else d.addEventListener('DOMContentLoaded', fn); }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
 
+  /* Each listing page here has its French page on swflimmobilier.com (listings/build_listings.py checks these
+     pairs, and fr/fr.js carries them too): hreflang links both ways, and the page's Français links open it. */
+  var FR_TWINS = {
+    '/1150-se-36th-st': 'https://swflimmobilier.com/1150-se-36th-st',
+    '/1425-nw-41st-pl': 'https://swflimmobilier.com/1425-nw-41st-pl',
+    '/1621-se-19th-ln': 'https://swflimmobilier.com/1621-se-19th-ln',
+    '/2237-nw-6th-st': 'https://swflimmobilier.com/2237-nw-6th-st'
+  };
+  (function () {
+    var path = location.pathname.replace(/\/+$/, ''), fr = FR_TWINS[path];
+    if (!fr) return;
+    var en = 'https://southcapeflorida.com' + path;
+    [['en', en], ['fr', fr], ['x-default', en]].forEach(function (alt) {
+      if (d.querySelector('link[rel="alternate"][hreflang="' + alt[0] + '"]')) return;
+      var l = d.createElement('link');
+      l.rel = 'alternate'; l.hreflang = alt[0]; l.href = alt[1];
+      d.head.appendChild(l);
+    });
+    ready(function () {
+      each(d.querySelectorAll('a[hreflang="fr"][href="https://swflimmobilier.com/"]'), function (a) { a.href = fr; });
+    });
+  })();
+
   /* GHL's tracking script records a form as soon as its submit button is clicked, even when a required
      field is still empty, which leaves blank contacts in GHL. Keep those clicks from reaching it; the
      browser still shows its own "please fill in this field" message. Only our own forms, inside .cl. */
