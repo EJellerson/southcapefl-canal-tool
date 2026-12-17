@@ -75,9 +75,11 @@ bash pipeline/run_all.sh
 
 ## The Southwest Florida map (`swfl/tool/`)
 
-Fort Myers, Fort Myers Beach, Sanibel, Captiva, Bonita Springs and Estero (Lee County) down to Naples, Marco Island
-and Goodland (Collier County), on one map: time to the Gulf through the passes at the posted speed zones, with every
-bridge and its published clearance. Run from the repo root, with `data/` and `out/` beside `pipeline/`:
+Boca Grande, Pine Island, Cape Coral, North Fort Myers, Fort Myers, Fort Myers Beach, Sanibel, Captiva, Bonita Springs
+and Estero (Lee County) down to Naples, Marco Island and Goodland (Collier County), on one map: time to the Gulf through
+the passes at the posted speed zones, with every bridge and its published clearance. Cape Coral's homes come from this
+repo's Cape Coral map (`data.json`, through `pipeline/cape_regional.py`) and answer as it does: by canal to open water
+at 6.5 mph, with the City's bridge clearances. Run from the repo root, with `data/` and `out/` beside `pipeline/`:
 
 ```bash
 pip install numpy scipy pandas geopandas shapely pyproj rasterio pyarrow numba
@@ -89,8 +91,12 @@ python3 pipeline/coast_crossings.py lee            # bridges over tidal water
 python3 pipeline/coast_route.py lee costs          # fastest time to the Gulf from every cell
 python3 pipeline/coast_route.py lee tree           # each home's route
 python3 pipeline/coast_export.py lee && cp out/lee/web/data.json swfl/tool/lee.json
-python3 pipeline/coast_merge.py swfl/tool/naples.json swfl/tool/lee.json -o swfl/tool/swfl.json
+# the Pine Island region (Pine Island, Matlacha, Boca Grande, Upper Captiva): the same steps with `pine`, then
+#   cp out/pine/web/data.json swfl/tool/pine.json
+python3 pipeline/cape_regional.py                  # Cape Coral, from data.json
+python3 pipeline/coast_merge.py swfl/tool/naples.json swfl/tool/lee.json swfl/tool/pine.json swfl/tool/cape.json -o swfl/tool/swfl.json
 python3 swfl/area_stats.py                         # then paste the buttons into swfl/home.html
+python3 fr/build_fr.py                             # the French map, home page buttons and fr.js
 ```
 
 Naples is the same with `naples`, except its parcels: download them from the Collier County Property Appraiser (see
