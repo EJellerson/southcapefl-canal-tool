@@ -33,6 +33,11 @@ class Region:
     # boxes (x0, y0, x1, y1, UTM m) outside the grid where coast_export.py draws the coastline water in the Gulf's
     # color, so the joined map (coast_merge.py) shows open Gulf rather than square holes around the grids
     outer: tuple = ()
+    # NBI structure numbers of bridges no route may pass under: low spans that a tall span nearby makes
+    # unnecessary, so a route never shows a clearance a boat could avoid (coast_route.py blocks the water under them)
+    closed_bridges: tuple = ()
+    # OpenStreetMap bridge ways (osm id) that do not exist, left out of the crossings (coast_crossings.py)
+    ignore_bridges: tuple = ()
 
     @property
     def W(self):
@@ -112,6 +117,12 @@ REGIONS = {
             ("Wiggins Pass", -81.8312, 26.2892, 400),
             ("Redfish Pass", -82.2015, 26.5536, 600),
         ),
+        # Sanibel Causeway: no route passes under its B span (13'5") or C span (25'11"), so every route through
+        # San Carlos Bay takes the A span (69'11"), the way a tall boat must go (Eric, Dec 16, 2026)
+        closed_bridges=("124115", "124114"),
+        # three ways tagged as a road bridge across Redfish Pass, where there is no bridge: North Captiva is
+        # reached only by boat (they put an unnamed bridge on Captiva's routes)
+        ignore_bridges=("1065356482", "1065356484", "1065356487"),
     ),
     "pine": Region(
         key="pine", title="Pine Island, Matlacha and Boca Grande",
@@ -137,6 +148,10 @@ REGIONS = {
         # west of the grid above the Lee region's outer box, and north of the grid (Gasparilla Sound, Charlotte
         # Harbor), so the joined map has no square holes there
         outer=((348000, 2957000, 369000, 2970000), (369000, 2965000, 406000, 2970000)),
+        # the Sanibel Causeway's B and C spans, closed as in the Lee region, and the false bridges across Redfish
+        # Pass, left out as in the Lee region
+        closed_bridges=("124115", "124114"),
+        ignore_bridges=("1065356482", "1065356484", "1065356487"),
     ),
 }
 

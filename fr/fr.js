@@ -602,7 +602,7 @@
       set('sw-a-pass', g('pass'));
       set('sw-a-pass-l', canal ? 'Où la plupart des maisons rejoignent l’eau libre' : 'Où la plupart des maisons rejoignent le golfe');
       set('sw-a-note', g('homes') + ' adresses au bord de l’eau, ' + (g('zip').indexOf(' ') > 0 ? 'codes postaux ' : 'code postal ') + g('zip') + ' : ' + g('where') + '.' +
-        (canal ? ' Temps calculés à 6,5 mph (10,5 km/h) dans les canaux jusqu’à l’eau libre.' : ' Temps calculés à 25 mph (40 km/h) en eau libre.'));
+        (canal ? ' Temps calculés à 8 mph (12,9 km/h) dans les canaux jusqu’à l’eau libre.' : ' Temps calculés à 25 mph (40 km/h) en eau libre.'));
       if (amap) amap.show(b);
     }
     each(areaBtns, function (b) { b.addEventListener('click', function () { showArea(b); }); });

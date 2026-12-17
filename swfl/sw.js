@@ -749,7 +749,7 @@
       set('sw-a-pass', g('pass'));
       set('sw-a-pass-l', canal ? 'Where most homes reach open water' : 'Where most homes reach the Gulf');
       set('sw-a-note', g('homes') + ' waterfront addresses in ' + g('zip') + ': ' + g('where') + '.' +
-        (canal ? ' Times at 6.5 mph along the canals to open water.' : ' Times at 25 mph in open water.'));
+        (canal ? ' Times at 8 mph along the canals to open water.' : ' Times at 25 mph in open water.'));
       if (amap) amap.show(b);
     }
     each(areaBtns, function (b) { b.addEventListener('click', function () { showArea(b); }); });

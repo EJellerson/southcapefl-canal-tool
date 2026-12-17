@@ -166,7 +166,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
 <div class="scf-tool" id="scf-tool">
   <header class="scf-head">
     <h1 class="scf-title">À combien de temps du golfe est votre ponton ?</h1>
-    <p class="scf-sub">Entrez une adresse au bord de l’eau, de Boca Grande, Pine Island et Cape Coral jusqu’à Naples et Marco Island, et suivez l’itinéraire en bateau par la passe jusqu’au golfe. À Cape Coral, l’itinéraire mène à l’eau libre, à 6,5 mph (10,5 km/h).</p>
+    <p class="scf-sub">Entrez une adresse au bord de l’eau, de Boca Grande, Pine Island et Cape Coral jusqu’à Naples et Marco Island, et suivez l’itinéraire en bateau par la passe jusqu’au golfe. À Cape Coral, l’itinéraire mène à l’eau libre, à 8 mph (12,9 km/h).</p>
   </header>
 
   <div class="scf-grid">
@@ -205,7 +205,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     <section class="scf-result" id="scf-result" aria-live="polite"></section>
   </div>
 
-  <p class="scf-note">Estimations seulement. Les temps suivent les zones de vitesse de protection des lamantins fixées par l’État : 5 mph (8 km/h) en zone de vitesse minimale, 6,5 mph (10,5 km/h) en zone de vitesse lente et dans les canaux sans zone affichée, la limite affichée dans les zones de 20 à 30 mph, et votre vitesse de croisière en eau libre. Quand une zone change selon la saison, les temps retiennent la saison la plus lente. Ils ne tiennent pas compte des marées, de la météo, du trafic ni des arrêts. Les itinéraires n’empruntent que les passes entretenues, ce qui exclut Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass et Hurricane Pass. Les zones locales et les panneaux peuvent être plus stricts. À Cape Coral, les temps vont du ponton jusqu’à la première eau libre par les canaux, à 6,5 mph (10,5 km/h). Les hauteurs libres sous les ponts proviennent du National Bridge Inventory quand il en publie une, et à Cape Coral de l’inventaire des ponts de la ville, en général au niveau moyen des pleines mers. Vérifiez la profondeur d’eau et mesurez votre bateau avant d’acheter. Données : contributeurs d’OpenStreetMap, Florida Fish and Wildlife Conservation Commission, National Bridge Inventory, ville de Cape Coral, comté de Lee et Collier County Property Appraiser.</p>
+  <p class="scf-note">Estimations seulement. Les temps suivent les zones de vitesse de protection des lamantins fixées par l’État : 5 mph (8 km/h) en zone de vitesse minimale, 8 mph (12,9 km/h) en zone de vitesse lente et dans les canaux sans zone affichée, la limite affichée dans les zones de 20 à 30 mph, et votre vitesse de croisière en eau libre. Quand une zone change selon la saison, les temps retiennent la saison la plus rapide. Ils ne tiennent pas compte des marées, de la météo, du trafic ni des arrêts. Les itinéraires n’empruntent que les passes entretenues, ce qui exclut Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass et Hurricane Pass, et passent sous la travée A, la plus haute, du Sanibel Causeway. Les zones locales et les panneaux peuvent être plus stricts. À Cape Coral, les temps vont du ponton jusqu’à la première eau libre par les canaux, à 8 mph (12,9 km/h). Les hauteurs libres sous les ponts proviennent du National Bridge Inventory quand il en publie une, et à Cape Coral de l’inventaire des ponts de la ville, en général au niveau moyen des pleines mers. Vérifiez la profondeur d’eau et mesurez votre bateau avant d’acheter. Données : contributeurs d’OpenStreetMap, Florida Fish and Wildlife Conservation Commission, National Bridge Inventory, ville de Cape Coral, comté de Lee et Collier County Property Appraiser.</p>
 </div>
 
 <script>
@@ -725,7 +725,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
         ? "Entrez ci-dessus une adresse au bord de l’eau " + esc(AREAS[area][3]) + ", ou zoomez et touchez une maison, pour voir son itinéraire par les canaux jusqu’à l’eau libre, à " + String(D.canal.mph).replace(".", ",") + "\u00a0mph. Chaque canal est teinté selon son temps en bateau\u00a0: plus c’est foncé, plus le trajet est long."
         : name
         ? "Entrez ci-dessus une adresse au bord de l’eau " + esc(AREAS[area][3]) + ", ou zoomez et touchez une maison, pour voir son itinéraire jusqu’au golfe. Chaque voie d’eau est teintée selon son temps en bateau\u00a0: plus c’est foncé, plus le trajet est long."
-        : "Chaque voie d’eau est teintée selon son temps en bateau jusqu’au golfe\u00a0: plus c’est foncé, plus le trajet est long. À Cape Coral, la teinte indique le temps jusqu’à l’eau libre, à 6,5\u00a0mph. Cherchez une adresse, ou zoomez et touchez une maison pour voir son itinéraire exact.") +
+        : "Chaque voie d’eau est teintée selon son temps en bateau jusqu’au golfe\u00a0: plus c’est foncé, plus le trajet est long. À Cape Coral, la teinte indique le temps jusqu’à l’eau libre, à 8\u00a0mph. Cherchez une adresse, ou zoomez et touchez une maison pour voir son itinéraire exact.") +
       (locked() ? ' Votre e-mail débloque le temps en bateau, les zones de vitesse et chaque pont.' : '') + '</p>';
   }
   function speedSelect() {

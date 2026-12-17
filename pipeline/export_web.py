@@ -123,7 +123,7 @@ def main(tag="final"):
     }
     verts = np.round(np.array(tree["verts"])).astype(int)
     out = {
-        "meta": {"origin_utm17n": [X0, Y0], "res_m": RES, "default_mph": 6.5, "tag": tag,
+        "meta": {"origin_utm17n": [X0, Y0], "res_m": RES, "default_mph": 8.0, "tag": tag,
                  "sources": ["City of Cape Coral GIS (canals)", "Lee County GIS (parcels, water, roads)"]},
         "base": base, "labels": labels,
         "tree": {"v": verts.ravel().tolist(), "p": tree["parent"],

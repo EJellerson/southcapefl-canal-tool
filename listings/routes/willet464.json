@@ -1,13 +1,13 @@
 {
  "address": "464 Willet Ave",
  "cruise_mph": 25.0,
- "minutes": 20.7,
+ "minutes": 16.9,
  "miles": 2.43,
  "pass": "Wiggins Pass",
  "by_class": {
   "slow": {
    "miles": 2.16,
-   "minutes": 20.0
+   "minutes": 16.2
   },
   "open": {
    "miles": 0.26,

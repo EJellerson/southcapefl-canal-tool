@@ -143,7 +143,7 @@ LISTINGS = [
                 ("The ground level and the water",
                  "An elevator foyer, an oversized four-car garage with a storage room, and French doors opening to the "
                  "covered porch and the heated pool with spa. Steps away, the expansive composite dock has a boat lift, "
-                 "with the Gulf about 20 minutes by boat."),
+                 "with the Gulf about {minutes} minutes by boat."),
                 ("Systems and updates",
                  "Storm-protective windows, A/C (2021 and 2026), water heater (2021), pool pump and gas heater (2022), an "
                  "underground gas tank, exterior paint (2020), interior paint (2021), and a garage with concrete walls and "
@@ -196,8 +196,8 @@ LISTINGS = [
                 ("Le rez-de-chaussée et l’eau",
                  "Une entrée avec ascenseur, un garage surdimensionné pour quatre voitures avec cellier, et des "
                  "portes-fenêtres qui ouvrent sur le porche couvert, la piscine chauffée et son spa. À quelques pas, le "
-                 "grand ponton en composite et son élévateur à bateau&nbsp;; le golfe est à une vingtaine de minutes en "
-                 "bateau."),
+                 "grand ponton en composite et son élévateur à bateau&nbsp;; le golfe est à environ "
+                 "{minutes}&nbsp;minutes en bateau."),
                 ("Équipements et travaux",
                  "Fenêtres anti-ouragan, climatisation (2021 et 2026), chauffe-eau (2021), pompe et chauffage au gaz de "
                  "la piscine (2022), citerne de gaz enterrée, peinture extérieure (2020) et intérieure (2021), et un "
@@ -256,7 +256,7 @@ LISTINGS = [
                      "bateau électrifié et un mur de quai de 2018. Le toit a été refait en 2022, des baies vitrées "
                      "anti-ouragan posées en 2023 et la climatisation remplacée en 2024. Elle se trouve hors de la zone "
                      "inondable à haut risque et peut être vendue clés en main."),
-                "18 min to the river": "18&nbsp;min jusqu’à la rivière",
+                "15 min to the river": "15&nbsp;min jusqu’à la rivière",
                 "1 bridge, 9′0″": "1 pont, 2,74&nbsp;m",
                 "Dock, lift and electric": "Ponton, élévateur et électricité",
                 "1,498 sq ft": "139&nbsp;m² (1&nbsp;498&nbsp;pi²)",
@@ -274,9 +274,9 @@ LISTINGS = [
                 "Boat route from 1150 SE 36th St under one bridge to the Caloosahatchee River":
                     "L’itinéraire en bateau du 1150 SE 36th St jusqu’à la rivière Caloosahatchee, sous un pont",
                 "Bridge 9′0″": "Pont 2,74&nbsp;m",
-                "About 18 minutes from this dock to the Caloosahatchee River, under one bridge.":
-                    "Environ 18&nbsp;minutes de ce ponton jusqu’à la rivière Caloosahatchee, en passant sous un pont.",
-                "18 min": "18&nbsp;min",
+                "About 15 minutes from this dock to the Caloosahatchee River, under one bridge.":
+                    "Environ 15&nbsp;minutes de ce ponton jusqu’à la rivière Caloosahatchee, en passant sous un pont.",
+                "15 min": "15&nbsp;min",
                 "2.0 miles": "3,2&nbsp;km (2,0&nbsp;milles)",
                 "Del Prado Blvd S over Plato Canal, 9′0″": "Del Prado Blvd S, sur le canal Plato, 2,74&nbsp;m (9′0″)",
                 "9′0″": "2,74&nbsp;m (9′0″)",
@@ -314,7 +314,7 @@ LISTINGS = [
                      "projet North 3 de raccordement aux réseaux de la Ville&nbsp;; demandez à Soline le coût prévu du "
                      "raccordement."),
                 "No bridges, any boat": "Sans pont, tous les bateaux",
-                "31 min to Matlacha Pass": "31&nbsp;min jusqu’à Matlacha Pass",
+                "25 min to Matlacha Pass": "25&nbsp;min jusqu’à Matlacha Pass",
                 "Sunrise over the water": "Lever de soleil sur l’eau",
                 "0.244 acre, double lot": "987&nbsp;m², double terrain",
                 "85 ft": "26&nbsp;m (85&nbsp;pi)",
@@ -329,9 +329,9 @@ LISTINGS = [
                 "Street view of the lot": "Le terrain vu de la rue",
                 "Boat route from 1425 NW 41st Pl to Matlacha Pass with no bridges":
                     "L’itinéraire en bateau du 1425 NW 41st Pl jusqu’à Matlacha Pass, sans pont",
-                "About 31 minutes from this lot to Matlacha Pass, with no bridges on the way.":
-                    "Environ 31&nbsp;minutes de ce terrain jusqu’à Matlacha Pass, sans aucun pont sur le trajet.",
-                "31 min": "31&nbsp;min",
+                "About 25 minutes from this lot to Matlacha Pass, with no bridges on the way.":
+                    "Environ 25&nbsp;minutes de ce terrain jusqu’à Matlacha Pass, sans aucun pont sur le trajet.",
+                "25 min": "25&nbsp;min",
                 "3.4 miles": "5,5&nbsp;km (3,4&nbsp;milles)",
                 "None, any boat height fits": "Aucun, quelle que soit la hauteur du bateau",
             },
@@ -444,12 +444,12 @@ LISTINGS = [
                      "en bateau depuis la rampe jusqu’à Matlacha Pass, sous un pont"),
                 "Burnt Store ramp": "Rampe de Burnt Store",
                 "Bridge 9′0″": "Pont 2,74&nbsp;m",
-                "The canal out back is fresh water. For the Gulf, trailer your boat to the Burnt Store Boat Ramp, about 5 minutes away, then it’s about 15 minutes by boat to Matlacha Pass.":
+                "The canal out back is fresh water. For the Gulf, trailer your boat to the Burnt Store Boat Ramp, about 5 minutes away, then it’s about 12 minutes by boat to Matlacha Pass.":
                     ("Le canal derrière le terrain est en eau douce. Pour le golfe, remorquez votre bateau jusqu’à la rampe "
-                     "de Burnt Store, à environ 5&nbsp;minutes, puis comptez environ 15&nbsp;minutes en bateau jusqu’à Matlacha Pass."),
+                     "de Burnt Store, à environ 5&nbsp;minutes, puis comptez environ 12&nbsp;minutes en bateau jusqu’à Matlacha Pass."),
                 "Burnt Store Boat Ramp": "Rampe de Burnt Store",
                 "2.8 miles, about 5 min": "4,5&nbsp;km, environ 5&nbsp;min",
-                "15 min to Matlacha Pass": "15&nbsp;min jusqu’à Matlacha Pass",
+                "12 min to Matlacha Pass": "12&nbsp;min jusqu’à Matlacha Pass",
                 "Old Burnt Store Rd S, 9′0″": "Old Burnt Store Rd S, 2,74&nbsp;m (9′0″)",
                 "Drive time from Google Maps in typical traffic. Boat time is an estimate at a steady canal pace, and the clearance is the City figure at mean high water, lower at high tide. Trailer parking is paid with the Passport Parking app; the $75 annual decal (plus tax) is for Cape Coral residents.":
                     ("Temps de trajet selon Google Maps, en circulation habituelle. Le temps en bateau est une estimation à "

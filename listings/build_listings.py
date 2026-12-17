@@ -382,7 +382,7 @@ def regional_spec(lst, lang):
     photos = [(f"{base}-{i:02d}.webp", alt_en if lang == "en" else alt_fr, 1600, 1066)
               for i, (n, alt_en, alt_fr) in enumerate(lst["photos"], 1)]
     chips = "".join(f'<li>{small(ICONS[k], 18)}{fill(t, lst, route, lang)}</li>' for k, t in P["chips"])
-    body = "".join(f'\n          <h3>{h}</h3>\n          <p>{p}</p>' for h, p in P["sections"])
+    body = "".join(f'\n          <h3>{h}</h3>\n          <p>{fill(p, lst, route, lang)}</p>' for h, p in P["sections"])
     facts = "".join(f'<div><dt>{k}</dt><dd>{fill(v, lst, route, lang)}</dd></div>' for k, v in P["facts"])
     ride = ""
     if route:

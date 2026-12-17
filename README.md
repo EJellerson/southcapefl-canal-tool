@@ -56,7 +56,8 @@ The map posts its height to the parent page, so the iframe grows and shrinks wit
 3. The NW Spreader connects to Matlacha Pass at the site of the old Ceitus boat lift, which was removed in 2008.
 4. A 5 m raster of navigable water is searched for the shortest path from every waterfront parcel's dock to the
    first open water (Caloosahatchee River, Matlacha Pass, San Carlos Bay, Charlotte Harbor), with a mild pull
-   toward mid-canal. Time assumes a locked 6.5 mph average canal speed.
+   toward mid-canal. Time assumes a locked 8 mph average canal speed, the pace boats keep in the City's slow-speed
+   canals (6.5 mph until Dec 16, 2026).
 
 Bridge clearances come from the City of Cape Coral's public bridge inventory (`PublicWorks` feature service, layer 0,
 `VerticalClearance`), matched to the route crossings within 30 m. The City stores two notations in one number:
@@ -79,14 +80,21 @@ Boca Grande, Pine Island, Cape Coral, North Fort Myers, Fort Myers, Fort Myers B
 and Estero (Lee County) down to Naples, Marco Island and Goodland (Collier County), on one map: time to the Gulf through
 the passes at the posted speed zones, with every bridge and its published clearance. Cape Coral's homes come from this
 repo's Cape Coral map (`data.json`, through `pipeline/cape_regional.py`) and answer as it does: by canal to open water
-at 6.5 mph, with the City's bridge clearances. Run from the repo root, with `data/` and `out/` beside `pipeline/`:
+at 8 mph, with the City's bridge clearances.
+
+Speeds (since Dec 16, 2026): 5 mph in idle-speed zones; 8 mph in slow-speed zones and in canals with no posted zone,
+the same pace as Cape Coral's canals; the posted limit in 20 to 30 mph zones; the visitor's cruise speed (25 by default)
+on open water. A zone whose rule changes with the season counts at its faster season (`coast_raster.py`), and no route
+passes under the Sanibel Causeway's low B and C spans (`region.closed_bridges`). Naples' routes were found with the
+earlier 6.5 mph pace (its parcels aren't in the cloud workspace) and are timed at the new speeds through `meta.mph`; rerun
+its steps when its data is next fetched. Run from the repo root, with `data/` and `out/` beside `pipeline/`:
 
 ```bash
 pip install numpy scipy pandas geopandas shapely pyproj rasterio pyarrow numba
 python3 pipeline/fetch_coast.py lee                # OSM water, coastline, dams, bridges, NBI, Lee County tidal water
 python3 pipeline/fetch_fwc.py                      # FWC speed zones (both counties at once)
 python3 pipeline/lee_parcels.py lee                # lots and site addresses only
-python3 pipeline/coast_raster.py lee               # water, open water and speed zones at 5 m
+python3 pipeline/coast_raster.py lee               # water, open water and speed zones at 5 m (`lee zones`: zones only)
 python3 pipeline/coast_crossings.py lee            # bridges over tidal water
 python3 pipeline/coast_route.py lee costs          # fastest time to the Gulf from every cell
 python3 pipeline/coast_route.py lee tree           # each home's route

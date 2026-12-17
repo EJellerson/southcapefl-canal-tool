@@ -236,8 +236,8 @@ JS = [
     ("set('sw-a-note', g('homes') + ' waterfront addresses in ' + g('zip') + ': ' + g('where') + '.' +",
      f"set('sw-a-note', g('homes') + ' adresses au bord de l’eau, ' + (g('zip').indexOf(' ') > 0 ? 'codes postaux ' : "
      f"'code postal ') + g('zip') + '{NB}: ' + g('where') + '.' +", 1),
-    ("(canal ? ' Times at 6.5 mph along the canals to open water.' : ' Times at 25 mph in open water.')",
-     f"(canal ? ' Temps calculés à 6,5 mph (10,5{NB}km/h) dans les canaux jusqu’à l’eau libre.' : ' Temps calculés à 25 mph "
+    ("(canal ? ' Times at 8 mph along the canals to open water.' : ' Times at 25 mph in open water.')",
+     f"(canal ? ' Temps calculés à 8 mph (12,9{NB}km/h) dans les canaux jusqu’à l’eau libre.' : ' Temps calculés à 25 mph "
      f"(40{NB}km/h) en eau libre.')", 1),
     ("'sanibel': 'Sanibel or Captiva',", "'sanibel': 'Sanibel ou Captiva',", 1),
     ("'pine-island': 'Pine Island or Matlacha'", "'pine-island': 'Pine Island ou Matlacha'", 1),
@@ -364,9 +364,9 @@ PAGES = {
             ("Temps en bateau et tirant d’air sous les ponts", [
                 "Les temps en bateau sont des estimations le long d’un itinéraire qui passe par une passe balisée jusqu’au golfe. "
                 f"Ils suivent les zones de vitesse de protection des lamantins fixées par l’État{NB}: 5{NB}mph (8{NB}km/h) en "
-                f"zone de vitesse minimale, 6,5{NB}mph (10,5{NB}km/h) en zone de vitesse lente et dans les canaux sans zone "
+                f"zone de vitesse minimale, 8{NB}mph (12,9{NB}km/h) en zone de vitesse lente et dans les canaux sans zone "
                 "affichée, la limite affichée dans les zones plus rapides, et la vitesse de croisière que vous choisissez en eau "
-                "libre. Ils ne tiennent pas compte des marées, de la météo, du trafic ni des arrêts, et les zones locales et les "
+                "libre. Quand une zone change selon la saison, ils retiennent la saison la plus rapide. Ils ne tiennent pas compte des marées, de la météo, du trafic ni des arrêts, et les zones locales et les "
                 "panneaux peuvent être plus stricts.",
                 "Les hauteurs libres sous les ponts proviennent du National Bridge Inventory quand il en publie une, en général "
                 "mesurée au niveau moyen des pleines mers, et elles sont plus basses à marée haute. Mesurez votre bateau et "
@@ -491,10 +491,10 @@ TOOL = [
     ('<h1 class="scf-title">How far is the Gulf from your dock?</h1>',
      f'<h1 class="scf-title">À combien de temps du golfe est votre ponton{NNB}?</h1>', 1),
     ("Enter a waterfront address from Boca Grande, Pine Island and Cape Coral to Naples and Marco Island, and watch the boat "
-     "route through the pass to the Gulf. In Cape Coral, the route runs to open water at 6.5 mph.",
+     "route through the pass to the Gulf. In Cape Coral, the route runs to open water at 8 mph.",
      "Entrez une adresse au bord de l’eau, de Boca Grande, Pine Island et Cape Coral jusqu’à Naples et Marco Island, et suivez "
-     f"l’itinéraire en bateau par la passe jusqu’au golfe. À Cape Coral, l’itinéraire mène à l’eau libre, à 6,5{NB}mph "
-     f"(10,5{NB}km/h).", 1),
+     f"l’itinéraire en bateau par la passe jusqu’au golfe. À Cape Coral, l’itinéraire mène à l’eau libre, à 8{NB}mph "
+     f"(12,9{NB}km/h).", 1),
     ('for="scf-addr">Waterfront address</label>', 'for="scf-addr">Adresse au bord de l’eau</label>', 1),
     ('placeholder="e.g. 1234 Gordon Dr"', 'placeholder="ex. 1234 Gordon Dr"', 1),
     ('aria-label="Matching addresses"', 'aria-label="Adresses correspondantes"', 1),
@@ -506,23 +506,25 @@ TOOL = [
     ('aria-label="Zoom out">', 'aria-label="Dézoomer">', 1),
     ("<span>Loading the map</span>", "<span>Chargement de la carte</span>", 1),
     ("<p>Boat time to the Gulf</p>", "<p>Temps en bateau jusqu’au golfe</p>", 1),
-    ("Estimates only. Times follow the state’s manatee speed zones: 5 mph at idle speed, 6.5 mph at slow speed and in canals "
+    ("Estimates only. Times follow the state’s manatee speed zones: 5 mph at idle speed, 8 mph at slow speed and in canals "
      "with no posted zone, the posted limit in 20 to 30 mph zones, and your cruising speed in open water. Where a zone changes "
-     "with the season, the times use its slower season. They leave out tides, weather, traffic and stops. Routes use the "
-     "maintained passes only, so Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass and Hurricane Pass are left out. "
+     "with the season, the times use its faster season. They leave out tides, weather, traffic and stops. Routes use the "
+     "maintained passes only, so Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass and Hurricane Pass are left out, "
+     "and they cross the Sanibel Causeway under its tall A span. "
      "Local zones and posted signs can be stricter. In Cape Coral, times run from the dock through the canals to the first "
-     "open water at 6.5 mph. Bridge clearances come from the National Bridge Inventory where it publishes one, and in Cape "
+     "open water at 8 mph. Bridge clearances come from the National Bridge Inventory where it publishes one, and in Cape "
      "Coral from the City of Cape Coral bridge inventory, typically at mean high water. Check the water depth and measure your "
      "boat before you buy. Map data: OpenStreetMap contributors, Florida Fish and Wildlife Conservation Commission, the "
      "National Bridge Inventory, the City of Cape Coral, Lee County and the Collier County Property Appraiser.",
      f"Estimations seulement. Les temps suivent les zones de vitesse de protection des lamantins fixées par l’État{NB}: "
-     f"5{NB}mph (8{NB}km/h) en zone de vitesse minimale, 6,5{NB}mph (10,5{NB}km/h) en zone de vitesse lente et dans les "
+     f"5{NB}mph (8{NB}km/h) en zone de vitesse minimale, 8{NB}mph (12,9{NB}km/h) en zone de vitesse lente et dans les "
      "canaux sans zone affichée, la limite affichée dans les zones de 20 à 30 mph, et votre vitesse de croisière en eau libre. "
-     "Quand une zone change selon la saison, les temps retiennent la saison la plus lente. Ils ne tiennent pas compte des "
+     "Quand une zone change selon la saison, les temps retiennent la saison la plus rapide. Ils ne tiennent pas compte des "
      "marées, de la météo, du trafic ni des arrêts. Les itinéraires n’empruntent que les passes entretenues, ce qui exclut "
-     "Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass et Hurricane Pass. Les zones locales et les panneaux peuvent "
+     "Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass et Hurricane Pass, et passent sous la travée A, la plus "
+     "haute, du Sanibel Causeway. Les zones locales et les panneaux peuvent "
      "être plus stricts. À Cape Coral, les temps vont du ponton jusqu’à la première eau libre par les canaux, à "
-     f"6,5{NB}mph (10,5{NB}km/h). Les hauteurs libres sous les ponts proviennent du National Bridge Inventory quand il en "
+     f"8{NB}mph (12,9{NB}km/h). Les hauteurs libres sous les ponts proviennent du National Bridge Inventory quand il en "
      "publie une, et à Cape Coral de l’inventaire des ponts de la ville, en général au niveau moyen des pleines mers. "
      "Vérifiez la profondeur d’eau et mesurez votre bateau avant d’acheter. "
      f"Données{NB}: contributeurs d’OpenStreetMap, Florida Fish and Wildlife Conservation Commission, National Bridge "
@@ -561,9 +563,9 @@ TOOL = [
      'son itinéraire jusqu’au golfe. Chaque voie d’eau est teintée selon son temps en bateau\\u00a0: plus c’est foncé, plus le '
      'trajet est long."', 1),
     (': "Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. In Cape Coral, the shading is the '
-     'time to open water at 6.5 mph. Search an address, or zoom in and tap a home to see its exact route.")',
+     'time to open water at 8 mph. Search an address, or zoom in and tap a home to see its exact route.")',
      ': "Chaque voie d’eau est teintée selon son temps en bateau jusqu’au golfe\\u00a0: plus c’est foncé, plus le trajet est '
-     'long. À Cape Coral, la teinte indique le temps jusqu’à l’eau libre, à 6,5\\u00a0mph. Cherchez une adresse, ou zoomez et '
+     'long. À Cape Coral, la teinte indique le temps jusqu’à l’eau libre, à 8\\u00a0mph. Cherchez une adresse, ou zoomez et '
      'touchez une maison pour voir son itinéraire exact.")', 1),
     ("' Your email unlocks the boat time, the speed zones and every bridge.'",
      "' Votre e-mail débloque le temps en bateau, les zones de vitesse et chaque pont.'", 1),

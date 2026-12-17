@@ -9,12 +9,17 @@ with a visitor's own cruise speed:
 
   class  water                                         mph (default)
   0      idle-speed zone                               5
-  1      slow-speed zone                               6.5
-  2      unposted canal or creek (narrower than open)  6.5  (counted as slow speed)
+  1      slow-speed zone                               8
+  2      unposted canal or creek (narrower than open)  8  (counted as slow speed)
   3      20 mph zone                                   20, or cruise if lower
   4      25 mph zone                                   25, or cruise if lower
   5      30 mph zone (marked channels)                 30, or cruise if lower
   6      unposted open water                           cruise (25)
+
+Slow speed has no number in the law (off plane and settled, with minimum wake), so slow-speed zones and unposted
+canals run at the pace boats keep in Cape Coral's slow-speed canals, 8 mph (Eric, Dec 16, 2026; 6.5 before). Idle
+speed stays at 5, and a posted limit is never exceeded. Seasonal zones count at their faster season (coast_raster.py).
+The region's closed bridges (region.closed_bridges) are blocked, so no route passes under them.
 
 A segment is also flagged when it runs through open water (coast_raster.py), which gives each route its
 "open water" milestone. Zones come from FWC's state manatee protection rule; local zones and posted signs
@@ -42,7 +47,7 @@ from shapely.geometry import LineString
 import grid_paths
 import region
 
-MPH = [5.0, 6.5, 6.5, 20.0, 25.0, 30.0, 25.0]
+MPH = [5.0, 8.0, 8.0, 20.0, 25.0, 30.0, 25.0]
 CRUISE = 25.0
 CLASS_NAMES = ["idle", "slow", "canal", "20 mph", "25 mph", "30 mph", "open"]
 DOCK_MAX_M = 12.0     # a parcel within this distance of tidal water has a dock frontage
@@ -89,6 +94,22 @@ def gates(rg, water):
     return rr[keep], cc[keep], which[keep]
 
 
+def closed(rg):
+    """Cells under the region's closed bridges (region.closed_bridges), widened by one cell so no diagonal step
+    slips between them, or None."""
+    if not rg.closed_bridges:
+        return None
+    cr = json.load(open(f"{rg.out}/crossings.json"))["crossings"]
+    ids = [c["id"] + 1 for c in cr if set(c["nbi"]) & set(rg.closed_bridges)]
+    found = {n for c in cr for n in c["nbi"] if n in rg.closed_bridges}
+    if found != set(rg.closed_bridges):
+        sys.exit(f"closed bridges not among the crossings: {sorted(set(rg.closed_bridges) - found)}")
+    shut = np.isin(np.load(f"{rg.out}/crossing_ids.npy"), ids)
+    shut = ndimage.binary_dilation(shut, structure=np.ones((3, 3), bool))
+    print("closed:", [c["name"] for c in cr if c["id"] + 1 in ids], f"({int(shut.sum()):,} cells)")
+    return shut
+
+
 def costs(rg):
     water, openw, cls = classes(rg)
     del openw
@@ -96,6 +117,10 @@ def costs(rg):
     names = [p[0] for p in rg.passes]
     print("gate cells per pass:", {n: int((np.array(names)[which] == n).sum()) for n in dict.fromkeys(names)})
     nav = cls < 255
+    shut = closed(rg)
+    if shut is not None:
+        nav &= ~shut
+        del shut
     nav[rr, cc] = True
     cls[rr, cc] = 6
     # a mild pull toward mid-channel: distance (cells) to the nearest cell a boat can't use. The full-grid

@@ -1,6 +1,6 @@
 """Cape Coral's homes for the regional boat-time map (solinesellsswfl.com and swflimmobilier.com), taken from the Cape
 Coral tool's own export (data.json at the repo root, written by export_web.py). Both sites then give every Cape Coral
-home the same answer: its canal route and boat time to open water at 6.5 mph, with the City's bridge clearances.
+home the same answer: its canal route and boat time to open water at 8 mph, with the City's bridge clearances.
 Every other town keeps the regional rule, the posted speed zones out to the Gulf (Eric, Dec 16, 2026).
 
     python3 pipeline/cape_regional.py        # data.json -> swfl/tool/cape.json
@@ -8,7 +8,7 @@ Every other town keeps the regional rule, the posted speed zones out to the Gulf
         swfl/tool/cape.json -o swfl/tool/swfl.json
 
 The output has the layout of a region's export (coast_export.py), with these differences:
-  - every route segment is speed class 2 (canal, 6.5 mph, a speed the page never changes with the visitor's cruise
+  - every route segment is speed class 2 (canal, 8 mph, a speed the page never changes with the visitor's cruise
     speed), and each route's end is flagged as open water. The route ends are the Cape tool's exits (the
     Caloosahatchee River, Matlacha Pass and so on), listed in tree.names the way passes are;
   - tree.d is the Cape tool's canal distance from each vertex to its exit, so the page times each home exactly as the
@@ -18,7 +18,7 @@ The output has the layout of a region's export (coast_export.py), with these dif
     whose route end is named for the Caloosahatchee) keeps that name in homes.o, {home: name index};
   - bridges are [x, y, clearance in inches, name, 0, listed]: the spans of one City-listed bridge count once, and
     every unlisted road crossing counts on its own, as on the Cape Coral map;
-  - meta.canal_mph (6.5) marks the region's homes as timed to open water at that speed.
+  - meta.canal_mph (8) marks the region's homes as timed to open water at that speed.
 """
 import json
 import sys

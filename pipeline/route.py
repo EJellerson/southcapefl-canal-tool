@@ -209,7 +209,7 @@ def main(conn_path="out/connectors_final.npy", barrier_path=None, tag="final", x
                "bridges": {str(k): v for k, v in vbr.items()}},
               open(f"out/tree_{tag}.json", "w"))
     print(res.status.value_counts().to_string())
-    mins = res.loc[res.status == "route", "meters"] / 1609.344 / 6.5 * 60
+    mins = res.loc[res.status == "route", "meters"] / 1609.344 / 8.0 * 60
     print("minutes (route): ", mins.describe(percentiles=[.1, .25, .5, .75, .9]).round(1).to_dict())
     print("verts:", len(verts))
     b = res.loc[res.status == "route", "bridges"]

@@ -13,7 +13,7 @@ requested: owner names, mailing addresses, values, sales and exemptions are neve
 
 Condo units are separate parcels stacked on their building's lot, so lots are deduplicated by shape and every
 unit's street address joins its lot (the same layout as collier_parcels.py). Cape Coral is left out on purpose:
-its homes come from the Cape Coral tool's own routes (cape_regional.py), at its 6.5 mph canal rule.
+its homes come from the Cape Coral tool's own routes (cape_regional.py), at its 8 mph canal rule.
 """
 import os
 import sys

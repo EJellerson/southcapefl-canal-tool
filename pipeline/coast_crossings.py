@@ -98,6 +98,10 @@ def main(key="naples"):
 
     cands = []    # (footprint, record) per OSM bridge
     osm = gpd.read_file(f"{rg.data}osm_bridges.geojson").to_crs(26917)
+    gone = osm.osm_id2.astype(str).isin(rg.ignore_bridges)
+    if gone.any():
+        print(f"left out: {int(gone.sum())} OpenStreetMap bridge ways that do not exist (region.ignore_bridges)")
+    osm = osm[~gone]
     for _, b in osm.iterrows():
         g = b.geometry
         if g is None or g.is_empty:

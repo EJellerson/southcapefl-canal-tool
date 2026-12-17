@@ -167,7 +167,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
 <div class="scf-tool" id="scf-tool">
   <header class="scf-head">
     <h1 class="scf-title">How far is the Gulf from your dock?</h1>
-    <p class="scf-sub">Enter a waterfront address from Boca Grande, Pine Island and Cape Coral to Naples and Marco Island, and watch the boat route through the pass to the Gulf. In Cape Coral, the route runs to open water at 6.5 mph.</p>
+    <p class="scf-sub">Enter a waterfront address from Boca Grande, Pine Island and Cape Coral to Naples and Marco Island, and watch the boat route through the pass to the Gulf. In Cape Coral, the route runs to open water at 8 mph.</p>
   </header>
 
   <div class="scf-grid">
@@ -206,7 +206,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     <section class="scf-result" id="scf-result" aria-live="polite"></section>
   </div>
 
-  <p class="scf-note">Estimates only. Times follow the state’s manatee speed zones: 5 mph at idle speed, 6.5 mph at slow speed and in canals with no posted zone, the posted limit in 20 to 30 mph zones, and your cruising speed in open water. Where a zone changes with the season, the times use its slower season. They leave out tides, weather, traffic and stops. Routes use the maintained passes only, so Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass and Hurricane Pass are left out. Local zones and posted signs can be stricter. In Cape Coral, times run from the dock through the canals to the first open water at 6.5 mph. Bridge clearances come from the National Bridge Inventory where it publishes one, and in Cape Coral from the City of Cape Coral bridge inventory, typically at mean high water. Check the water depth and measure your boat before you buy. Map data: OpenStreetMap contributors, Florida Fish and Wildlife Conservation Commission, the National Bridge Inventory, the City of Cape Coral, Lee County and the Collier County Property Appraiser.</p>
+  <p class="scf-note">Estimates only. Times follow the state’s manatee speed zones: 5 mph at idle speed, 8 mph at slow speed and in canals with no posted zone, the posted limit in 20 to 30 mph zones, and your cruising speed in open water. Where a zone changes with the season, the times use its faster season. They leave out tides, weather, traffic and stops. Routes use the maintained passes only, so Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass and Hurricane Pass are left out, and they cross the Sanibel Causeway under its tall A span. Local zones and posted signs can be stricter. In Cape Coral, times run from the dock through the canals to the first open water at 8 mph. Bridge clearances come from the National Bridge Inventory where it publishes one, and in Cape Coral from the City of Cape Coral bridge inventory, typically at mean high water. Check the water depth and measure your boat before you buy. Map data: OpenStreetMap contributors, Florida Fish and Wildlife Conservation Commission, the National Bridge Inventory, the City of Cape Coral, Lee County and the Collier County Property Appraiser.</p>
 </div>
 
 <script>
@@ -722,7 +722,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
         ? "Enter " + esc(AREAS[area][3]) + " waterfront address above, or zoom in and tap a home, to see its canal route to open water at " + D.canal.mph + " mph. Each canal is shaded by its boat time, darker means a longer ride."
         : name
         ? "Enter " + esc(AREAS[area][3]) + " waterfront address above, or zoom in and tap a home, to see its route to the Gulf. Each waterway is shaded by its boat time, darker means a longer ride."
-        : "Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. In Cape Coral, the shading is the time to open water at 6.5 mph. Search an address, or zoom in and tap a home to see its exact route.") +
+        : "Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. In Cape Coral, the shading is the time to open water at 8 mph. Search an address, or zoom in and tap a home to see its exact route.") +
       (locked() ? ' Your email unlocks the boat time, the speed zones and every bridge.' : '') + '</p>';
   }
   function speedSelect() {

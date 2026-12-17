@@ -91,8 +91,9 @@ PAGES = {
                                  "notice. Verify any detail that matters to you before relying on it."]),
         ("Boat times and bridge clearances", [
             "Boat times are estimates along a route through a marked pass to the Gulf. They use the state's posted "
-            "manatee speed zones: 5 mph at idle speed, 6.5 mph at slow speed and in canals with no posted zone, the "
-            "posted limit in faster zones, and the cruising speed you choose in open water. They leave out tides, "
+            "manatee speed zones: 5 mph at idle speed, 8 mph at slow speed and in canals with no posted zone, the "
+            "posted limit in faster zones, and the cruising speed you choose in open water. Where a zone changes with "
+            "the season, they use its faster season. They leave out tides, "
             "weather, traffic and stops, and local zones and posted signs can be stricter.",
             "Bridge clearances come from the National Bridge Inventory where it publishes one, typically measured at "
             "mean high water, and are lower at high tide. Measure your boat and check the water depth before you "
