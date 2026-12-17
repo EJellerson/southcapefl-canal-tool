@@ -353,7 +353,240 @@
     /* boat time by area: each button carries its area's numbers (area_stats.py writes them). On phones a
        dropdown built from the same buttons takes their place, so every area fits in one line. Cape Coral's
        buttons (data-canal) time the ride to open water, as on the Cape Coral map. */
-    var areaBtns = d.querySelectorAll('.sw-chip[data-zip]'), areaPick = null;
+    var areaBtns = d.querySelectorAll('.sw-chip[data-zip]'), areaPick = null, amap = null;
+
+    /* ...and on a map (Dec 16), so the panel keeps its height however many areas there are. The buttons sit on a
+       drawing of the coast (swfl/area_map.py) at the middle of their homes (data-x, data-y: 10 m units, y south).
+       It opens on the chosen area and its neighbors (Naples), and moves like the boat-time map: drag with the mouse
+       or two fingers, zoom with the buttons, a pinch or Ctrl/Cmd + scroll; one finger and plain scrolling still
+       scroll the page. A label with no room beside its dot shrinks to the dot. */
+    var AREA_MAP = TOOL_ORIGIN + '/southcapefl-canal-tool/swfl/assets/area-map.svg';
+    function areaMap(group) {
+      var pins = [], i;
+      for (i = 0; i < areaBtns.length; i++) {
+        var b0 = areaBtns[i];
+        if (!b0.hasAttribute('data-x')) return null;
+        pins.push({ b: b0, x: +b0.getAttribute('data-x'), y: +b0.getAttribute('data-y'), w: 0, h: 0 });
+      }
+      var el = function (tag, cls) { var e = d.createElement(tag); e.className = cls; return e; };
+      var box = el('div', 'sw-amap'), stage = el('div', 'sw-amap-stage'), layer = el('div', 'sw-amap-pins'),
+          ctl = el('div', 'sw-amap-ctl'), tip = el('div', 'sw-amap-tip');
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', 'Carte des secteurs');
+      tip.setAttribute('aria-hidden', 'true');
+      box.appendChild(stage); box.appendChild(layer); box.appendChild(ctl); box.appendChild(tip);
+      each(pins, function (p) { p.b.classList.add('sw-apin'); layer.appendChild(p.b); });
+      group.parentNode.insertBefore(box, group);
+      group.parentNode.removeChild(group);
+
+      var W = 0, H = 0, svg = null, view = { cx: 0, cy: 0, s: 0.1 }, frame = 0, tipTimer = 0;
+      var MAX_S = 0.3, GAP = 12;
+      /* the map's reach: the areas with a margin, trimmed to the drawing once it has loaded */
+      var ext = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+      each(pins, function (p) {
+        ext.x0 = Math.min(ext.x0, p.x - 1500); ext.x1 = Math.max(ext.x1, p.x + 1500);
+        ext.y0 = Math.min(ext.y0, p.y - 1500); ext.y1 = Math.max(ext.y1, p.y + 1500);
+      });
+      var minS = function () { return H / (ext.y1 - ext.y0); };   /* never taller than the drawing; it is wide enough */
+      var clampS = function (s) { return Math.max(minS(), Math.min(MAX_S, s)); };
+      function clampView() {
+        var hw = W / 2 / view.s, hh = H / 2 / view.s;
+        view.cx = hw * 2 >= ext.x1 - ext.x0 ? (ext.x0 + ext.x1) / 2 : Math.max(ext.x0 + hw, Math.min(ext.x1 - hw, view.cx));
+        view.cy = hh * 2 >= ext.y1 - ext.y0 ? (ext.y0 + ext.y1) / 2 : Math.max(ext.y0 + hh, Math.min(ext.y1 - hh, view.cy));
+      }
+      /* show these areas, leaving room for the labels, which sit to the right of their dots when they can */
+      function fit(list) {
+        var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, L = 40, R = 150, T = 34, B = 64;
+        each(list, function (p) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+        view.s = clampS(Math.min((W - L - R) / Math.max(x1 - x0, 1), (H - T - B) / Math.max(y1 - y0, 1)));
+        view.cx = x0 - L / view.s + W / 2 / view.s;
+        view.cy = (y0 + y1) / 2;
+        clampView(); draw();
+      }
+      function hint(text) {
+        tip.textContent = text; tip.classList.add('sw-on');
+        clearTimeout(tipTimer); tipTimer = setTimeout(function () { tip.classList.remove('sw-on'); }, 1600);
+      }
+      function zoomAt(px, py, f) {
+        var mx = view.cx + (px - W / 2) / view.s, my = view.cy + (py - H / 2) / view.s, s = clampS(view.s * f);
+        view.cx = mx - (px - W / 2) / s; view.cy = my - (py - H / 2) / s; view.s = s;
+        clampView(); draw();
+      }
+      function measure() {
+        W = box.clientWidth; H = box.clientHeight;
+        each(pins, function (p) {
+          p.b.classList.remove('sw-apin--dot', 'sw-apin--off');
+          p.w = p.b.offsetWidth; p.h = p.b.offsetHeight;
+        });
+      }
+      function draw() { if (!frame) frame = requestAnimationFrame(render); }
+      function render() {
+        frame = 0;
+        if (!W || !H) return;
+        var vx = view.cx - W / 2 / view.s, vy = view.cy - H / 2 / view.s, s = view.s;
+        if (svg) svg.setAttribute('viewBox', vx + ' ' + vy + ' ' + W / s + ' ' + H / s);
+        /* what labels may not cover: the zoom buttons and every dot */
+        var c = ctl.getBoundingClientRect(), m = box.getBoundingClientRect();
+        var taken = [[c.left - m.left - 4, c.top - m.top - 4, c.width + 8, c.height + 8]];
+        each(pins, function (p) {
+          p.px = (p.x - vx) * s; p.py = (p.y - vy) * s;
+          var cr = taken[0];   /* a dot under the zoom buttons waits until the map moves */
+          p.on = p.px > -8 && p.px < W + 8 && p.py > -8 && p.py < H + 8 &&
+            !(p.px > cr[0] - 8 && p.px < cr[0] + cr[2] + 8 && p.py > cr[1] - 8 && p.py < cr[1] + cr[3] + 8);
+          if (p.on) taken.push([p.px - 8, p.py - 8, 16, 16]);
+        });
+        var free = function (r, own) {
+          if (r[0] < 4 || r[1] < 4 || r[0] + r[2] > W - 4 || r[1] + r[3] > H - 4) return false;
+          for (var k = 0; k < taken.length; k++) {
+            var t = taken[k];
+            if (t === own) continue;
+            if (r[0] < t[0] + t[2] && t[0] < r[0] + r[2] && r[1] < t[1] + t[3] && t[1] < r[1] + r[3]) return false;
+          }
+          return true;
+        };
+        /* the chosen area labels first, then the rest in the page's order */
+        var order = pins.slice().sort(function (a, b) {
+          return (b.b.getAttribute('aria-pressed') === 'true') - (a.b.getAttribute('aria-pressed') === 'true');
+        });
+        each(order, function (p) {
+          var b = p.b, dot = null, k, chosen = b.getAttribute('aria-pressed') === 'true';
+          b.classList.toggle('sw-apin--off', !p.on);
+          if (!p.on) return;
+          for (k = 1; k < taken.length; k++) if (taken[k][0] === p.px - 8 && taken[k][1] === p.py - 8) { dot = taken[k]; break; }
+          var sides = [['r', p.px + GAP, p.py - p.h / 2], ['l', p.px - GAP - p.w, p.py - p.h / 2],
+                       ['t', p.px - p.w / 2, p.py - GAP - p.h], ['b', p.px - p.w / 2, p.py + GAP]];
+          for (k = 0; k < sides.length; k++) {
+            var r = [sides[k][1], sides[k][2], p.w, p.h];
+            /* the chosen area always shows its name; the others make room for it */
+            if (chosen ? r[0] >= 4 && r[1] >= 4 && r[0] + r[2] <= W - 4 && r[1] + r[3] <= H - 4 : free(r, dot)) {
+              taken.push(r);
+              b.classList.remove('sw-apin--dot');
+              b.setAttribute('data-side', sides[k][0]);
+              b.style.left = r[0] + 'px'; b.style.top = r[1] + 'px';
+              return;
+            }
+          }
+          b.classList.add('sw-apin--dot');
+          b.removeAttribute('data-side');
+          b.style.left = (p.px - 12) + 'px'; b.style.top = (p.py - 12) + 'px';
+        });
+      }
+
+      var zin = el('button', 'sw-amap-btn'), zout = el('button', 'sw-amap-btn'), all = el('button', 'sw-amap-btn sw-amap-all');
+      zin.type = zout.type = all.type = 'button';
+      all.textContent = 'Tous les secteurs';
+      zout.textContent = '\u2212'; zout.setAttribute('aria-label', 'Dézoomer');
+      zin.textContent = '+'; zin.setAttribute('aria-label', 'Zoomer');
+      ctl.appendChild(all); ctl.appendChild(zout); ctl.appendChild(zin);
+      zin.addEventListener('click', function () { zoomAt(W / 2, H / 2, 1.6); });
+      zout.addEventListener('click', function () { zoomAt(W / 2, H / 2, 1 / 1.6); });
+      all.addEventListener('click', function () { fit(pins); });
+
+      /* mouse: drag to move; a drag is never a click on the area under it */
+      var drag = null, dragged = false;
+      box.addEventListener('mousedown', function (e) {
+        if (e.button !== 0 || ctl.contains(e.target)) return;
+        drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy, moved: false };
+      });
+      window.addEventListener('mousemove', function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+        if (!drag.moved) { drag.moved = true; box.classList.add('sw-amap-drag'); }
+        e.preventDefault();
+        view.cx = drag.cx - dx / view.s; view.cy = drag.cy - dy / view.s; clampView(); draw();
+      });
+      window.addEventListener('mouseup', function () {
+        if (!drag) return;
+        dragged = drag.moved; drag = null; box.classList.remove('sw-amap-drag');
+        setTimeout(function () { dragged = false; }, 0);
+      });
+      box.addEventListener('click', function (e) { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+      box.addEventListener('wheel', function (e) {
+        if (!(e.ctrlKey || e.metaKey)) { hint(/Mac|iP/.test(navigator.platform) ? 'Maintenez \u2318 et faites défiler pour zoomer' : 'Maintenez Ctrl et faites défiler pour zoomer'); return; }
+        e.preventDefault();
+        var r = box.getBoundingClientRect();
+        zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0022));
+      }, { passive: false });
+
+      /* touch: one finger scrolls the page; two move and pinch the map */
+      var pinch = null, swipe = null;
+      var tpos = function (t) { var r = box.getBoundingClientRect(); return [t.clientX - r.left, t.clientY - r.top]; };
+      box.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          var a = tpos(e.touches[0]), c2 = tpos(e.touches[1]), mx = (a[0] + c2[0]) / 2, my = (a[1] + c2[1]) / 2;
+          pinch = { d: Math.hypot(a[0] - c2[0], a[1] - c2[1]) || 1, s: view.s,
+                    wx: view.cx + (mx - W / 2) / view.s, wy: view.cy + (my - H / 2) / view.s };
+          swipe = null;
+        } else if (e.touches.length === 1) {
+          var q = tpos(e.touches[0]); swipe = { x: q[0], y: q[1], told: false };
+        }
+      }, { passive: false });
+      box.addEventListener('touchmove', function (e) {
+        if (pinch && e.touches.length === 2) {
+          e.preventDefault();
+          var a = tpos(e.touches[0]), c2 = tpos(e.touches[1]), mx = (a[0] + c2[0]) / 2, my = (a[1] + c2[1]) / 2;
+          view.s = clampS(pinch.s * Math.hypot(a[0] - c2[0], a[1] - c2[1]) / pinch.d);
+          view.cx = pinch.wx - (mx - W / 2) / view.s; view.cy = pinch.wy - (my - H / 2) / view.s;
+          clampView(); draw();
+        } else if (swipe && e.touches.length === 1 && !swipe.told) {
+          var q = tpos(e.touches[0]), dx = Math.abs(q[0] - swipe.x), dy = Math.abs(q[1] - swipe.y);
+          if (dx > 12 && dx > dy) { swipe.told = true; hint('Utilisez deux doigts pour déplacer la carte'); }
+        }
+      }, { passive: false });
+      box.addEventListener('touchend', function (e) { if (e.touches.length < 2) pinch = null; if (!e.touches.length) swipe = null; });
+      box.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+
+      /* a keyboard visitor tabbing to an area off the map brings it into view */
+      each(pins, function (p) {
+        p.b.addEventListener('focus', function () { if (!p.on) { view.cx = p.x; view.cy = p.y; clampView(); draw(); } });
+      });
+
+      /* the first view, once the map has a size (phones keep the dropdown and hide the map) */
+      var started = false;
+      function start() {
+        measure();
+        if (started || !W || !H) return;
+        started = true;
+        var first = pins[0];
+        each(pins, function (p) { if (p.b.getAttribute('aria-pressed') === 'true') first = p; });
+        fit(pins.filter(function (p) { return Math.hypot(p.x - first.x, p.y - first.y) < 1900; }));
+      }
+      start();
+      if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { if (started) { measure(); draw(); } });
+      if (window.ResizeObserver) new ResizeObserver(function () {
+        if (!started) start();
+        else if (box.clientWidth !== W || box.clientHeight !== H) { measure(); if (W && H) { clampView(); draw(); } }
+      }).observe(box);
+
+      /* the drawing of the coast loads once the panel is near */
+      var load = function () {
+        if (load.done) return; load.done = true;
+        fetch(AREA_MAP).then(function (r) { if (!r.ok) throw r; return r.text(); }).then(function (text) {
+          stage.innerHTML = text;
+          svg = stage.querySelector('svg');
+          var vb = svg && (svg.getAttribute('viewBox') || '').split(' ').map(Number);
+          if (vb && vb.length === 4) {
+            ext.x0 = Math.max(ext.x0, vb[0]); ext.y0 = Math.max(ext.y0, vb[1]);
+            ext.x1 = Math.min(ext.x1, vb[0] + vb[2]); ext.y1 = Math.min(ext.y1, vb[1] + vb[3]);
+          }
+          clampView(); draw();
+        }).catch(function () {});
+      };
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) { if (es[0].isIntersecting) load(); }, { rootMargin: '600px 0px' }).observe(box);
+      } else load();
+
+      return {
+        /* the dropdown's pick: keep it on the map */
+        show: function (b) {
+          if (!started) return;
+          for (var k = 0; k < pins.length; k++) if (pins[k].b === b && !pins[k].on) { view.cx = pins[k].x; view.cy = pins[k].y; clampView(); }
+          draw();
+        }
+      };
+    }
     function showArea(b) {
       var g = function (k) { return b.getAttribute('data-' + k); };
       var set = function (id, text) { var el = d.getElementById(id); if (el) el.textContent = text; };
@@ -370,6 +603,7 @@
       set('sw-a-pass-l', canal ? 'Où la plupart des maisons rejoignent l’eau libre' : 'Où la plupart des maisons rejoignent le golfe');
       set('sw-a-note', g('homes') + ' adresses au bord de l’eau, ' + (g('zip').indexOf(' ') > 0 ? 'codes postaux ' : 'code postal ') + g('zip') + ' : ' + g('where') + '.' +
         (canal ? ' Temps calculés à 6,5 mph (10,5 km/h) dans les canaux jusqu’à l’eau libre.' : ' Temps calculés à 25 mph (40 km/h) en eau libre.'));
+      if (amap) amap.show(b);
     }
     each(areaBtns, function (b) { b.addEventListener('click', function () { showArea(b); }); });
     var bya = d.querySelector('.sw-bya'), areaChips = bya && bya.querySelector('.sw-chips');
@@ -387,6 +621,7 @@
       areaPick.addEventListener('change', function () { showArea(areaBtns[+areaPick.value]); });
       areaChips.parentNode.insertBefore(areaPick, areaChips);
       bya.classList.add('sw-bya-js');
+      amap = areaMap(areaChips);
     }
 
     /* life on the water: the photo strip scrolls sideways (trackpad, shift + wheel, touch, arrow keys once

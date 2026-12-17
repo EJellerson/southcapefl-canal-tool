@@ -280,6 +280,40 @@ textarea.sw-input{min-height:120px;resize:vertical}
 .sw-abox p+p{margin-top:6px;font-size:14px;line-height:1.45;color:var(--sw-body)}
 .sw-bya-note{margin-top:16px;font-size:14px;line-height:1.5;color:var(--sw-label)}
 .sw-a-pick{display:none;margin-top:18px}
+/* boat time by area, on a map (Dec 16): sw.js moves the area buttons onto swfl/assets/area-map.svg. The panel keeps
+   its height; the map pans and zooms inside it. Without the script the buttons stay a plain list. */
+.sw-amap{position:relative;height:300px;margin-top:18px;border-radius:12px;overflow:hidden;background:#ECEDE7;
+  border:1px solid var(--sw-line);touch-action:pan-x pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.sw-amap.sw-amap-drag{cursor:grabbing}
+.sw-amap-stage,.sw-amap-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sw-amap-pins{position:absolute;inset:0}
+.sw-bya .sw-amap .sw-apin{position:absolute;left:0;top:0;min-height:0;padding:3px 10px;font-size:13px;line-height:18px;
+  white-space:nowrap;background:var(--sw-paper);border-color:rgba(15,39,48,.24);box-shadow:0 1px 3px rgba(15,39,48,.16)}
+.sw-bya .sw-amap .sw-apin[aria-pressed="true"]{background:var(--sw-accent);border-color:var(--sw-accent);color:#FFFEFB;z-index:2}
+.sw-bya .sw-amap .sw-apin:hover{border-color:var(--sw-accent)}
+.sw-amap .sw-apin::before{content:"";position:absolute;top:calc(50% - 7px);left:-19px;width:10px;height:10px;border-radius:50%;
+  background:var(--sw-ink);border:2px solid var(--sw-paper);box-shadow:0 0 0 1px rgba(15,39,48,.3)}
+.sw-amap .sw-apin[aria-pressed="true"]::before{background:var(--sw-accent)}
+.sw-amap .sw-apin[data-side="l"]::before{left:auto;right:-19px}
+.sw-amap .sw-apin[data-side="t"]::before{top:calc(100% + 5px);left:calc(50% - 7px)}
+.sw-amap .sw-apin[data-side="b"]::before{top:-19px;left:calc(50% - 7px)}
+.sw-bya .sw-amap .sw-apin.sw-apin--dot{width:24px;height:24px;padding:0;border:0;background:transparent;box-shadow:none;
+  font-size:0;color:transparent}
+.sw-amap .sw-apin.sw-apin--dot::before{top:5px;left:5px;right:auto}
+.sw-amap .sw-apin.sw-apin--off{opacity:0;pointer-events:none}
+.sw-amap .sw-apin:focus-visible,.sw-amap-btn:focus-visible{outline:2px solid var(--sw-accent);outline-offset:2px}
+.sw-amap .sw-zip{display:none}
+.sw-amap-ctl{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;gap:6px}
+.sw-amap-btn{min-width:34px;height:34px;padding:0 10px;border-radius:8px;border:1px solid rgba(15,39,48,.24);
+  background:var(--sw-paper);color:var(--sw-ink);font:600 18px/1 var(--sw-sans);cursor:pointer;
+  box-shadow:0 1px 3px rgba(15,39,48,.16)}
+.sw-amap-btn:hover{border-color:var(--sw-accent)}
+.sw-amap-btn:active{transform:scale(.97)}
+.sw-amap-all{font-size:13px}
+.sw-amap-tip{position:absolute;left:50%;top:12px;z-index:3;transform:translateX(-50%);padding:6px 12px;border-radius:999px;
+  background:rgba(15,39,48,.85);color:#FFFEFB;font-size:13px;line-height:1.4;white-space:nowrap;opacity:0;
+  pointer-events:none;transition:opacity .2s}
+.sw-amap-tip.sw-on{opacity:1}
 
 /* Meet Soline: her portrait, a short bio, the TF1 segment */
 .sw-meet{display:grid;grid-template-columns:.85fr 1.2fr .95fr;gap:20px}
@@ -379,6 +413,7 @@ textarea.sw-input{min-height:120px;resize:vertical}
   .sw-bya .sw-chip{padding:7px 12px;font-size:13px}
   .sw-bya-js .sw-chips{display:none}
   .sw-bya-js .sw-a-pick{display:block}
+  .sw-amap{display:none}
 }
 @media (max-width:480px){
   .sw-anum{font-size:28px}

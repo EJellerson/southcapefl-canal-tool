@@ -96,6 +96,7 @@ python3 pipeline/coast_export.py lee && cp out/lee/web/data.json swfl/tool/lee.j
 python3 pipeline/cape_regional.py                  # Cape Coral, from data.json
 python3 pipeline/coast_merge.py swfl/tool/naples.json swfl/tool/lee.json swfl/tool/pine.json swfl/tool/cape.json -o swfl/tool/swfl.json
 python3 swfl/area_stats.py                         # then paste the buttons into swfl/home.html
+python3 swfl/area_map.py                           # the home page's area map (swfl/assets/area-map.svg)
 python3 fr/build_fr.py                             # the French map, home page buttons and fr.js
 ```
 

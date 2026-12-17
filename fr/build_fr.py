@@ -126,7 +126,7 @@ for m in re.finditer(r'<button type="button" class="sw-chip" (data-zip=.*?)>(.*?
     if a["where"] not in WHERE:
         sys.exit(f"no French for the area {a['where']!r}: add it to WHERE in build_fr.py")
     fr = {"zip": a["zip"].replace(" and ", " et "), "median": a["median"], "range": a["range"].replace(" to ", " à "), "nobridge": a["nobridge"],
-          "pass": pass_fr(a["pass"]), "homes": num_fr(a["homes"]), "where": WHERE[a["where"]]}
+          "pass": pass_fr(a["pass"]), "homes": num_fr(a["homes"]), "where": WHERE[a["where"]], "x": a["x"], "y": a["y"]}
     pressed = 'aria-pressed="true"' in m.group(1)
     first = first or fr
     attrs = " ".join(f'data-{k}="{v}"' for k, v in fr.items()) + (" data-canal" if " data-canal" in m.group(1) else "")
@@ -246,6 +246,13 @@ JS = [
     (": 'How far is the Gulf from your ' + AREA_NAMES[area] + ' dock?';",
      f": 'À combien de temps du golfe est votre ponton à ' + AREA_NAMES[area] + '{NNB}?';", 1),
     ("var line = 'I’d like to talk about ' + params.get('address');", "var line = 'J’aimerais parler de ' + params.get('address');", 1),
+    ("box.setAttribute('aria-label', 'Map of the areas');", "box.setAttribute('aria-label', 'Carte des secteurs');", 1),
+    ("all.textContent = 'All areas';", "all.textContent = 'Tous les secteurs';", 1),
+    ("zout.setAttribute('aria-label', 'Zoom out');", "zout.setAttribute('aria-label', 'Dézoomer');", 1),
+    ("zin.setAttribute('aria-label', 'Zoom in');", "zin.setAttribute('aria-label', 'Zoomer');", 1),
+    ("'Hold \\u2318 and scroll to zoom' : 'Hold Ctrl and scroll to zoom'",
+     "'Maintenez \\u2318 et faites défiler pour zoomer' : 'Maintenez Ctrl et faites défiler pour zoomer'", 1),
+    ("hint('Use two fingers to move the map')", "hint('Utilisez deux doigts pour déplacer la carte')", 1),
     ("' min to open water' + (params.get('exit') ? ', ' + params.get('exit') : '')",
      "' min jusqu’à l’eau libre' + (params.get('exit') ? ', ' + params.get('exit') : '')", 1),
     ("' min to the Gulf' + (params.get('exit') ? ' through ' + params.get('exit') : '')",

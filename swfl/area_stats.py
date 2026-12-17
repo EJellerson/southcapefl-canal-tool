@@ -7,9 +7,10 @@ computeTimes): each stretch at its speed class, open water at a 25 mph cruise. C
 Cape Coral map instead: their canal distance to open water at the canal speed (6.5 mph), and their buttons carry
 data-canal so the panel says "open water". Prints the area buttons for home.html, one per area below (its ZIP
 codes, limited to its towns where a ZIP is shared), in the site's order: Naples, Bonita Springs, Marco Island,
-Fort Myers, the beaches and islands, Pine Island and Boca Grande, then Cape Coral. Paste them over the buttons in
-the "Boat time by area" panel whenever swfl.json is rebuilt, and update the four numbers under them to match the
-first button.
+Fort Myers, the beaches and islands, Pine Island and Boca Grande, then Cape Coral. Each button also carries where
+its homes are (data-x and data-y: the middle of its routed homes, in area_map.py's map units), so sw.js can set it
+on the panel's map. Paste them over the buttons in the "Boat time by area" panel whenever swfl.json is rebuilt, rerun
+area_map.py, and update the four numbers under the buttons to match the first one.
 """
 import json
 import math
@@ -99,27 +100,30 @@ def main():
             v, town = h["v"][i], cities[h["c"][i]]
             bridged, exit_pass = walk(v)
             secs = meters[v] / canal_mps if town in canal.get("cities", []) else T[v]
-            homes.setdefault((z, town), []).append((secs / 60, bridged, exit_pass))
+            homes.setdefault((z, town), []).append((secs / 60, bridged, exit_pass, h["x"][i], h["y"][i]))
 
     for zips, label, where, towns in AREAS:
         rows = [r for (z, town), rs in homes.items() if z in zips.split() and (towns is None or town in towns)
                 for r in rs]
         is_canal = all(town in canal.get("cities", []) for town in towns or [None])
-        mins = sorted(m for m, _, _ in rows)
+        mins = sorted(r[0] for r in rows)
         q1, _, q3 = statistics.quantiles(mins, n=4)
         passes = {}
-        for _, _, p in rows:
-            passes[p] = passes.get(p, 0) + 1
+        for r in rows:
+            passes[r[2]] = passes.get(r[2], 0) + 1
         main_passes = [p for p, c in sorted(passes.items(), key=lambda x: -x[1]) if c / len(rows) >= 0.25]
         if all(p.endswith(" Pass") for p in main_passes):     # "Capri or Caxambas Pass"
             pass_text = " or ".join(p[:-5] for p in main_passes) + " Pass"
         else:                                                  # "San Carlos Bay or Redfish Pass"
             pass_text = " or ".join(main_passes)
-        nobridge = round(100 * sum(1 for _, b, _ in rows if not b) / len(rows))
+        nobridge = round(100 * sum(1 for r in rows if not r[1]) / len(rows))
+        # on the map: 10 m units, y south (area_map.py)
+        mx, my = round(statistics.median(r[3] for r in rows) / 10), round(-statistics.median(r[4] for r in rows) / 10)
         z = zips.split()
         print(f'<button type="button" class="sw-chip" data-zip="{" and ".join(z)}" data-median="{round(statistics.median(mins))}" '
               f'data-range="{round(q1)} to {round(q3)}" data-nobridge="{nobridge}" data-pass="{pass_text}" '
-              f'data-homes="{len(rows):,}" data-where="{where}"{" data-canal" if is_canal else ""} aria-pressed="false">'
+              f'data-homes="{len(rows):,}" data-where="{where}"{" data-canal" if is_canal else ""} data-x="{mx}" data-y="{my}" '
+              f'aria-pressed="false">'
               f'{label} <span class="sw-zip">{", ".join(z)}</span></button>')
 
 
