@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boat Time to the Gulf | Southwest Florida Waterfront Map</title>
-<meta name="description" content="Enter a waterfront address from Fort Myers, Sanibel and Bonita Springs to Naples and Marco Island and watch the boat route through the pass to the Gulf, with the speed zones and every bridge.">
+<meta name="description" content="Enter a waterfront address from Boca Grande, Pine Island and Cape Coral to Naples and Marco Island and watch its boat route out, with the speed zones and every bridge.">
 <link rel="canonical" href="https://solinesellsswfl.com/boat-time">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -167,7 +167,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
 <div class="scf-tool" id="scf-tool">
   <header class="scf-head">
     <h1 class="scf-title">How far is the Gulf from your dock?</h1>
-    <p class="scf-sub">Enter a waterfront address from Fort Myers, Sanibel and Bonita Springs to Naples and Marco Island, and watch the boat route through the pass to the Gulf.</p>
+    <p class="scf-sub">Enter a waterfront address from Boca Grande, Pine Island and Cape Coral to Naples and Marco Island, and watch the boat route through the pass to the Gulf. In Cape Coral, the route runs to open water at 6.5 mph.</p>
   </header>
 
   <div class="scf-grid">
@@ -206,7 +206,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     <section class="scf-result" id="scf-result" aria-live="polite"></section>
   </div>
 
-  <p class="scf-note">Estimates only. Times follow the state’s manatee speed zones: 5 mph at idle speed, 6.5 mph at slow speed and in canals with no posted zone, the posted limit in 20 to 30 mph zones, and your cruising speed in open water. Where a zone changes with the season, the times use its slower season. They leave out tides, weather, traffic and stops. Routes use the maintained passes only, so Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass and Hurricane Pass are left out. Local zones and posted signs can be stricter. Bridge clearances come from the National Bridge Inventory where it publishes one, typically at mean high water. Check the water depth and measure your boat before you buy. Map data: OpenStreetMap contributors, Florida Fish and Wildlife Conservation Commission, the National Bridge Inventory, Lee County and the Collier County Property Appraiser. Cape Coral homes are on <a href="https://southcapeflorida.com/open-water" target="_top">the Cape Coral map</a>.</p>
+  <p class="scf-note">Estimates only. Times follow the state’s manatee speed zones: 5 mph at idle speed, 6.5 mph at slow speed and in canals with no posted zone, the posted limit in 20 to 30 mph zones, and your cruising speed in open water. Where a zone changes with the season, the times use its slower season. They leave out tides, weather, traffic and stops. Routes use the maintained passes only, so Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass and Hurricane Pass are left out. Local zones and posted signs can be stricter. In Cape Coral, times run from the dock through the canals to the first open water at 6.5 mph. Bridge clearances come from the National Bridge Inventory where it publishes one, and in Cape Coral from the City of Cape Coral bridge inventory, typically at mean high water. Check the water depth and measure your boat before you buy. Map data: OpenStreetMap contributors, Florida Fish and Wildlife Conservation Commission, the National Bridge Inventory, the City of Cape Coral, Lee County and the Collier County Property Appraiser.</p>
 </div>
 
 <script>
@@ -220,7 +220,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     cruiseChoices: [15, 20, 25, 30, 35, 40],
     bins: [10, 20, 30, 45], // minutes
     ramp: ["#E98A3E", "#D46B24", "#B84F16", "#8C370E", "#5A2309"],
-    colors: { land: "#ECEDE7", gulf: "#86B9D4", tidal: "#A9D0E3", open: "#97C5DD", lake: "#CFDCC6", grayDot: "#9AA3A8",
+    colors: { land: "#ECEDE7", gulf: "#86B9D4", tidal: "#A9D0E3", open: "#97C5DD", lake: "#CFDCC6", grayDot: "#9AA3A8", freshDot: "#8E9A8A",
               ink: "#0F2730", route: "#B84F16", halo: "#FFFEFB", label: "#244E63" }
   };
   // speed classes, as exported by the pipeline (coast_route.py)
@@ -265,12 +265,24 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   var DIRS = { NORTH: "N", SOUTH: "S", EAST: "E", WEST: "W", SOUTHWEST: "SW", SOUTHEAST: "SE", NORTHWEST: "NW", NORTHEAST: "NE" };
   // place words a visitor may add after the street; only dropped at the end, since street names use them too
   var TAIL = { NAPLES: 1, MARCO: 1, ISLAND: 1, GOODLAND: 1, BONITA: 1, SPRINGS: 1, FORT: 1, FT: 1, MYERS: 1, BEACH: 1,
-    SANIBEL: 1, CAPTIVA: 1, ESTERO: 1, FL: 1, FLA: 1, FLORIDA: 1, USA: 1 };
+    SANIBEL: 1, CAPTIVA: 1, ESTERO: 1, MATLACHA: 1, BOKEELIA: 1, USEPPA: 1, FL: 1, FLA: 1, FLORIDA: 1, USA: 1 };
+  // place names of more than one word, dropped as a whole at the end ("North Fort Myers" keeps no stray N)
+  var PLACES = [["NORTH", "FORT", "MYERS"], ["NORTH", "FT", "MYERS"], ["N", "FORT", "MYERS"], ["N", "FT", "MYERS"],
+    ["CAPE", "CORAL"], ["SAINT", "JAMES", "CITY"], ["ST", "JAMES", "CITY"], ["SAINT", "JAMES"], ["ST", "JAMES"],
+    ["MATLACHA", "ISLES"], ["PINE", "ISLAND"], ["BOCA", "GRANDE"], ["UPPER", "CAPTIVA"], ["CAYO", "COSTA"]];
+  function dropPlace(t) {
+    for (var i = 0; i < PLACES.length; i++) {
+      var w = PLACES[i], n = w.length;
+      if (t.length > n && w.every(function (x, j) { return t[t.length - n + j] === x; })) { t.length -= n; return true; }
+    }
+    if (t.length > 1 && (TAIL[t[t.length - 1]] || /^\d{5}(-\d{4})?$/.test(t[t.length - 1]))) { t.pop(); return true; }
+    return false;
+  }
   function tokens(s) {
     var str = String(s).toUpperCase();
     if (str.indexOf(",") > 0) str = str.slice(0, str.indexOf(","));      // "123 Main St, Naples, FL" keeps the street
     var t = str.replace(/[.#]/g, " ").replace(/\s+/g, " ").trim().split(" ");
-    while (t.length > 1 && (TAIL[t[t.length - 1]] || /^\d{5}(-\d{4})?$/.test(t[t.length - 1]))) t.pop();
+    while (dropPlace(t)) {}
     var out = [];
     for (var i = 0; i < t.length; i++) {
       var w = t[i];
@@ -288,6 +300,12 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     var vx = new Float32Array(n), vy = new Float32Array(n), seg = new Float32Array(n), kids = new Uint16Array(n);
     for (k = 0; k < n; k++) { vx[k] = t.v[2 * k]; vy[k] = t.v[2 * k + 1]; }
     for (k = 0; k < n; k++) { var p = t.p[k]; if (p >= 0) { kids[p]++; seg[k] = Math.hypot(vx[k] - vx[p], vy[k] - vy[p]); } }
+    // Cape Coral's routes carry their canal distance (meters to open water), so its homes time exactly as on the
+    // Cape Coral map; the drawn line is simplified, so a little shorter
+    (t.d || []).forEach(function (r) {
+      var v0 = r[0], m = r[1];
+      for (var j = 0; j < m.length; j++) { var q = v0 + j, pq = t.p[q]; if (pq >= 0) seg[q] = m[j] - m[pq - v0]; }
+    });
     // the pass each vertex leaves by
     var pass = new Int16Array(n).fill(-2), stack = [];
     for (k = 0; k < n; k++) {
@@ -297,7 +315,10 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       while (stack.length) { var q = stack.pop(); pass[q] = pass[t.p[q]]; }
     }
     var cities = raw.meta.cities || ["Naples"];
-    var homes = { n: h.a.length, a: h.a, z: h.z, c: h.c, x: h.x, y: h.y, v: h.v, s: h.s, tok: [], cities: cities };
+    var homes = { n: h.a.length, a: h.a, z: h.z, c: h.c, x: h.x, y: h.y, v: h.v, s: h.s, o: h.o || {}, tok: [], cities: cities };
+    // cities timed to open water at the canal speed (Cape Coral), not to the Gulf
+    var canal = raw.meta.canal || { mph: 0, cities: [] }, canalC = {};
+    cities.forEach(function (c, ci) { if (canal.cities.indexOf(c) >= 0) canalC[ci] = 1; });
     for (k = 0; k < homes.n; k++) homes.tok.push(tokens(h.a[k]));
     // docks downstream of each vertex: drops the one-home stubs from mid-channel to a seawall and
     // lets busy channels draw heavier than dead-end fingers
@@ -320,7 +341,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       paths: { gulf: pathFrom(raw.base.gulf, true), tidal: pathFrom(raw.base.tidal, true), open: pathFrom(raw.base.open, true),
                lakes: pathFrom(raw.base.lakes || [], true) },
       labels: raw.labels, vx: vx, vy: vy, seg: seg, par: t.p, key: t.k, pass: pass, cnt: cnt, names: t.names, vb: t.b || {},
-      br: raw.bridges || [], bUsed: usedBridges(t.b || {}), homes: homes, grid: grid, T: null, net: null,
+      br: raw.bridges || [], bUsed: usedBridges(t.b || {}), homes: homes, grid: grid, T: null, net: null, canal: canal, canalC: canalC,
       cityBox: [x0 - 300, y0 - 300, x1 + 300, y1 + 300], bounds: [x0 - 6000, y0 - 6000, x1 + 6000, y1 + 6000]
     };
   }
@@ -377,7 +398,13 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     for (var k = 0; k < 7; k++) if (m[k] >= 80) rows.push({ k: k, meters: m[k], minutes: m[k] / sp[k] / 60 });   // skip slivers at zone edges
     return rows;
   }
-  function exitName(i) { var v = D.homes.v[i], p = v >= 0 ? D.pass[v] : -1; return p >= 0 ? D.names[p] : "the Gulf"; }
+  function exitName(i) {
+    var o = D.homes.o[i]; if (o !== undefined) return D.names[o];
+    var v = D.homes.v[i], p = v >= 0 ? D.pass[v] : -1; return p >= 0 ? D.names[p] : isCanal(i) ? "open water" : "the Gulf";
+  }
+  // Cape Coral's homes: timed as on the Cape Coral map, by canal to open water at its canal speed
+  function isCanal(i) { return !!D.canalC[D.homes.c ? D.homes.c[i] : 0]; }
+  function theExit(i) { var n = exitName(i); return /River$/.test(n) ? "the " + n : n; }
   function city(i) { return D.homes.cities[D.homes.c ? D.homes.c[i] : 0] || "Naples"; }
   function fullAddr(i) { return D.homes.a[i] + ", " + city(i) + (D.homes.z[i] ? " " + D.homes.z[i] : ""); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -389,7 +416,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     var list = [], byName = {}, low = 0, unknown = 0;
     routeBridges(i).forEach(function (id) {
       var b = D.br[id]; if (!b) return;
-      var key = b[3] ? b[3] : "x" + id, prev = byName[key];
+      var key = b[3] && !(b.length > 5 && !b[5]) ? b[3] : "x" + id, prev = byName[key];
       if (prev) { if (b[2] > 0 && (prev.clr <= 0 || b[2] < prev.clr)) prev.clr = b[2]; return; }
       var item = { name: b[3] || (b[4] ? "Footbridge" : "Road bridge"), clr: b[2], foot: !!b[4] };
       byName[key] = item; list.push(item);
@@ -486,8 +513,8 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       D.labels.forEach(function (l) {
         var hw = c.measureText(l[0]).width / 2 + 4;
         for (var j = 0; j < l[1].length; j++) {
-          // pass names sit just off the beach, on the Gulf side
-          var p = toScreen(l[1][j][0], l[1][j][1]); p = [p[0] - hw - 10, p[1]];
+          // pass names sit just off the beach, on the Gulf side; Cape Coral's (ending in 1) center on their point
+          var p = toScreen(l[1][j][0], l[1][j][1]); if (!l[2]) p = [p[0] - hw - 10, p[1]];
           var bx = [p[0] - hw, p[1] - 9, p[0] + hw, p[1] + 9];
           if (bx[0] < 6 || bx[2] > W - 6 || bx[1] < 6 || bx[3] > H - 4) continue;
           if (taken.some(function (o) { return !(bx[2] < o[0] || bx[0] > o[2] || bx[3] < o[1] || bx[1] > o[3]); })) continue;
@@ -506,7 +533,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       if (x < -m || y < -m || x > W + m || y > H + m) continue;
       var st = h.s[i];
       c.beginPath(); c.arc(x, y, r, 0, 6.2832);
-      c.fillStyle = st === 3 ? CONFIG.colors.grayDot : st === 1 ? CONFIG.ramp[0] : CONFIG.ramp[bin(homeMinutes(i))];
+      c.fillStyle = st === 3 ? CONFIG.colors.grayDot : st === 2 ? CONFIG.colors.freshDot : st === 1 ? CONFIG.ramp[0] : CONFIG.ramp[bin(homeMinutes(i))];
       c.fill(); c.lineWidth = 1.2; c.strokeStyle = CONFIG.colors.halo; c.stroke();
     }
   }
@@ -670,7 +697,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   function animate(i) {
     cancelAnim();
     var st = D.homes.s[i], minutes = homeMinutes(i);
-    if (st === 3) { state.progress = 1; requestRender(); chip.hidden = true; return; }
+    if (st === 3 || st === 2) { state.progress = 1; requestRender(); chip.hidden = true; return; }
     if (reduceMotion || st !== 0) { state.progress = 1; requestRender(); setChip(minutes); return; }
     var dur = locked() ? 4200 : Math.min(7000, 2600 + minutes * 90), t0 = null;
     state.progress = 0;
@@ -689,10 +716,13 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   // ---------- panels ----------
   function cityIntro() {
     var name = area ? AREAS[area][0] : "";
-    result.innerHTML = '<p class="scf-kicker">' + (name ? esc(name) : "Fort Myers to Goodland, one map") + '</p>' +
-      '<p class="scf-intro">' + (name
+    var canalArea = name && AREAS[area][2].some(function (c) { return D && D.canal.cities.indexOf(c) >= 0; });
+    result.innerHTML = '<p class="scf-kicker">' + (name ? esc(name) : "Boca Grande to Goodland, one map") + '</p>' +
+      '<p class="scf-intro">' + (canalArea
+        ? "Enter " + esc(AREAS[area][3]) + " waterfront address above, or zoom in and tap a home, to see its canal route to open water at " + D.canal.mph + " mph. Each canal is shaded by its boat time, darker means a longer ride."
+        : name
         ? "Enter " + esc(AREAS[area][3]) + " waterfront address above, or zoom in and tap a home, to see its route to the Gulf. Each waterway is shaded by its boat time, darker means a longer ride."
-        : "Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. Search an address, or zoom in and tap a home to see its exact route.") +
+        : "Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. In Cape Coral, the shading is the time to open water at 6.5 mph. Search an address, or zoom in and tap a home to see its exact route.") +
       (locked() ? ' Your email unlocks the boat time, the speed zones and every bridge.' : '') + '</p>';
   }
   function speedSelect() {
@@ -701,9 +731,11 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       "</select></label>";
   }
   function showResult(i) {
-    var s = D.homes.s[i], addr = esc(fullAddr(i)), html;
-    if (s === 0 && locked()) { lockedResult(i); return; }
-    if (s === 0) {
+    var s = D.homes.s[i], addr = esc(fullAddr(i)), html, canal = isCanal(i);
+    if ((s === 0 || canal && s === 4) && locked()) { lockedResult(i); return; }
+    if (canal) {
+      html = canalHtml(i, s, addr);
+    } else if (s === 0) {
       var meters = homeMeters(i), info = routeBridgeInfo(i), nb = info.list.length, om = openMinutes(i), rows = breakdown(i);
       html = '<p class="scf-kicker">Boat time to the Gulf</p>' +
         '<p class="scf-big"><span>' + fmtMin(homeMinutes(i)) + "</span><small>min</small></p>" +
@@ -738,13 +770,41 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       // unlocked on Soline's site: one tap asks her for homes like this, with nothing to retype
       if (embedded && gate.on && gate.open) {
         e.preventDefault();
-        tell({ type: "scf-homes", kind: ["gulf", "beach", "lake", "unmapped"][s], address: fullAddr(i), result: summary(i) });
+        tell({ type: "scf-homes", kind: water(i), address: fullAddr(i), result: summary(i) });
         return;
       }
       if (!CONFIG.signupUrl) { e.preventDefault(); $("scf-ctanote").textContent = "Signup is not connected in this preview yet."; }
     });
-    canvas.setAttribute("aria-label", s === 0 ? "Map of the boat route from " + fullAddr(i) + " through " + exitName(i) + " to the Gulf, about " + fmtMin(homeMinutes(i)) + " minutes." : "Map showing " + fullAddr(i) + ".");
+    canvas.setAttribute("aria-label", canal && (s === 0 || s === 4) ? "Map of the canal route from " + fullAddr(i) + " to " + theExit(i) + ", about " + fmtMin(homeMinutes(i)) + " minutes by boat."
+      : s === 0 ? "Map of the boat route from " + fullAddr(i) + " through " + exitName(i) + " to the Gulf, about " + fmtMin(homeMinutes(i)) + " minutes." : "Map showing " + fullAddr(i) + ".");
   }
+  // a Cape Coral home, as the Cape Coral map shows it: by canal to open water at the canal speed
+  function canalHtml(i, s, addr) {
+    if (s === 0 || s === 4) {
+      var on = s === 4, meters = on ? 0 : homeMeters(i), info = on ? { list: [], low: 0, unknown: 0 } : routeBridgeInfo(i), nb = info.list.length;
+      return '<p class="scf-kicker">Boat time to open water</p>' +
+        '<p class="scf-big"><span>' + (on ? "0" : fmtMin(homeMinutes(i))) + "</span><small>min</small></p>" +
+        '<p class="scf-where">' + (on ? addr + " sits right on " + esc(theExit(i)) + ". No canal run at all." : "From " + addr + " to " + esc(theExit(i)) + ".") + "</p>" +
+        (nb === 0 ? '<span class="scf-badge">No bridges: sailboat access</span>' : "") +
+        '<dl class="scf-facts"><div><dt>Canal distance</dt><dd>' + (on ? "0 mi" : fmtMiles(meters)) + "</dd></div>" +
+        "<div><dt>Bridges to pass under</dt><dd>" + (nb === 0 ? "None" : nb) + "</dd></div>" +
+        (nb > 0 ? "<div><dt>" + (info.unknown ? "Lowest listed clearance" : "Lowest clearance") + "</dt><dd>" + (info.low ? fmtClr(info.low) : "Not listed") + "</dd></div>" : "") + "</dl>" +
+        '<p class="scf-body">Cape Coral times run from the dock to open water, at ' + D.canal.mph + " mph along the canals.</p>" +
+        (nb > 0 ? '<p class="scf-h3">Bridges on the way out</p>' + bridgeList(info, "Not listed") +
+          '<p class="scf-body">' + (info.unknown ? "Some crossings have no published clearance. " : "") +
+          "Clearances are City figures, typically at mean high water, and shrink at high tide. Measure your boat before you buy.</p>" : "") +
+        ctaHtml(i, "Find homes like this", "Get new listings with a similar ride to open water.");
+    }
+    if (s === 2) return '<p class="scf-kicker">Freshwater canal</p><p class="scf-big" style="font-size:2.2rem">No Gulf access</p>' +
+      '<p class="scf-where">' + addr + " is on a freshwater canal.</p>" +
+      '<p class="scf-body">Weirs separate the freshwater canals from the salt canals, so a boat cannot reach open water from this dock. Great for kayaks and paddleboards.</p>' +
+      ctaHtml(i, "Find Gulf-access homes", "Get listings with a real route to open water.");
+    return '<p class="scf-kicker">Route not mapped yet</p><p class="scf-where">' + addr + " is on a salt canal, but we could not trace a boat route from it yet.</p>" +
+      '<p class="scf-body">A bridge, lock or culvert may block the way, or our map is missing a link. Ask and we will check it for you.</p>' +
+      ctaHtml(i, "Ask about this home", "");
+  }
+  // what kind of water a lead's home is on, for Soline's site (its homes-like-this dialog) and the contact form
+  function water(i) { var s = D.homes.s[i]; return isCanal(i) ? ["canal", "canal", "fresh", "unmapped", "canal"][s] : ["gulf", "beach", "lake", "unmapped"][s]; }
   function setCruise(mph) {
     cruise = mph; computeTimes(); invalidate(); buildLegend();
     if (state.sel >= 0) { showResult(state.sel); setChip(homeMinutes(state.sel)); var s2 = $("scf-cruise"); if (s2) s2.focus(); }
@@ -753,13 +813,19 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     '<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"></path><path d="M8 11v-4a4 4 0 1 1 8 0v4"></path></svg>';
   function lockedResult(i) {
     var bar = function (w) { return '<span class="scf-bar" style="width:' + w + '"></span><span class="scf-sr">Locked</span>'; };
-    var href = CONFIG.siteUrl + "?address=" + encodeURIComponent(fullAddr(i));
-    result.innerHTML = '<p class="scf-kicker">Route to the Gulf</p>' +
-      '<p class="scf-where">From ' + esc(fullAddr(i)) + " through " + esc(exitName(i)) + " to the Gulf.</p>" +
-      '<dl class="scf-facts"><div><dt>Boat time</dt><dd>' + bar("4.5em") + "</dd></div>" +
-      "<div><dt>Open water</dt><dd>" + bar("3em") + "</dd></div>" +
-      "<div><dt>Bridges to pass under</dt><dd>" + bar("2em") + "</dd></div>" +
-      "<div><dt>Speed zones</dt><dd>" + bar("3.5em") + "</dd></div></dl>" +
+    var href = CONFIG.siteUrl + "?address=" + encodeURIComponent(fullAddr(i)), canal = isCanal(i);
+    result.innerHTML = (canal
+      ? '<p class="scf-kicker">Route to open water</p>' +
+        '<p class="scf-where">From ' + esc(fullAddr(i)) + " to " + esc(theExit(i)) + ".</p>" +
+        '<dl class="scf-facts"><div><dt>Boat time</dt><dd>' + bar("4.5em") + "</dd></div>" +
+        "<div><dt>Canal distance</dt><dd>" + bar("3em") + "</dd></div>" +
+        "<div><dt>Bridges to pass under</dt><dd>" + bar("2em") + "</dd></div></dl>"
+      : '<p class="scf-kicker">Route to the Gulf</p>' +
+        '<p class="scf-where">From ' + esc(fullAddr(i)) + " through " + esc(exitName(i)) + " to the Gulf.</p>" +
+        '<dl class="scf-facts"><div><dt>Boat time</dt><dd>' + bar("4.5em") + "</dd></div>" +
+        "<div><dt>Open water</dt><dd>" + bar("3em") + "</dd></div>" +
+        "<div><dt>Bridges to pass under</dt><dd>" + bar("2em") + "</dd></div>" +
+        "<div><dt>Speed zones</dt><dd>" + bar("3.5em") + "</dd></div></dl>") +
       '<a class="scf-cta" id="scf-unlock" href="' + esc(href) + '" target="_top">' + LOCK + "See boat time and bridges</a>" +
       '<p class="scf-ctanote">Free. Add your email once, then check any address on the map.</p>';
     $("scf-unlock").addEventListener("click", function (e) {
@@ -767,11 +833,19 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       e.preventDefault();
       tell({ type: "scf-gate", address: fullAddr(i), result: summary(i) });
     });
-    canvas.setAttribute("aria-label", "Map of the boat route from " + fullAddr(i) + " through " + exitName(i) + " to the Gulf.");
+    canvas.setAttribute("aria-label", canal ? "Map of the canal route from " + fullAddr(i) + " to " + theExit(i) + "." : "Map of the boat route from " + fullAddr(i) + " through " + exitName(i) + " to the Gulf.");
   }
   // one line for Soline: what this address gets, in plain words
   function summary(i) {
     var s = D.homes.s[i];
+    if (isCanal(i)) {
+      if (s === 2) return "freshwater canal, no Gulf access";
+      if (s === 3) return "salt canal, route not mapped";
+      if (s === 4) return "on open water (" + exitName(i) + "), no canal run";
+      var ci = routeBridgeInfo(i), cn = ci.list.length;
+      return fmtMin(homeMinutes(i)) + " min to open water (" + exitName(i) + ") at " + D.canal.mph + " mph, " +
+        (cn ? cn + " bridge" + (cn > 1 ? "s" : "") + (ci.low ? ", lowest " + plainClr(ci.low) : "") : "no bridges");
+    }
     if (s === 1) return "Gulf-front, no dock route";
     if (s === 3) return "tidal water, route not mapped";
     var info = routeBridgeInfo(i), nb = info.list.length, om = openMinutes(i);
@@ -779,10 +853,10 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
       (om < 0.5 ? "0" : fmtMin(om)) + " min, " +
       (nb ? nb + " bridge" + (nb > 1 ? "s" : "") + (info.low ? ", lowest " + plainClr(info.low) : "") : "no bridges");
   }
-  function bridgeList(info) {
+  function bridgeList(info, missing) {
     return '<ul class="scf-bridges" aria-label="Bridges on this route, from the dock out">' + info.list.map(function (it) {
       var isLow = it.clr > 0 && it.clr === info.low && info.list.length > 1;
-      return "<li><span>" + esc(it.name) + (it.foot ? "<small>Footbridge</small>" : "") + "</span><b>" + (it.clr > 0 ? fmtClr(it.clr) : "Not published") +
+      return "<li><span>" + esc(it.name) + (it.foot ? "<small>Footbridge</small>" : "") + "</span><b>" + (it.clr > 0 ? fmtClr(it.clr) : missing || "Not published") +
         (isLow ? '<em class="scf-tag">Lowest</em>' : "") + "</b></li>";
     }).join("") + "</ul>";
   }
@@ -791,12 +865,12 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     if (CONFIG.signupUrl) {
       var s = D.homes.s[i], u = new URL(CONFIG.signupUrl, location.href);
       u.searchParams.set("address", fullAddr(i));
-      if (s === 0) {
+      if (s === 0 || isCanal(i) && s === 4) {
         u.searchParams.set("minutes", fmtMin(homeMinutes(i))); u.searchParams.set("exit", exitName(i));
         var inf = routeBridgeInfo(i); u.searchParams.set("bridges", inf.list.length);
         if (inf.low) u.searchParams.set("clearance", plainClr(inf.low));
       }
-      u.searchParams.set("water", ["gulf", "beach", "lake", "unmapped"][s]);
+      u.searchParams.set("water", water(i));
       href = u.toString();
     }
     return '<a class="scf-cta" id="scf-cta" href="' + esc(href) + '" target="_top">' + label + '</a><p class="scf-ctanote" id="scf-ctanote">' + note + "</p>";
@@ -804,9 +878,10 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
   function buildLegend() {
     var b = CONFIG.bins, labels = ["Under " + b[0] + " min", b[0] + " to " + b[1], b[1] + " to " + b[2], b[2] + " to " + b[3], b[3] + "+ min"];
     keys.innerHTML = labels.map(function (l, k) { return '<li><span class="scf-sw" style="background:' + CONFIG.ramp[k] + '"></span>' + l + "</li>"; }).join("") +
-      '<li><span class="scf-sw scf-area" style="background:' + CONFIG.colors.lake + '"></span>Lake or pond, no boat access</li>' +
+      '<li><span class="scf-sw scf-area" style="background:' + CONFIG.colors.lake + '"></span>' + (D && D.canal.mph ? "Fresh water, no Gulf access" : "Lake or pond, no boat access") + "</li>" +
       (locked() ? "" : '<li><span class="scf-sw scf-bridge"></span>Bridge on a route</li>');
-    legend.querySelector("p").textContent = "Boat time to the Gulf, at " + cruise + " mph in open water";
+    legend.querySelector("p").textContent = "Boat time to the Gulf, at " + cruise + " mph in open water" +
+      (D && D.canal.mph ? " (Cape Coral: to open water at " + D.canal.mph + " mph)" : "");
   }
 
   // ---------- selection ----------
@@ -828,7 +903,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     buildLegend(); invalidate();
     if (state.sel < 0) { cityIntro(); return; }
     showResult(state.sel);
-    if (D.homes.s[state.sel] === 0 && !state.anim) setChip(homeMinutes(state.sel));
+    if ((D.homes.s[state.sel] === 0 || isCanal(state.sel) && D.homes.s[state.sel] === 4) && !state.anim) setChip(homeMinutes(state.sel));
   }
   function showCity() {
     cancelAnim(); state.mode = "city"; state.sel = -1; chip.hidden = true; cityBtn.hidden = true;
@@ -965,7 +1040,10 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     });
     return out.slice(0, 8);
   }
-  function tag(i) { var s = D.homes.s[i]; return s === 0 ? (locked() ? "Gulf access" : fmtMin(homeMinutes(i)) + " min") : s === 1 ? "Gulf-front" : "Not mapped"; }
+  function tag(i) {
+    var s = D.homes.s[i];
+    return s === 0 ? (locked() ? "Gulf access" : fmtMin(homeMinutes(i)) + " min") : s === 1 ? "Gulf-front" : s === 4 ? "On open water" : s === 2 ? "Freshwater" : "Not mapped";
+  }
   function renderList() {
     if (!matches.length) { closeList(); return; }
     list.innerHTML = matches.map(function (i, k) {
@@ -996,7 +1074,7 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     if (m.length) { input.value = fullAddr(m[0]); select(m[0], true); input.blur(); }
     else {
       err.textContent = "We could not find that address on tidal water. Try the house number and street, like " +
-        (area ? AREAS[area][1].slice(5) : "1234 Gordon Dr") + ". Homes on lakes and ponds have no boat access, so they are not on this map, and Cape Coral has its own map.";
+        (area ? AREAS[area][1].slice(5) : "1234 Gordon Dr") + ". Homes on lakes and ponds have no boat access, so they are not on this map.";
       err.hidden = false; input.focus();
     }
   });
@@ -1014,7 +1092,11 @@ html.scf-embedded .scf-tool { padding: 0 0 12px; }
     "estero": ["Estero", "e.g. 1234 Riverside Dr", ["Estero"], "an Estero"],
     "fort-myers": ["Fort Myers", "e.g. 1234 McGregor Blvd", ["Fort Myers"], "a Fort Myers"],
     "fort-myers-beach": ["Fort Myers Beach", "e.g. 1234 Estero Blvd", ["Fort Myers Beach"], "a Fort Myers Beach"],
-    "sanibel": ["Sanibel and Captiva", "e.g. 1234 Sanibel Captiva Rd", ["Sanibel", "Captiva"], "a Sanibel or Captiva"]
+    "sanibel": ["Sanibel and Captiva", "e.g. 1234 Sanibel Captiva Rd", ["Sanibel", "Captiva"], "a Sanibel or Captiva"],
+    "cape-coral": ["Cape Coral", "e.g. 1234 SE 10th Ave", ["Cape Coral"], "a Cape Coral"],
+    "north-fort-myers": ["North Fort Myers", "e.g. 1234 Palm Island Cir", ["North Fort Myers"], "a North Fort Myers"],
+    "pine-island": ["Pine Island and Matlacha", "e.g. 1234 York Rd", ["Bokeelia", "Saint James City", "Matlacha", "Matlacha Isles"], "a Pine Island or Matlacha"],
+    "boca-grande": ["Boca Grande", "e.g. 1234 Harbor Dr", ["Boca Grande"], "a Boca Grande"]
   };
   var PLACEHOLDER = input.placeholder, area = "", areaDone = false;
   var areaAsked = new URLSearchParams(location.search).get("area") || "";

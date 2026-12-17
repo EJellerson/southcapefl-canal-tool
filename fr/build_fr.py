@@ -74,7 +74,9 @@ ICONS = {
 }
 
 # ---------- boat time by area: the English buttons' numbers, in French ----------
-LABEL = {"Downtown Fort Myers": "Centre de Fort Myers", "East Fort Myers": "Est de Fort Myers"}
+LABEL = {"Downtown Fort Myers": "Centre de Fort Myers", "East Fort Myers": "Est de Fort Myers",
+         "SE Cape Coral": "Cape Coral sud-est", "SW Cape Coral": "Cape Coral sud-ouest",
+         "Central Cape Coral": "Centre de Cape Coral", "NW Cape Coral": "Cape Coral nord-ouest"}
 WHERE = {
     "Port Royal, Aqualane Shores and Old Naples": "Port Royal, Aqualane Shores et Old Naples",
     "The Moorings and Park Shore": "The Moorings et Park Shore",
@@ -89,11 +91,24 @@ WHERE = {
     "Estero Island and San Carlos Island": "Estero Island et San Carlos Island",
     "Sanibel, from the lighthouse canals to Blind Pass": "Sanibel, des canaux du phare jusqu’à Blind Pass",
     "Captiva and South Seas": "Captiva et South Seas", "the Estero River": "l’Estero River",
+    "the river shore and the canals off Palm Island Circle, Orange Grove Boulevard and Club House Road":
+        "la rive de la Caloosahatchee et les canaux de Palm Island Circle, d’Orange Grove Boulevard et de Club House Road",
+    "St. James City, at the south end of Pine Island": "St. James City, à la pointe sud de Pine Island",
+    "Matlacha and Matlacha Isles": "Matlacha et Matlacha Isles",
+    "Bokeelia, at the north end of Pine Island": "Bokeelia, à la pointe nord de Pine Island",
+    "Boca Grande, on Gasparilla Island": "Boca Grande, sur Gasparilla Island",
+    "the Southeast Cape canals, off Everest Parkway and SE 16th to 19th Avenues":
+        "les canaux du sud-est de Cape Coral, le long d’Everest Parkway et des SE 16th à 19th Avenues",
+    "the Southwest Cape canals, off El Dorado Parkway, Pelican Boulevard and SW 2nd to 11th Avenues":
+        "les canaux du sud-ouest de Cape Coral, le long d’El Dorado Parkway, de Pelican Boulevard et des SW 2nd à 11th Avenues",
+    "the canals off SE 10th Avenue and SE 12th to 21st Streets": "les canaux le long de SE 10th Avenue et des SE 12th à 21st Streets",
+    "the Northwest Cape canals, off Old Burnt Store Road and NW 36th to 39th Avenues":
+        "les canaux du nord-ouest de Cape Coral, le long d’Old Burnt Store Road et des NW 36th à 39th Avenues",
 }
 
 
 def pass_fr(p):
-    p = p.replace("San Carlos Bay", "baie de San Carlos")
+    p = p.replace("San Carlos Bay", "baie de San Carlos").replace("Caloosahatchee River", "rivière Caloosahatchee")
     m = re.fullmatch(r"(\w+) or (\w[\w ]*?) Pass", p)            # "New or Wiggins Pass" -> "New Pass ou Wiggins Pass"
     if m:
         return f"{m.group(1)} Pass ou {m.group(2)} Pass"
@@ -106,24 +121,24 @@ def num_fr(n):
 
 
 chips, first = [], None
-for m in re.finditer(r'<button type="button" class="sw-chip" (data-zip=.*?)>(.*?) <span class="sw-zip">(\d+)</span></button>', EN):
+for m in re.finditer(r'<button type="button" class="sw-chip" (data-zip=.*?)>(.*?) <span class="sw-zip">([\d, ]+)</span></button>', EN):
     a = dict(re.findall(r'data-([\w-]+)="([^"]*)"', m.group(1)))
     if a["where"] not in WHERE:
         sys.exit(f"no French for the area {a['where']!r}: add it to WHERE in build_fr.py")
-    fr = {"zip": a["zip"], "median": a["median"], "range": a["range"].replace(" to ", " à "), "nobridge": a["nobridge"],
+    fr = {"zip": a["zip"].replace(" and ", " et "), "median": a["median"], "range": a["range"].replace(" to ", " à "), "nobridge": a["nobridge"],
           "pass": pass_fr(a["pass"]), "homes": num_fr(a["homes"]), "where": WHERE[a["where"]]}
     pressed = 'aria-pressed="true"' in m.group(1)
     first = first or fr
-    attrs = " ".join(f'data-{k}="{v}"' for k, v in fr.items())
+    attrs = " ".join(f'data-{k}="{v}"' for k, v in fr.items()) + (" data-canal" if " data-canal" in m.group(1) else "")
     chips.append(f'            <button type="button" class="sw-chip" {attrs} aria-pressed="{"true" if pressed else "false"}">'
                  f'{LABEL.get(m.group(2), m.group(2))} <span class="sw-zip">{m.group(3)}</span></button>')
-if len(chips) != 16:
-    sys.exit(f"expected 16 area buttons in swfl/home.html, found {len(chips)}")
+if len(chips) != 25:
+    sys.exit(f"expected 25 area buttons in swfl/home.html, found {len(chips)}")
 BYA = (f'          <div class="sw-agrid">\n'
-       f'            <div class="sw-abox"><p class="sw-anum" id="sw-a-median">{first["median"]} min</p><p>Trajet typique jusqu’au golfe</p></div>\n'
+       f'            <div class="sw-abox"><p class="sw-anum" id="sw-a-median">{first["median"]} min</p><p id="sw-a-median-l">Trajet typique jusqu’au golfe</p></div>\n'
        f'            <div class="sw-abox"><p class="sw-anum" id="sw-a-range">{first["range"]}</p><p>Pour la moitié des maisons, en minutes</p></div>\n'
        f'            <div class="sw-abox"><p class="sw-anum" id="sw-a-nobridge">{first["nobridge"]}{NNB}%</p><p>Aucun pont sur le trajet</p></div>\n'
-       f'            <div class="sw-abox"><p class="sw-anum" id="sw-a-pass">{first["pass"]}</p><p>Où la plupart des maisons rejoignent le golfe</p></div>\n'
+       f'            <div class="sw-abox"><p class="sw-anum" id="sw-a-pass">{first["pass"]}</p><p id="sw-a-pass-l">Où la plupart des maisons rejoignent le golfe</p></div>\n'
        f'          </div>\n'
        f'          <p class="sw-bya-note" id="sw-a-note" aria-live="polite">{first["homes"]} adresses au bord de l’eau, code postal '
        f'{first["zip"]}{NB}: {first["where"]}. Temps calculés à 25 mph (40{NB}km/h) en eau libre.</p>')
@@ -159,10 +174,19 @@ JS = [
      'Gratuit, sans spam. <a href="/politique-de-confidentialite">Politique de confidentialité</a>', 1),
     ("'Boat times unlocked for <b></b>. <button type=\"button\" class=\"sw-gate-reset\">Not you?</button>'",
      f"'Temps en bateau débloqués pour <b></b>. <button type=\"button\" class=\"sw-gate-reset\">Ce n’est pas vous{NNB}?</button>'", 1),
-    ("'Homes like this one'", "'Des maisons comme celle-ci'", 1),
+    ("'Homes like this one'", "'Des maisons comme celle-ci'", 2),
     ("'Soline will send you listings with a similar run to the Gulf as they come on the market.'",
      "'Soline vous enverra les biens avec un trajet similaire jusqu’au golfe, dès leur mise en vente.'", 1),
-    ("'Send me homes like this'", "'Envoyez-moi des maisons similaires'", 1),
+    ("'Send me homes like this'", "'Envoyez-moi des maisons similaires'", 2),
+    ("'Soline will send you listings with a similar ride to open water as they come on the market.'",
+     "'Soline vous enverra les biens avec un trajet similaire jusqu’à l’eau libre, dès leur mise en vente.'", 1),
+    ("'Gulf-access homes nearby'", "'Des maisons avec accès au golfe à proximité'", 1),
+    ("'This home is on a freshwater canal. Soline will send you listings nearby with a boat route to open water.'",
+     "'Cette maison est sur un canal d’eau douce. Soline vous enverra des biens à proximité avec un accès en bateau à "
+     "l’eau libre.'", 1),
+    ("'Send me Gulf-access homes'", "'Envoyez-moi des maisons avec accès au golfe'", 1),
+    ("'Gulf-access homes near ' + hreq.address + ' (this one is on a freshwater canal)'",
+     "'Maisons avec accès au golfe près de ' + hreq.address + ' (celle-ci est sur un canal d’eau douce)'", 1),
     ("'Homes with a dock nearby'", "'Des maisons avec ponton à proximité'", 1),
     ("'This home faces the Gulf across the beach. Soline will send you listings nearby with a boat route to the Gulf.'",
      "'Cette maison donne sur le golfe, côté plage. Soline vous enverra des biens à proximité avec un accès au golfe en bateau.'", 1),
@@ -205,17 +229,37 @@ JS = [
      "location.href = '/temps-en-bateau?address=' + encodeURIComponent(v);", 1),
     ("paused ? 'Pause the video' : 'Play the video'", "paused ? 'Mettre la vidéo en pause' : 'Lire la vidéo'", 1),
     ("set('sw-a-nobridge', g('nobridge') + '%');", f"set('sw-a-nobridge', g('nobridge') + '{NNB}%');", 1),
-    ("set('sw-a-note', g('homes') + ' waterfront addresses in ' + g('zip') + ': ' + g('where') + '. Times at 25 mph in open water.');",
-     f"set('sw-a-note', g('homes') + ' adresses au bord de l’eau, code postal ' + g('zip') + '{NB}: ' + g('where') + "
-     f"'. Temps calculés à 25 mph (40{NB}km/h) en eau libre.');", 1),
-    ("'sanibel': 'Sanibel or Captiva' };", "'sanibel': 'Sanibel ou Captiva' };", 1),
-    ("h1.textContent = 'How far is the Gulf from your ' + AREA_NAMES[area] + ' dock?';",
-     f"h1.textContent = 'À combien de temps du golfe est votre ponton à ' + AREA_NAMES[area] + '{NNB}?';", 1),
+    ("canal ? 'Typical ride to open water' : 'Typical ride to the Gulf'",
+     "canal ? 'Trajet typique jusqu’à l’eau libre' : 'Trajet typique jusqu’au golfe'", 1),
+    ("canal ? 'Where most homes reach open water' : 'Where most homes reach the Gulf'",
+     "canal ? 'Où la plupart des maisons rejoignent l’eau libre' : 'Où la plupart des maisons rejoignent le golfe'", 1),
+    ("set('sw-a-note', g('homes') + ' waterfront addresses in ' + g('zip') + ': ' + g('where') + '.' +",
+     f"set('sw-a-note', g('homes') + ' adresses au bord de l’eau, ' + (g('zip').indexOf(' ') > 0 ? 'codes postaux ' : "
+     f"'code postal ') + g('zip') + '{NB}: ' + g('where') + '.' +", 1),
+    ("(canal ? ' Times at 6.5 mph along the canals to open water.' : ' Times at 25 mph in open water.')",
+     f"(canal ? ' Temps calculés à 6,5 mph (10,5{NB}km/h) dans les canaux jusqu’à l’eau libre.' : ' Temps calculés à 25 mph "
+     f"(40{NB}km/h) en eau libre.')", 1),
+    ("'sanibel': 'Sanibel or Captiva',", "'sanibel': 'Sanibel ou Captiva',", 1),
+    ("'pine-island': 'Pine Island or Matlacha'", "'pine-island': 'Pine Island ou Matlacha'", 1),
+    ("'How far is open water from your Cape Coral dock?'",
+     f"'À combien de temps de l’eau libre est votre ponton à Cape Coral{NNB}?'", 1),
+    (": 'How far is the Gulf from your ' + AREA_NAMES[area] + ' dock?';",
+     f": 'À combien de temps du golfe est votre ponton à ' + AREA_NAMES[area] + '{NNB}?';", 1),
     ("var line = 'I’d like to talk about ' + params.get('address');", "var line = 'J’aimerais parler de ' + params.get('address');", 1),
+    ("' min to open water' + (params.get('exit') ? ', ' + params.get('exit') : '')",
+     "' min jusqu’à l’eau libre' + (params.get('exit') ? ', ' + params.get('exit') : '')", 1),
     ("' min to the Gulf' + (params.get('exit') ? ' through ' + params.get('exit') : '')",
      "' min jusqu’au golfe' + (params.get('exit') ? ' par ' + params.get('exit') : '')", 1),
 ]
 sw = read(SWFL, "sw.js")
+# The French site has no /links or /open-house page: their code stays out of fr.js.
+LINKS_START, LINKS_END = "  /* Soline's link page (/links", "  ready(function () {\n"
+LINKS_CALL = "    var lk = d.querySelector('.sw-lk');\n    if (lk) linkPage(lk);\n\n"
+for part in (LINKS_START, LINKS_END, LINKS_CALL):
+    if sw.count(part) != 1:
+        sys.exit(f"sw.js: expected 1 of {part!r}: update the links-page cut in build_fr.py")
+sw = sw[:sw.index(LINKS_START)] + sw[sw.index(LINKS_END):]
+sw = sw.replace(LINKS_CALL, "")
 fr_js = ("/* GENERATED by fr/build_fr.py from swfl/sw.js, for swflimmobilier.com (French). Edit swfl/sw.js or the table in\n"
          "   fr/build_fr.py, then rerun the script; never edit this file. Comments below are the English originals. */\n"
          + replace_all(sw, JS, "sw.js"))
@@ -260,13 +304,11 @@ def legal(h1, first, sections):
             f'      </div>\n    </section>\n')
 
 
-CAPE = (f'        <p class="sw-note">À Cape Coral{NNB}? <a class="sw-tlink" style="display: inline" hreflang="en" '
-        f'href="https://southcapeflorida.com/open-water">Utilisez la carte de Cape Coral (en anglais)</a></p>\n')
 PAGES = {
     "temps-en-bateau.html": page(
         intro(f"À combien de temps du golfe est votre ponton{NNB}?",
-              "Cherchez une adresse au bord de l’eau, de Fort Myers et Sanibel jusqu’à Naples et Marco Island, pour voir "
-              "son itinéraire par la passe. Votre e-mail débloque le temps en bateau, les zones de vitesse et chaque pont.", CAPE) +
+              "Cherchez une adresse au bord de l’eau, de Boca Grande, Pine Island et Cape Coral jusqu’à Naples et Marco "
+              "Island, pour voir son itinéraire. Votre e-mail débloque le temps en bateau, les zones de vitesse et chaque pont.") +
         '    <div class="sw-wrap" style="padding-bottom: 80px"><iframe id="scf-frame" class="sw-tool" '
         'src="https://ejellerson.github.io/southcapefl-canal-tool/fr/tool/" title="Temps en bateau jusqu’au golfe"></iframe></div>'),
     "rendez-vous.html": page(
@@ -344,22 +386,108 @@ PAGES = {
 
 # ---------- the boat-time map, tool/index.html, from swfl/tool/index.html ----------
 KMH = "Math.round({} * 1.609344)"
+# Cape Coral's answers on the map (canalHtml, its locked view, its line in Soline's notes), whole: they come first in
+# TOOL, before the entries below whose strings they share (the badge, "Bridges to pass under", ...)
+CAPE_ANSWER = ("""  // a Cape Coral home, as the Cape Coral map shows it: by canal to open water at the canal speed
+  function canalHtml(i, s, addr) {
+    if (s === 0 || s === 4) {
+      var on = s === 4, meters = on ? 0 : homeMeters(i), info = on ? { list: [], low: 0, unknown: 0 } : routeBridgeInfo(i), nb = info.list.length;
+      return '<p class="scf-kicker">Boat time to open water</p>' +
+        '<p class="scf-big"><span>' + (on ? "0" : fmtMin(homeMinutes(i))) + "</span><small>min</small></p>" +
+        '<p class="scf-where">' + (on ? addr + " sits right on " + esc(theExit(i)) + ". No canal run at all." : "From " + addr + " to " + esc(theExit(i)) + ".") + "</p>" +
+        (nb === 0 ? '<span class="scf-badge">No bridges: sailboat access</span>' : "") +
+        '<dl class="scf-facts"><div><dt>Canal distance</dt><dd>' + (on ? "0 mi" : fmtMiles(meters)) + "</dd></div>" +
+        "<div><dt>Bridges to pass under</dt><dd>" + (nb === 0 ? "None" : nb) + "</dd></div>" +
+        (nb > 0 ? "<div><dt>" + (info.unknown ? "Lowest listed clearance" : "Lowest clearance") + "</dt><dd>" + (info.low ? fmtClr(info.low) : "Not listed") + "</dd></div>" : "") + "</dl>" +
+        '<p class="scf-body">Cape Coral times run from the dock to open water, at ' + D.canal.mph + " mph along the canals.</p>" +
+        (nb > 0 ? '<p class="scf-h3">Bridges on the way out</p>' + bridgeList(info, "Not listed") +
+          '<p class="scf-body">' + (info.unknown ? "Some crossings have no published clearance. " : "") +
+          "Clearances are City figures, typically at mean high water, and shrink at high tide. Measure your boat before you buy.</p>" : "") +
+        ctaHtml(i, "Find homes like this", "Get new listings with a similar ride to open water.");
+    }
+    if (s === 2) return '<p class="scf-kicker">Freshwater canal</p><p class="scf-big" style="font-size:2.2rem">No Gulf access</p>' +
+      '<p class="scf-where">' + addr + " is on a freshwater canal.</p>" +
+      '<p class="scf-body">Weirs separate the freshwater canals from the salt canals, so a boat cannot reach open water from this dock. Great for kayaks and paddleboards.</p>' +
+      ctaHtml(i, "Find Gulf-access homes", "Get listings with a real route to open water.");
+    return '<p class="scf-kicker">Route not mapped yet</p><p class="scf-where">' + addr + " is on a salt canal, but we could not trace a boat route from it yet.</p>" +
+      '<p class="scf-body">A bridge, lock or culvert may block the way, or our map is missing a link. Ask and we will check it for you.</p>' +
+      ctaHtml(i, "Ask about this home", "");
+  }
+""",
+               """  // a Cape Coral home, as the Cape Coral map shows it: by canal to open water at the canal speed
+  function canalHtml(i, s, addr) {
+    if (s === 0 || s === 4) {
+      var on = s === 4, meters = on ? 0 : homeMeters(i), info = on ? { list: [], low: 0, unknown: 0 } : routeBridgeInfo(i), nb = info.list.length;
+      return '<p class="scf-kicker">Temps en bateau jusqu’à l’eau libre</p>' +
+        '<p class="scf-big"><span>' + (on ? "0" : fmtMin(homeMinutes(i))) + "</span><small>min</small></p>" +
+        '<p class="scf-where">' + (on ? addr + " donne directement sur " + esc(theExit(i)) + ". Aucun trajet par les canaux." : "De " + addr + " jusqu’à " + esc(theExit(i)) + ".") + "</p>" +
+        (nb === 0 ? '<span class="scf-badge">Aucun pont\\u00a0: accessible aux voiliers</span>' : "") +
+        '<dl class="scf-facts"><div><dt>Distance par les canaux</dt><dd>' + (on ? "0\\u00a0km" : fmtMiles(meters)) + "</dd></div>" +
+        "<div><dt>Ponts à franchir</dt><dd>" + (nb === 0 ? "Aucun" : nb) + "</dd></div>" +
+        (nb > 0 ? "<div><dt>" + (info.unknown ? "Hauteur libre minimale indiquée" : "Hauteur libre minimale") + "</dt><dd>" + (info.low ? fmtClr(info.low) : "Non indiquée") + "</dd></div>" : "") + "</dl>" +
+        '<p class="scf-body">À Cape Coral, les temps vont du ponton jusqu’à l’eau libre, à ' + String(D.canal.mph).replace(".", ",") + "\\u00a0mph (" + String(Math.round(D.canal.mph * 16.09344) / 10).replace(".", ",") + "\\u00a0km/h) le long des canaux.</p>" +
+        (nb > 0 ? '<p class="scf-h3">Les ponts jusqu’à l’eau libre</p>' + bridgeList(info, "Non indiquée") +
+          '<p class="scf-body">' + (info.unknown ? "Certains passages n’ont pas de hauteur libre publiée. " : "") +
+          "Les hauteurs libres sont celles de la ville, en général au niveau moyen des pleines mers, et diminuent à marée haute. Mesurez votre bateau avant d’acheter.</p>" : "") +
+        ctaHtml(i, "Des maisons comme celle-ci", "Recevez les nouveaux biens avec un trajet similaire jusqu’à l’eau libre.");
+    }
+    if (s === 2) return '<p class="scf-kicker">Canal d’eau douce</p><p class="scf-big" style="font-size:2.2rem">Sans accès au golfe</p>' +
+      '<p class="scf-where">' + addr + " est sur un canal d’eau douce.</p>" +
+      '<p class="scf-body">Des barrages séparent les canaux d’eau douce des canaux salés\\u00a0: un bateau ne peut pas rejoindre l’eau libre depuis ce ponton. Idéal pour le kayak et le paddle.</p>' +
+      ctaHtml(i, "Des maisons avec accès au golfe", "Recevez des biens avec un vrai accès à l’eau libre.");
+    return '<p class="scf-kicker">Itinéraire pas encore tracé</p><p class="scf-where">' + addr + " est sur un canal salé, mais nous n’avons pas encore pu tracer d’itinéraire en bateau.</p>" +
+      '<p class="scf-body">Un pont, une écluse ou une buse bloque peut-être le passage, ou il manque un lien sur notre carte. Demandez-nous, nous vérifierons pour vous.</p>' +
+      ctaHtml(i, "Poser une question sur cette maison", "");
+  }
+""")
+CAPE_LOCKED = ("""      ? '<p class="scf-kicker">Route to open water</p>' +
+        '<p class="scf-where">From ' + esc(fullAddr(i)) + " to " + esc(theExit(i)) + ".</p>" +
+        '<dl class="scf-facts"><div><dt>Boat time</dt><dd>' + bar("4.5em") + "</dd></div>" +
+        "<div><dt>Canal distance</dt><dd>" + bar("3em") + "</dd></div>" +
+        "<div><dt>Bridges to pass under</dt><dd>" + bar("2em") + "</dd></div></dl>"
+""",
+               """      ? '<p class="scf-kicker">Itinéraire jusqu’à l’eau libre</p>' +
+        '<p class="scf-where">De ' + esc(fullAddr(i)) + " jusqu’à " + esc(theExit(i)) + ".</p>" +
+        '<dl class="scf-facts"><div><dt>Temps en bateau</dt><dd>' + bar("4.5em") + "</dd></div>" +
+        "<div><dt>Distance par les canaux</dt><dd>" + bar("3em") + "</dd></div>" +
+        "<div><dt>Ponts à franchir</dt><dd>" + bar("2em") + "</dd></div></dl>"
+""")
+CAPE_SUMMARY = ("""    if (isCanal(i)) {
+      if (s === 2) return "freshwater canal, no Gulf access";
+      if (s === 3) return "salt canal, route not mapped";
+      if (s === 4) return "on open water (" + exitName(i) + "), no canal run";
+      var ci = routeBridgeInfo(i), cn = ci.list.length;
+      return fmtMin(homeMinutes(i)) + " min to open water (" + exitName(i) + ") at " + D.canal.mph + " mph, " +
+        (cn ? cn + " bridge" + (cn > 1 ? "s" : "") + (ci.low ? ", lowest " + plainClr(ci.low) : "") : "no bridges");
+    }
+""",
+                """    if (isCanal(i)) {
+      if (s === 2) return "canal d’eau douce, sans accès au golfe";
+      if (s === 3) return "canal salé, itinéraire non tracé";
+      if (s === 4) return "sur l’eau libre (" + exitName(i) + "), sans trajet par les canaux";
+      var ci = routeBridgeInfo(i), cn = ci.list.length;
+      return fmtMin(homeMinutes(i)) + " min jusqu’à l’eau libre (" + exitName(i) + ") à " + String(D.canal.mph).replace(".", ",") + " mph, " +
+        (cn ? cn + " pont" + (cn > 1 ? "s" : "") + (ci.low ? ", le plus bas à " + plainClr(ci.low) : "") : "aucun pont");
+    }
+""")
 TOOL = [
+    CAPE_ANSWER + (1,), CAPE_LOCKED + (1,), CAPE_SUMMARY + (1,),
     ('<html lang="en">', '<html lang="fr">', 1),
     ("<title>Boat Time to the Gulf | Southwest Florida Waterfront Map</title>",
      "<title>Temps en bateau jusqu’au golfe | Carte du Sud-Ouest de la Floride</title>", 1),
-    ('content="Enter a waterfront address from Fort Myers, Sanibel and Bonita Springs to Naples and Marco Island and watch the '
-     'boat route through the pass to the Gulf, with the speed zones and every bridge."',
-     'content="Entrez une adresse au bord de l’eau, de Fort Myers, Sanibel et Bonita Springs jusqu’à Naples et Marco Island, et '
-     'suivez l’itinéraire en bateau par la passe jusqu’au golfe, avec les zones de vitesse et chaque pont."', 1),
+    ('content="Enter a waterfront address from Boca Grande, Pine Island and Cape Coral to Naples and Marco Island and watch its '
+     'boat route out, with the speed zones and every bridge."',
+     'content="Entrez une adresse au bord de l’eau, de Boca Grande, Pine Island et Cape Coral jusqu’à Naples et Marco Island, et '
+     'suivez son itinéraire en bateau, avec les zones de vitesse et chaque pont."', 1),
     ('<link rel="canonical" href="https://solinesellsswfl.com/boat-time">',
      '<link rel="canonical" href="https://swflimmobilier.com/temps-en-bateau">', 1),
     ('<h1 class="scf-title">How far is the Gulf from your dock?</h1>',
      f'<h1 class="scf-title">À combien de temps du golfe est votre ponton{NNB}?</h1>', 1),
-    ("Enter a waterfront address from Fort Myers, Sanibel and Bonita Springs to Naples and Marco Island, and watch the boat "
-     "route through the pass to the Gulf.",
-     "Entrez une adresse au bord de l’eau, de Fort Myers, Sanibel et Bonita Springs jusqu’à Naples et Marco Island, et suivez "
-     "l’itinéraire en bateau par la passe jusqu’au golfe.", 1),
+    ("Enter a waterfront address from Boca Grande, Pine Island and Cape Coral to Naples and Marco Island, and watch the boat "
+     "route through the pass to the Gulf. In Cape Coral, the route runs to open water at 6.5 mph.",
+     "Entrez une adresse au bord de l’eau, de Boca Grande, Pine Island et Cape Coral jusqu’à Naples et Marco Island, et suivez "
+     f"l’itinéraire en bateau par la passe jusqu’au golfe. À Cape Coral, l’itinéraire mène à l’eau libre, à 6,5{NB}mph "
+     f"(10,5{NB}km/h).", 1),
     ('for="scf-addr">Waterfront address</label>', 'for="scf-addr">Adresse au bord de l’eau</label>', 1),
     ('placeholder="e.g. 1234 Gordon Dr"', 'placeholder="ex. 1234 Gordon Dr"', 1),
     ('aria-label="Matching addresses"', 'aria-label="Adresses correspondantes"', 1),
@@ -375,22 +503,23 @@ TOOL = [
      "with no posted zone, the posted limit in 20 to 30 mph zones, and your cruising speed in open water. Where a zone changes "
      "with the season, the times use its slower season. They leave out tides, weather, traffic and stops. Routes use the "
      "maintained passes only, so Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass and Hurricane Pass are left out. "
-     "Local zones and posted signs can be stricter. Bridge clearances come from the National Bridge Inventory where it "
-     "publishes one, typically at mean high water. Check the water depth and measure your boat before you buy. Map data: "
-     "OpenStreetMap contributors, Florida Fish and Wildlife Conservation Commission, the National Bridge Inventory, Lee County "
-     "and the Collier County Property Appraiser. Cape Coral homes are on <a href=\"https://southcapeflorida.com/open-water\" "
-     "target=\"_top\">the Cape Coral map</a>.",
+     "Local zones and posted signs can be stricter. In Cape Coral, times run from the dock through the canals to the first "
+     "open water at 6.5 mph. Bridge clearances come from the National Bridge Inventory where it publishes one, and in Cape "
+     "Coral from the City of Cape Coral bridge inventory, typically at mean high water. Check the water depth and measure your "
+     "boat before you buy. Map data: OpenStreetMap contributors, Florida Fish and Wildlife Conservation Commission, the "
+     "National Bridge Inventory, the City of Cape Coral, Lee County and the Collier County Property Appraiser.",
      f"Estimations seulement. Les temps suivent les zones de vitesse de protection des lamantins fixées par l’État{NB}: "
      f"5{NB}mph (8{NB}km/h) en zone de vitesse minimale, 6,5{NB}mph (10,5{NB}km/h) en zone de vitesse lente et dans les "
      "canaux sans zone affichée, la limite affichée dans les zones de 20 à 30 mph, et votre vitesse de croisière en eau libre. "
      "Quand une zone change selon la saison, les temps retiennent la saison la plus lente. Ils ne tiennent pas compte des "
      "marées, de la météo, du trafic ni des arrêts. Les itinéraires n’empruntent que les passes entretenues, ce qui exclut "
      "Big Hickory Pass, Blind Pass, Clam Pass, Little Marco Pass et Hurricane Pass. Les zones locales et les panneaux peuvent "
-     "être plus stricts. Les hauteurs libres sous les ponts proviennent du National Bridge Inventory quand il en publie une, "
-     "en général au niveau moyen des pleines mers. Vérifiez la profondeur d’eau et mesurez votre bateau avant d’acheter. "
+     "être plus stricts. À Cape Coral, les temps vont du ponton jusqu’à la première eau libre par les canaux, à "
+     f"6,5{NB}mph (10,5{NB}km/h). Les hauteurs libres sous les ponts proviennent du National Bridge Inventory quand il en "
+     "publie une, et à Cape Coral de l’inventaire des ponts de la ville, en général au niveau moyen des pleines mers. "
+     "Vérifiez la profondeur d’eau et mesurez votre bateau avant d’acheter. "
      f"Données{NB}: contributeurs d’OpenStreetMap, Florida Fish and Wildlife Conservation Commission, National Bridge "
-     "Inventory, comté de Lee et Collier County Property Appraiser. Les maisons de Cape Coral sont sur <a hreflang=\"en\" "
-     "href=\"https://southcapeflorida.com/open-water\" target=\"_top\">la carte de Cape Coral (en anglais)</a>.", 1),
+     "Inventory, ville de Cape Coral, comté de Lee et Collier County Property Appraiser.", 1),
     ('dataUrl: "swfl.json",', 'dataUrl: "../../swfl/tool/swfl.json",', 1),
     ('signupUrl: "https://solinesellsswfl.com/#talk",', 'signupUrl: "https://swflimmobilier.com/#contact",', 1),
     ('siteUrl: "https://solinesellsswfl.com/boat-time",', 'siteUrl: "https://swflimmobilier.com/temps-en-bateau",', 1),
@@ -398,11 +527,18 @@ TOOL = [
      '                     "Marked channel, 30 mph zone", "Open water, no posted zone"];',
      'var CLASS_LABEL = ["Zone de vitesse minimale", "Zone de vitesse lente", "Canaux sans zone affichée", "Zone à 20 mph",\n'
      '                     "Zone à 25 mph", "Chenal balisé, zone à 30 mph", "Eau libre, sans zone affichée"];', 1),
-    ('function exitName(i) { var v = D.homes.v[i], p = v >= 0 ? D.pass[v] : -1; return p >= 0 ? D.names[p] : "the Gulf"; }',
-     '// French: "San Carlos Bay" reads "la baie de San Carlos"; "X over the Y canal / river" reads "X sur le / la Y"\n'
-     '  function frExit(n) { return / Bay$/.test(n) ? "la baie de " + n.replace(/ Bay$/, "") : n; }\n'
+    ('function exitName(i) {\n'
+     '    var o = D.homes.o[i]; if (o !== undefined) return D.names[o];\n'
+     '    var v = D.homes.v[i], p = v >= 0 ? D.pass[v] : -1; return p >= 0 ? D.names[p] : isCanal(i) ? "open water" : "the Gulf";\n'
+     '  }',
+     '// French: "San Carlos Bay" reads "la baie de San Carlos", "Caloosahatchee River" "la rivière Caloosahatchee"; "X over the\n'
+     '  // Y canal / river" reads "X sur le / la Y"\n'
+     '  function frExit(n) { return / Bay$/.test(n) ? "la baie de " + n.replace(/ Bay$/, "") : / River$/.test(n) ? "la rivière " + n.replace(/ River$/, "") : n; }\n'
      '  function frBridge(n) { return n.replace(/ over the (.*)$/, function (m, w) { return (/canal$/i.test(w) ? " sur le " : " sur la ") + w; }).replace(/ over /, " sur "); }\n'
-     '  function exitName(i) { var v = D.homes.v[i], p = v >= 0 ? D.pass[v] : -1; return p >= 0 ? frExit(D.names[p]) : "le golfe"; }', 1),
+     '  function exitName(i) {\n'
+     '    var o = D.homes.o[i]; if (o !== undefined) return frExit(D.names[o]);\n'
+     '    var v = D.homes.v[i], p = v >= 0 ? D.pass[v] : -1; return p >= 0 ? frExit(D.names[p]) : isCanal(i) ? "l’eau libre" : "le golfe";\n'
+     '  }', 1),
     ('function fmtClr(inches) { return Math.floor(inches / 12) + "′" + (inches % 12) + "″"; }',
      'function fmtClr(inches) { return (inches * 0.0254).toFixed(1).replace(".", ",") + "\\u00a0m (" + Math.floor(inches / 12) + "′" + (inches % 12) + "″)"; }', 1),
     ("function plainClr(inches) { return Math.floor(inches / 12) + \"'\" + (inches % 12) + '\"'; }",
@@ -411,16 +547,17 @@ TOOL = [
      'var item = { name: b[3] ? frBridge(b[3]) : (b[4] ? "Passerelle" : "Pont routier"), clr: b[2], foot: !!b[4] };', 1),
     ('function fmtMiles(m) { var mi = m / 1609.344; return (mi < 10 ? mi.toFixed(1) : Math.round(mi)) + " mi"; }',
      'function fmtMiles(m) { var km = m / 1000; return (km < 10 ? km.toFixed(1).replace(".", ",") : Math.round(km)) + "\\u00a0km"; }', 1),
-    ('(name ? esc(name) : "Fort Myers to Goodland, one map")', '(name ? esc(name) : "De Fort Myers à Goodland, une seule carte")', 1),
+    ('(name ? esc(name) : "Boca Grande to Goodland, one map")', '(name ? esc(name) : "De Boca Grande à Goodland, une seule carte")', 1),
     ('? "Enter " + esc(AREAS[area][3]) + " waterfront address above, or zoom in and tap a home, to see its route to the Gulf. '
      'Each waterway is shaded by its boat time, darker means a longer ride."',
      '? "Entrez ci-dessus une adresse au bord de l’eau " + esc(AREAS[area][3]) + ", ou zoomez et touchez une maison, pour voir '
      'son itinéraire jusqu’au golfe. Chaque voie d’eau est teintée selon son temps en bateau\\u00a0: plus c’est foncé, plus le '
      'trajet est long."', 1),
-    (': "Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. Search an address, or zoom in and tap '
-     'a home to see its exact route.")',
+    (': "Each waterway is shaded by its boat time to the Gulf, darker means a longer ride. In Cape Coral, the shading is the '
+     'time to open water at 6.5 mph. Search an address, or zoom in and tap a home to see its exact route.")',
      ': "Chaque voie d’eau est teintée selon son temps en bateau jusqu’au golfe\\u00a0: plus c’est foncé, plus le trajet est '
-     'long. Cherchez une adresse, ou zoomez et touchez une maison pour voir son itinéraire exact.")', 1),
+     'long. À Cape Coral, la teinte indique le temps jusqu’à l’eau libre, à 6,5\\u00a0mph. Cherchez une adresse, ou zoomez et '
+     'touchez une maison pour voir son itinéraire exact.")', 1),
     ("' Your email unlocks the boat time, the speed zones and every bridge.'",
      "' Votre e-mail débloque le temps en bateau, les zones de vitesse et chaque pont.'", 1),
     ("<span>Your cruising speed in open water</span>", "<span>Votre vitesse de croisière en eau libre</span>", 1),
@@ -491,14 +628,17 @@ TOOL = [
      '      (nb ? nb + " pont" + (nb > 1 ? "s" : "") + (info.low ? ", le plus bas à " + plainClr(info.low) : "") : "aucun pont");', 1),
     ('aria-label="Bridges on this route, from the dock out"', 'aria-label="Ponts sur cet itinéraire, du ponton vers le golfe"', 1),
     ('"<small>Footbridge</small>"', '"<small>Passerelle</small>"', 1),
-    ('(it.clr > 0 ? fmtClr(it.clr) : "Not published")', '(it.clr > 0 ? fmtClr(it.clr) : "Non publiée")', 1),
+    ('(it.clr > 0 ? fmtClr(it.clr) : missing || "Not published")', '(it.clr > 0 ? fmtClr(it.clr) : missing || "Non publiée")', 1),
     ("'<em class=\"scf-tag\">Lowest</em>'", "'<em class=\"scf-tag\">Le plus bas</em>'", 1),
     ('labels = ["Under " + b[0] + " min", b[0] + " to " + b[1], b[1] + " to " + b[2], b[2] + " to " + b[3], b[3] + "+ min"];',
      'labels = ["Moins de " + b[0] + " min", b[0] + " à " + b[1], b[1] + " à " + b[2], b[2] + " à " + b[3], b[3] + " min et plus"];', 1),
-    ("'\"></span>Lake or pond, no boat access</li>'", "'\"></span>Lac ou étang, sans accès en bateau</li>'", 1),
+    ('(D && D.canal.mph ? "Fresh water, no Gulf access" : "Lake or pond, no boat access")',
+     '(D && D.canal.mph ? "Eau douce, sans accès au golfe" : "Lac ou étang, sans accès en bateau")', 1),
     ("'<li><span class=\"scf-sw scf-bridge\"></span>Bridge on a route</li>'", "'<li><span class=\"scf-sw scf-bridge\"></span>Pont sur un itinéraire</li>'", 1),
-    ('"Boat time to the Gulf, at " + cruise + " mph in open water";',
-     f'"Temps en bateau jusqu’au golfe, à " + cruise + "\\u00a0mph (" + {KMH.format("cruise")} + "\\u00a0km/h) en eau libre";', 1),
+    ('"Boat time to the Gulf, at " + cruise + " mph in open water" +\n'
+     '      (D && D.canal.mph ? " (Cape Coral: to open water at " + D.canal.mph + " mph)" : "");',
+     f'"Temps en bateau jusqu’au golfe, à " + cruise + "\\u00a0mph (" + {KMH.format("cruise")} + "\\u00a0km/h) en eau libre" +\n'
+     '      (D && D.canal.mph ? " (Cape Coral\\u00a0: jusqu’à l’eau libre à " + String(D.canal.mph).replace(".", ",") + "\\u00a0mph)" : "");', 1),
     ('"Map of Southwest Florida waterways shaded by boat time to the Gulf"',
      '"Carte des voies d’eau du Sud-Ouest de la Floride, teintées selon le temps en bateau jusqu’au golfe"', 1),
     ('hint("Tap a home to see its route")', 'hint("Touchez une maison pour voir son itinéraire")', 1),
@@ -506,14 +646,14 @@ TOOL = [
     ('"Hold ⌘ and scroll to zoom" : "Hold Ctrl and scroll to zoom"',
      '"Maintenez ⌘ et faites défiler pour zoomer" : "Maintenez Ctrl et faites défiler pour zoomer"', 1),
     ('hint("Use two fingers to move the map")', 'hint("Utilisez deux doigts pour déplacer la carte")', 1),
-    ('(locked() ? "Gulf access" : fmtMin(homeMinutes(i)) + " min") : s === 1 ? "Gulf-front" : "Not mapped"',
-     '(locked() ? "Accès au golfe" : fmtMin(homeMinutes(i)) + " min") : s === 1 ? "Front de golfe" : "Non tracé"', 1),
+    ('(locked() ? "Gulf access" : fmtMin(homeMinutes(i)) + " min") : s === 1 ? "Gulf-front" : s === 4 ? "On open water" : s === 2 ? "Freshwater" : "Not mapped"',
+     '(locked() ? "Accès au golfe" : fmtMin(homeMinutes(i)) + " min") : s === 1 ? "Front de golfe" : s === 4 ? "Sur l’eau libre" : s === 2 ? "Eau douce" : "Non tracé"', 1),
     ('"We could not find that address on tidal water. Try the house number and street, like " +\n'
      '        (area ? AREAS[area][1].slice(5) : "1234 Gordon Dr") + ". Homes on lakes and ponds have no boat access, so they are '
-     'not on this map, and Cape Coral has its own map.";',
+     'not on this map.";',
      '"Adresse introuvable sur une eau de marée. Essayez le numéro et la rue, par exemple " +\n'
      '        (area ? AREAS[area][1].slice(4) : "1234 Gordon Dr") + ". Les maisons sur un lac ou un étang n’ont pas d’accès en '
-     'bateau et ne figurent pas sur cette carte. Cape Coral a sa propre carte.";', 1),
+     'bateau et ne figurent pas sur cette carte.";', 1),
     ('"naples": ["Naples", "e.g. 1234 Gordon Dr", ["Naples"], "a Naples"],', '"naples": ["Naples", "ex. 1234 Gordon Dr", ["Naples"], "à Naples"],', 1),
     ('"marco-island": ["Marco Island", "e.g. 1234 Bald Eagle Dr", ["Marco Island"], "a Marco Island"],',
      '"marco-island": ["Marco Island", "ex. 1234 Bald Eagle Dr", ["Marco Island"], "à Marco Island"],', 1),
@@ -532,6 +672,22 @@ TOOL = [
      'canvas.setAttribute("aria-label", "Carte des voies d’eau de " + name + ", teintées selon le temps en bateau jusqu’au golfe");', 1),
     ('"<span>The map did not load. Refresh the page to try again.</span>"',
      '"<span>La carte ne s’est pas chargée. Actualisez la page pour réessayer.</span>"', 1),
+    ('"Map of the canal route from " + fullAddr(i) + " to " + theExit(i) + "." :',
+     '"Carte de l’itinéraire par les canaux de " + fullAddr(i) + " jusqu’à " + theExit(i) + "." :', 1),
+    ('"Map of the canal route from " + fullAddr(i) + " to " + theExit(i) + ", about " + fmtMin(homeMinutes(i)) + " minutes by boat."',
+     '"Carte de l’itinéraire par les canaux de " + fullAddr(i) + " jusqu’à " + theExit(i) + ", environ " + fmtMin(homeMinutes(i)) + " minutes en bateau."', 1),
+    ('function theExit(i) { var n = exitName(i); return /River$/.test(n) ? "the " + n : n; }',
+     'function theExit(i) { return exitName(i); }   // French: exitName already reads "la rivière Caloosahatchee"', 1),
+    ('"Enter " + esc(AREAS[area][3]) + " waterfront address above, or zoom in and tap a home, to see its canal route to open water at " + D.canal.mph + " mph. Each canal is shaded by its boat time, darker means a longer ride."',
+     '"Entrez ci-dessus une adresse au bord de l’eau " + esc(AREAS[area][3]) + ", ou zoomez et touchez une maison, pour voir son itinéraire par les canaux jusqu’à l’eau libre, à " + String(D.canal.mph).replace(".", ",") + "\\u00a0mph. Chaque canal est teinté selon son temps en bateau\\u00a0: plus c’est foncé, plus le trajet est long."', 1),
+    ('"cape-coral": ["Cape Coral", "e.g. 1234 SE 10th Ave", ["Cape Coral"], "a Cape Coral"],',
+     '"cape-coral": ["Cape Coral", "ex. 1234 SE 10th Ave", ["Cape Coral"], "à Cape Coral"],', 1),
+    ('"north-fort-myers": ["North Fort Myers", "e.g. 1234 Palm Island Cir", ["North Fort Myers"], "a North Fort Myers"],',
+     '"north-fort-myers": ["North Fort Myers", "ex. 1234 Palm Island Cir", ["North Fort Myers"], "à North Fort Myers"],', 1),
+    ('"pine-island": ["Pine Island and Matlacha", "e.g. 1234 York Rd", ["Bokeelia", "Saint James City", "Matlacha", "Matlacha Isles"], "a Pine Island or Matlacha"],',
+     '"pine-island": ["Pine Island et Matlacha", "ex. 1234 York Rd", ["Bokeelia", "Saint James City", "Matlacha", "Matlacha Isles"], "à Pine Island ou Matlacha"],', 1),
+    ('"boca-grande": ["Boca Grande", "e.g. 1234 Harbor Dr", ["Boca Grande"], "a Boca Grande"]',
+     '"boca-grande": ["Boca Grande", "ex. 1234 Harbor Dr", ["Boca Grande"], "à Boca Grande"]', 1),
 ]
 tool_html = replace_all(read(SWFL, "tool", "index.html"), TOOL, "tool/index.html")
 tool_html = tool_html.replace("<head>", "<head>\n<!-- GENERATED by fr/build_fr.py from swfl/tool/index.html: edit that file or the "

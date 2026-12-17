@@ -17,7 +17,12 @@
     ['https://solinesellsswfl.com/terms', 'https://swflimmobilier.com/mentions-legales'],
     ['https://solinesellsswfl.com/accessibility', 'https://swflimmobilier.com/accessibilite'],
     /* listing pages (listings/build_listings.py checks that each one's pair is here) */
-    ['https://solinesellsswfl.com/464-willet-ave', 'https://swflimmobilier.com/464-willet-ave']
+    ['https://solinesellsswfl.com/464-willet-ave', 'https://swflimmobilier.com/464-willet-ave'],
+    /* Cape Coral listings, whose English pages are on southcapeflorida.com (site/cl.js carries the same pairs) */
+    ['https://southcapeflorida.com/1150-se-36th-st', 'https://swflimmobilier.com/1150-se-36th-st'],
+    ['https://southcapeflorida.com/1425-nw-41st-pl', 'https://swflimmobilier.com/1425-nw-41st-pl'],
+    ['https://southcapeflorida.com/1621-se-19th-ln', 'https://swflimmobilier.com/1621-se-19th-ln'],
+    ['https://southcapeflorida.com/2237-nw-6th-st', 'https://swflimmobilier.com/2237-nw-6th-st']
   ];
   (function () {
     var here = 'https://' + location.hostname.replace(/^www\./, '') + (location.pathname.replace(/\/+$/, '') || '/');
@@ -174,7 +179,10 @@
     var KINDS = {
       gulf: { h: 'Homes like this one', p: 'Soline will send you listings with a similar run to the Gulf as they come on the market.', b: 'Send me homes like this' },
       beach: { h: 'Homes with a dock nearby', p: 'This home faces the Gulf across the beach. Soline will send you listings nearby with a boat route to the Gulf.', b: 'Send me homes with a dock' },
-      unmapped: { h: 'Ask Soline about this home', p: 'Soline will check this home’s route to the Gulf and get back to you.', b: 'Ask Soline' }
+      unmapped: { h: 'Ask Soline about this home', p: 'Soline will check this home’s route to the Gulf and get back to you.', b: 'Ask Soline' },
+      // Cape Coral homes, timed by canal to open water as on the Cape Coral map
+      canal: { h: 'Homes like this one', p: 'Soline will send you listings with a similar ride to open water as they come on the market.', b: 'Send me homes like this' },
+      fresh: { h: 'Gulf-access homes nearby', p: 'This home is on a freshwater canal. Soline will send you listings nearby with a boat route to open water.', b: 'Send me Gulf-access homes' }
     };
     var PRICES = ['Under $1M', '$1M to $2M', '$2M to $3M', '$3M to $5M', '$5M and up'];
     var hdlg = d.createElement('dialog');
@@ -212,6 +220,7 @@
       if (!hreq) return '';
       var w = hreq.kind === 'beach' ? 'Homes with a dock near ' + hreq.address + ' (this one is Gulf-front, no dock route)'
         : hreq.kind === 'unmapped' ? 'Check the route for ' + hreq.address + ' (not on the map yet)'
+        : hreq.kind === 'fresh' ? 'Gulf-access homes near ' + hreq.address + ' (this one is on a freshwater canal)'
         : 'Homes like ' + hreq.address + (hreq.result ? ': ' + hreq.result : '');
       return w + '. Price: ' + pick('sw-h-price') + '. Bedrooms: ' + pick('sw-h-beds') + '.';
     }
@@ -489,18 +498,25 @@
     }
 
     /* boat time by area: each button carries its area's numbers (area_stats.py writes them). On phones a
-       dropdown built from the same buttons takes their place, so sixteen areas fit in one line. */
+       dropdown built from the same buttons takes their place, so every area fits in one line. Cape Coral's
+       buttons (data-canal) time the ride to open water, as on the Cape Coral map. */
     var areaBtns = d.querySelectorAll('.sw-chip[data-zip]'), areaPick = null;
     function showArea(b) {
       var g = function (k) { return b.getAttribute('data-' + k); };
       var set = function (id, text) { var el = d.getElementById(id); if (el) el.textContent = text; };
-      each(areaBtns, function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      var canal = b.hasAttribute('data-canal');
+      each(areaBtns, function (o, k) {
+        o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+        if (o === b && areaPick) areaPick.value = String(k);
+      });
       set('sw-a-median', g('median') + ' min');
+      set('sw-a-median-l', canal ? 'Typical ride to open water' : 'Typical ride to the Gulf');
       set('sw-a-range', g('range'));
       set('sw-a-nobridge', g('nobridge') + '%');
       set('sw-a-pass', g('pass'));
-      set('sw-a-note', g('homes') + ' waterfront addresses in ' + g('zip') + ': ' + g('where') + '. Times at 25 mph in open water.');
-      if (areaPick) areaPick.value = g('zip');
+      set('sw-a-pass-l', canal ? 'Where most homes reach open water' : 'Where most homes reach the Gulf');
+      set('sw-a-note', g('homes') + ' waterfront addresses in ' + g('zip') + ': ' + g('where') + '.' +
+        (canal ? ' Times at 6.5 mph along the canals to open water.' : ' Times at 25 mph in open water.'));
     }
     each(areaBtns, function (b) { b.addEventListener('click', function () { showArea(b); }); });
     var bya = d.querySelector('.sw-bya'), areaChips = bya && bya.querySelector('.sw-chips');
@@ -508,16 +524,14 @@
       areaPick = d.createElement('select');
       areaPick.className = 'sw-input sw-a-pick';
       areaPick.setAttribute('aria-labelledby', 'sw-bya-h');
-      each(areaBtns, function (b) {
+      each(areaBtns, function (b, k) {   // by position: two areas can share a ZIP (Matlacha and NW Cape Coral)
         var o = d.createElement('option');
-        o.value = b.getAttribute('data-zip');
-        o.textContent = b.firstChild.textContent.trim() + ' (' + o.value + ')';
+        o.value = String(k);
+        o.textContent = b.firstChild.textContent.trim() + ' (' + b.getAttribute('data-zip') + ')';
         o.selected = b.getAttribute('aria-pressed') === 'true';
         areaPick.appendChild(o);
       });
-      areaPick.addEventListener('change', function () {
-        each(areaBtns, function (b) { if (b.getAttribute('data-zip') === areaPick.value) showArea(b); });
-      });
+      areaPick.addEventListener('change', function () { showArea(areaBtns[+areaPick.value]); });
       areaChips.parentNode.insertBefore(areaPick, areaChips);
       bya.classList.add('sw-bya-js');
     }
@@ -579,9 +593,13 @@
       var q = new URLSearchParams(location.search), area = q.get('area') || '';
       /* ?area= (from the home page's area names) opens the map on that area */
       var AREA_NAMES = { 'naples': 'Naples', 'marco-island': 'Marco Island', 'goodland': 'Goodland', 'bonita-springs': 'Bonita Springs',
-        'estero': 'Estero', 'fort-myers': 'Fort Myers', 'fort-myers-beach': 'Fort Myers Beach', 'sanibel': 'Sanibel or Captiva' };
+        'estero': 'Estero', 'fort-myers': 'Fort Myers', 'fort-myers-beach': 'Fort Myers Beach', 'sanibel': 'Sanibel or Captiva',
+        'north-fort-myers': 'North Fort Myers', 'pine-island': 'Pine Island or Matlacha', 'boca-grande': 'Boca Grande',
+        'cape-coral': 'Cape Coral' };
       var h1 = d.querySelector('.sw-sub .sw-h1');
-      if (AREA_NAMES[area] && h1) h1.textContent = 'How far is the Gulf from your ' + AREA_NAMES[area] + ' dock?';
+      // Cape Coral's times run to open water, as on the Cape Coral map
+      if (AREA_NAMES[area] && h1) h1.textContent = area === 'cape-coral' ? 'How far is open water from your Cape Coral dock?'
+        : 'How far is the Gulf from your ' + AREA_NAMES[area] + ' dock?';
       var gate = boatGate(frame, q.get('address') || '', AREA_NAMES[area] ? area : '');
       onFrameMsg = function (e) {
         var m = e.data;
@@ -599,7 +617,9 @@
     var params = new URLSearchParams(location.search), msg = d.getElementById('sw-m');
     if (msg && params.get('address') && !msg.value) {
       var line = 'I’d like to talk about ' + params.get('address');
-      if (params.get('minutes')) line += ' (' + params.get('minutes') + ' min to the Gulf' + (params.get('exit') ? ' through ' + params.get('exit') : '') + ')';
+      if (params.get('minutes')) line += ' (' + params.get('minutes') + (params.get('water') === 'canal'
+        ? ' min to open water' + (params.get('exit') ? ', ' + params.get('exit') : '')
+        : ' min to the Gulf' + (params.get('exit') ? ' through ' + params.get('exit') : '')) + ')';
       msg.value = line + '.';
     }
 

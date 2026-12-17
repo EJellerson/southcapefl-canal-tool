@@ -31,6 +31,8 @@ NBI_NEAR_M = 25       # an NBI point this close to tidal water counts as over it
 NBI_DISK_M = 15       # footprint for an NBI bridge OSM does not map
 
 
+# NBI's road field is cut at 24 characters; whole words for the ones that show
+CUT = {"Bridg": "Bridge"}
 SUFFIX = {"Drive": "Dr", "Avenue": "Ave", "Boulevard": "Blvd", "Court": "Ct", "Street": "St", "Road": "Rd",
           "Lane": "Ln", "Place": "Pl", "Parkway": "Pkwy", "Circle": "Cir", "Terrace": "Ter", "South": "S", "North": "N",
           "East": "E", "West": "W"}
@@ -73,6 +75,7 @@ def nice(s):
         elif w.capitalize() in ("South", "North", "East", "West") and k == len(words) - 1:
             out.append(SUFFIX[w.capitalize()])                 # "Gulfstar Drive South", not "South Seas Court"
         else:
+            w = CUT.get(w.capitalize(), w)
             out.append(SUFFIX.get(w.capitalize(), w.capitalize()) if w.capitalize() not in ("South", "North", "East", "West") else w.capitalize())
     return " ".join(out)
 

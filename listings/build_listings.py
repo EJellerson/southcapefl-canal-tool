@@ -16,7 +16,8 @@ and rewrites the cards between the "listings:start" and "listings:end" marks in:
 Each page body goes into one full-width Custom Code element in GHL, like the site's other pages (keep the
 fonts-and-styles block first). The boat-route numbers come from listings/routes/<key>.json (route_map.py), so the
 page agrees with the boat-time map. Each page pair also needs its hreflang pair in swfl/sw.js and fr/fr.js (a Cape
-Coral pair: in fr/fr.js and site/cl.js); the build stops if one is missing.
+Coral pair: in those two and site/cl.js; fr/build_fr.py makes fr/fr.js from swfl/sw.js); the build stops if one is
+missing.
 """
 import json
 import os
@@ -518,7 +519,8 @@ def page(lst, lang):
 def check_hreflang(lst):
     slug = lst["slug"]
     if lst["home"] == "cape":
-        need = {"fr/fr.js": f"['{CAPE_SITE}/{slug}', '{FR_SITE}/{slug}']", "site/cl.js": f"'/{slug}': '{FR_SITE}/{slug}'"}
+        pair = f"['{CAPE_SITE}/{slug}', '{FR_SITE}/{slug}']"
+        need = {"swfl/sw.js": pair, "fr/fr.js": pair, "site/cl.js": f"'/{slug}': '{FR_SITE}/{slug}'"}
     else:
         pair = f"['{EN_SITE}/{slug}', '{FR_SITE}/{slug}']"
         need = {"swfl/sw.js": pair, "fr/fr.js": pair}

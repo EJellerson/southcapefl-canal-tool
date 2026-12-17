@@ -1,5 +1,7 @@
-"""Regions for the coastline-based boat-time tools: Naples and Marco Island (Collier County), and Fort Myers,
-Fort Myers Beach, Sanibel, Captiva, Bonita Springs and Estero (Lee County). Every coast_*.py step takes a key.
+"""Regions for the coastline-based boat-time tools: Naples and Marco Island (Collier County); Fort Myers, North
+Fort Myers, Fort Myers Beach, Sanibel, Captiva, Bonita Springs and Estero (Lee County); and Pine Island, Matlacha,
+Boca Grande and the islands of Pine Island Sound (Lee County, its own grid). Every coast_*.py step takes a key.
+Cape Coral's homes come from the Cape Coral tool's own routes (cape_regional.py), not from a region here.
 
 All grids are NAD83 / UTM zone 17N (EPSG:26917) at 5 m, the same as the Cape Coral tool.
 """
@@ -110,6 +112,31 @@ REGIONS = {
             ("Wiggins Pass", -81.8312, 26.2892, 400),
             ("Redfish Pass", -82.2015, 26.5536, 600),
         ),
+    ),
+    "pine": Region(
+        key="pine", title="Pine Island, Matlacha and Boca Grande",
+        # Pine Island Sound, Matlacha Pass and Lee County's end of Charlotte Harbor, out through Boca Grande,
+        # Captiva and Redfish Passes and San Carlos Bay. Its own grid: widening the Lee grid this far west and
+        # north would take more memory than the cloud workspace has (the Lee steps already peak near 4.5 GB).
+        x0=369000, x1=406000, y0=2922500, y1=2965000, data="data/pine_",
+        bbox=(-82.32, 26.41, -81.94, 26.81),
+        tidal_layer=("https://gismapserver.leegov.com/gisserver910/rest/services/OpenData/OpenData_Hydro/MapServer/2",
+                     "TYPE='WATER' AND WATERTYPE='TIDAL'"),
+        # Boca Grande Pass and Captiva Pass are the marked, deep passes north of Redfish Pass; San Carlos Bay as in
+        # the Lee region. Points set from this grid's water.npy, where its inner water meets the Gulf (Dec 16): the
+        # four widest contacts are these passes. Left closed, as in the Lee grid: Blind Pass, the beach and lagoon
+        # outlets on Cayo Costa and Sanibel, and two contacts on the grid's south edge.
+        passes=(
+            ("San Carlos Bay", -82.0100, 26.4530, 1300),
+            ("San Carlos Bay", -81.9890, 26.4595, 1300),
+            ("Matanzas Pass", -81.9700, 26.4610, 500),
+            ("Redfish Pass", -82.2015, 26.5536, 600),
+            ("Captiva Pass", -82.2231, 26.6094, 800),
+            ("Boca Grande Pass", -82.2588, 26.7099, 1000),
+        ),
+        # west of the grid above the Lee region's outer box, and north of the grid (Gasparilla Sound, Charlotte
+        # Harbor), so the joined map has no square holes there
+        outer=((348000, 2957000, 369000, 2970000), (369000, 2965000, 406000, 2970000)),
     ),
 }
 

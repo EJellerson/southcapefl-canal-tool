@@ -50,10 +50,8 @@ def legal(h1, first, sections):
 PAGES = {
     "boat-time.html": page(
         intro("How far is the Gulf from your dock?",
-              "Search any waterfront address from Fort Myers and Sanibel down to Naples and Marco Island to see "
-              "its route through the pass. Your email unlocks the boat time, the speed zones and every bridge.",
-              '        <p class="sw-note">In Cape Coral? <a class="sw-tlink" style="display: inline" '
-              'href="https://southcapeflorida.com/open-water">Use the Cape Coral map</a></p>\n') +
+              "Search any waterfront address from Boca Grande, Pine Island and Cape Coral down to Naples and Marco "
+              "Island to see its route out. Your email unlocks the boat time, the speed zones and every bridge.") +
         '    <div class="sw-wrap" style="padding-bottom: 80px"><iframe id="scf-frame" class="sw-tool" '
         'src="https://ejellerson.github.io/southcapefl-canal-tool/swfl/tool/" title="Boat time to the Gulf"></iframe></div>'),
     "book.html": page(
@@ -132,8 +130,9 @@ LINKS = [  # button text, link, small line
     ("En français : swflimmobilier.com", "https://swflimmobilier.com/", "Pour les acheteurs francophones"),
 ]
 AREAS = [("Naples", "naples"), ("Bonita Springs", "bonita-springs"), ("Marco Island", "marco-island"),
-         ("Fort Myers", "fort-myers"), ("Estero", "estero"), ("Fort Myers Beach", "fort-myers-beach"),
-         ("Sanibel and Captiva", "sanibel")]
+         ("Fort Myers", "fort-myers"), ("North Fort Myers", "north-fort-myers"), ("Estero", "estero"),
+         ("Fort Myers Beach", "fort-myers-beach"), ("Sanibel and Captiva", "sanibel"),
+         ("Pine Island and Matlacha", "pine-island"), ("Boca Grande", "boca-grande"), ("Cape Coral", "cape-coral")]
 FACE = "https://ejellerson.github.io/southcapefl-canal-tool/swfl/assets/soline-headshot.webp"  # 210 x 210, cut from site/assets/luxury-portrait.webp (the white suit)
 
 
@@ -204,7 +203,6 @@ LINKS_PAGE = hub(
     '      <p class="sw-lk-p">Pick an area to see its routes to the Gulf, the speed zones and every bridge.</p>\n'
     '      <ul class="sw-lk-areas">\n'
     + "".join(f'        <li><a class="sw-chip" href="/boat-time?area={key}">{name}</a></li>\n' for name, key in AREAS) +
-    '        <li><a class="sw-chip" href="https://southcapeflorida.com/open-water">Cape Coral</a></li>\n'
     '      </ul>\n    </section>',
     f' data-links-csv="{escape(LINKS_CSV)}" data-open-house-csv="{escape(OPEN_HOUSE_CSV)}"')
 

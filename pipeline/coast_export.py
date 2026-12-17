@@ -29,7 +29,8 @@ STATUS = {"route": 0, "gulf": 1, "unreached": 3}      # 2 was Cape Coral's fresh
 ZIP_CITY = {"34145": "Marco Island", "34146": "Marco Island", "34140": "Goodland", "34134": "Bonita Springs",
             "34135": "Bonita Springs"}                  # every other Collier ZIP in the grid is Naples
 PARCELS = {"naples": "Collier County Property Appraiser (parcels)",
-           "lee": "Lee County GIS (tidal water, parcels)"}
+           "lee": "Lee County GIS (tidal water, parcels)",
+           "pine": "Lee County GIS (tidal water, parcels)"}
 
 
 def enc(cs, x0, y0):

@@ -181,7 +181,10 @@
     var KINDS = {
       gulf: { h: 'Des maisons comme celle-ci', p: 'Soline vous enverra les biens avec un trajet similaire jusqu’au golfe, dès leur mise en vente.', b: 'Envoyez-moi des maisons similaires' },
       beach: { h: 'Des maisons avec ponton à proximité', p: 'Cette maison donne sur le golfe, côté plage. Soline vous enverra des biens à proximité avec un accès au golfe en bateau.', b: 'Envoyez-moi des maisons avec ponton' },
-      unmapped: { h: 'Une question sur cette maison', p: 'Soline vérifiera l’itinéraire de cette maison jusqu’au golfe et reviendra vers vous.', b: 'Demander à Soline' }
+      unmapped: { h: 'Une question sur cette maison', p: 'Soline vérifiera l’itinéraire de cette maison jusqu’au golfe et reviendra vers vous.', b: 'Demander à Soline' },
+      // Cape Coral homes, timed by canal to open water as on the Cape Coral map
+      canal: { h: 'Des maisons comme celle-ci', p: 'Soline vous enverra les biens avec un trajet similaire jusqu’à l’eau libre, dès leur mise en vente.', b: 'Envoyez-moi des maisons similaires' },
+      fresh: { h: 'Des maisons avec accès au golfe à proximité', p: 'Cette maison est sur un canal d’eau douce. Soline vous enverra des biens à proximité avec un accès en bateau à l’eau libre.', b: 'Envoyez-moi des maisons avec accès au golfe' }
     };
     var PRICES = ['Moins de 1 M$', '1 à 2 M$', '2 à 3 M$', '3 à 5 M$', '5 M$ et plus'];
     var hdlg = d.createElement('dialog');
@@ -219,6 +222,7 @@
       if (!hreq) return '';
       var w = hreq.kind === 'beach' ? 'Maisons avec ponton près de ' + hreq.address + ' (celle-ci est en front de golfe, sans accès par canal)'
         : hreq.kind === 'unmapped' ? 'Vérifier l’itinéraire pour ' + hreq.address + ' (pas encore sur la carte)'
+        : hreq.kind === 'fresh' ? 'Maisons avec accès au golfe près de ' + hreq.address + ' (celle-ci est sur un canal d’eau douce)'
         : 'Maisons comme ' + hreq.address + (hreq.result ? ' : ' + hreq.result : '');
       return w + '. Budget : ' + pick('sw-h-price') + '. Chambres : ' + pick('sw-h-beds') + '.';
     }
@@ -347,18 +351,25 @@
     }
 
     /* boat time by area: each button carries its area's numbers (area_stats.py writes them). On phones a
-       dropdown built from the same buttons takes their place, so sixteen areas fit in one line. */
+       dropdown built from the same buttons takes their place, so every area fits in one line. Cape Coral's
+       buttons (data-canal) time the ride to open water, as on the Cape Coral map. */
     var areaBtns = d.querySelectorAll('.sw-chip[data-zip]'), areaPick = null;
     function showArea(b) {
       var g = function (k) { return b.getAttribute('data-' + k); };
       var set = function (id, text) { var el = d.getElementById(id); if (el) el.textContent = text; };
-      each(areaBtns, function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      var canal = b.hasAttribute('data-canal');
+      each(areaBtns, function (o, k) {
+        o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+        if (o === b && areaPick) areaPick.value = String(k);
+      });
       set('sw-a-median', g('median') + ' min');
+      set('sw-a-median-l', canal ? 'Trajet typique jusqu’à l’eau libre' : 'Trajet typique jusqu’au golfe');
       set('sw-a-range', g('range'));
       set('sw-a-nobridge', g('nobridge') + ' %');
       set('sw-a-pass', g('pass'));
-      set('sw-a-note', g('homes') + ' adresses au bord de l’eau, code postal ' + g('zip') + ' : ' + g('where') + '. Temps calculés à 25 mph (40 km/h) en eau libre.');
-      if (areaPick) areaPick.value = g('zip');
+      set('sw-a-pass-l', canal ? 'Où la plupart des maisons rejoignent l’eau libre' : 'Où la plupart des maisons rejoignent le golfe');
+      set('sw-a-note', g('homes') + ' adresses au bord de l’eau, ' + (g('zip').indexOf(' ') > 0 ? 'codes postaux ' : 'code postal ') + g('zip') + ' : ' + g('where') + '.' +
+        (canal ? ' Temps calculés à 6,5 mph (10,5 km/h) dans les canaux jusqu’à l’eau libre.' : ' Temps calculés à 25 mph (40 km/h) en eau libre.'));
     }
     each(areaBtns, function (b) { b.addEventListener('click', function () { showArea(b); }); });
     var bya = d.querySelector('.sw-bya'), areaChips = bya && bya.querySelector('.sw-chips');
@@ -366,16 +377,14 @@
       areaPick = d.createElement('select');
       areaPick.className = 'sw-input sw-a-pick';
       areaPick.setAttribute('aria-labelledby', 'sw-bya-h');
-      each(areaBtns, function (b) {
+      each(areaBtns, function (b, k) {   // by position: two areas can share a ZIP (Matlacha and NW Cape Coral)
         var o = d.createElement('option');
-        o.value = b.getAttribute('data-zip');
-        o.textContent = b.firstChild.textContent.trim() + ' (' + o.value + ')';
+        o.value = String(k);
+        o.textContent = b.firstChild.textContent.trim() + ' (' + b.getAttribute('data-zip') + ')';
         o.selected = b.getAttribute('aria-pressed') === 'true';
         areaPick.appendChild(o);
       });
-      areaPick.addEventListener('change', function () {
-        each(areaBtns, function (b) { if (b.getAttribute('data-zip') === areaPick.value) showArea(b); });
-      });
+      areaPick.addEventListener('change', function () { showArea(areaBtns[+areaPick.value]); });
       areaChips.parentNode.insertBefore(areaPick, areaChips);
       bya.classList.add('sw-bya-js');
     }
@@ -437,9 +446,13 @@
       var q = new URLSearchParams(location.search), area = q.get('area') || '';
       /* ?area= (from the home page's area names) opens the map on that area */
       var AREA_NAMES = { 'naples': 'Naples', 'marco-island': 'Marco Island', 'goodland': 'Goodland', 'bonita-springs': 'Bonita Springs',
-        'estero': 'Estero', 'fort-myers': 'Fort Myers', 'fort-myers-beach': 'Fort Myers Beach', 'sanibel': 'Sanibel ou Captiva' };
+        'estero': 'Estero', 'fort-myers': 'Fort Myers', 'fort-myers-beach': 'Fort Myers Beach', 'sanibel': 'Sanibel ou Captiva',
+        'north-fort-myers': 'North Fort Myers', 'pine-island': 'Pine Island ou Matlacha', 'boca-grande': 'Boca Grande',
+        'cape-coral': 'Cape Coral' };
       var h1 = d.querySelector('.sw-sub .sw-h1');
-      if (AREA_NAMES[area] && h1) h1.textContent = 'À combien de temps du golfe est votre ponton à ' + AREA_NAMES[area] + ' ?';
+      // Cape Coral's times run to open water, as on the Cape Coral map
+      if (AREA_NAMES[area] && h1) h1.textContent = area === 'cape-coral' ? 'À combien de temps de l’eau libre est votre ponton à Cape Coral ?'
+        : 'À combien de temps du golfe est votre ponton à ' + AREA_NAMES[area] + ' ?';
       var gate = boatGate(frame, q.get('address') || '', AREA_NAMES[area] ? area : '');
       onFrameMsg = function (e) {
         var m = e.data;
@@ -457,7 +470,9 @@
     var params = new URLSearchParams(location.search), msg = d.getElementById('sw-m');
     if (msg && params.get('address') && !msg.value) {
       var line = 'J’aimerais parler de ' + params.get('address');
-      if (params.get('minutes')) line += ' (' + params.get('minutes') + ' min jusqu’au golfe' + (params.get('exit') ? ' par ' + params.get('exit') : '') + ')';
+      if (params.get('minutes')) line += ' (' + params.get('minutes') + (params.get('water') === 'canal'
+        ? ' min jusqu’à l’eau libre' + (params.get('exit') ? ', ' + params.get('exit') : '')
+        : ' min jusqu’au golfe' + (params.get('exit') ? ' par ' + params.get('exit') : '')) + ')';
       msg.value = line + '.';
     }
 
