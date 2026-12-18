@@ -295,19 +295,19 @@ LISTINGS = [
         "status": {"en": "Active", "fr": "En vente"},
         "card": {
             "img": "site/assets/listings/nw41-01.webp", "w": 1024, "h": 682,
-            "en": {"title": "Build your dream waterfront home", "line": "Double lot on the water, no bridges.",
-                   "alt": "The double lot at 1425 NW 41st Pl on its canal"},
-            "fr": {"title": "Construisez votre maison au bord de l’eau", "line": "Double terrain sur l’eau, sans pont.",
-                   "alt": "Le double terrain du 1425 NW 41st Pl sur son canal"},
+            "en": {"title": "Build your dream waterfront home", "line": "Lot on the water, no bridges.",
+                   "alt": "The lot at 1425 NW 41st Pl on its canal"},
+            "fr": {"title": "Construisez votre maison au bord de l’eau", "line": "Terrain sur l’eau, sans pont.",
+                   "alt": "Le terrain du 1425 NW 41st Pl sur son canal"},
         },
         "fr_page": {
             "seo_title": "1425 NW 41st Pl, Cape Coral : terrain sans pont | Soline Jellerson",
-            "seo_desc": ("Double terrain de 987 m² sur un canal avec accès au golfe et sans pont jusqu’à Matlacha Pass : "
+            "seo_desc": ("Terrain de 987 m² sur un canal avec accès au golfe et sans pont jusqu’à Matlacha Pass : "
                          "tous les bateaux passent, voiliers compris. 299 000 $."),
             "tr": {
                 "Build your dream waterfront home": "Construisez votre maison au bord de l’eau",
-                "A 0.244-acre double lot (Lots 12 and 13) with 85 ft on a Gulf-access canal and no bridges between the seawall and Matlacha Pass, so any boat fits, sailboats included. East exposure puts the sunrise over the water. Zoned R1-W, flood zone AE, currently on well and septic, and inside the City’s North 3 Utilities Extension Project area; ask Soline about assessments.":
-                    ("Un double terrain de 987&nbsp;m² (lots 12 et 13) avec 26&nbsp;m de façade sur un canal avec accès "
+                "A 0.244-acre homesite (Lots 12 and 13) with 85 ft on a Gulf-access canal and no bridges between the seawall and Matlacha Pass, so any boat fits, sailboats included. East exposure puts the sunrise over the water. Zoned R1-W, flood zone AE, currently on well and septic, and inside the City’s North 3 Utilities Extension Project area; ask Soline about assessments.":
+                    ("Un terrain de 987&nbsp;m² (lots 12 et 13) avec 26&nbsp;m de façade sur un canal avec accès "
                      "au golfe, et aucun pont entre le mur de quai et Matlacha Pass&nbsp;: tous les bateaux passent, "
                      "voiliers compris. Orienté à l’est, il voit le soleil se lever sur l’eau. Zonage R1-W, en zone "
                      "inondable à haut risque (AE), actuellement sur puits et fosse septique, et dans le périmètre du "
@@ -316,7 +316,7 @@ LISTINGS = [
                 "No bridges, any boat": "Sans pont, tous les bateaux",
                 "25 min to Matlacha Pass": "25&nbsp;min jusqu’à Matlacha Pass",
                 "Sunrise over the water": "Lever de soleil sur l’eau",
-                "0.244 acre, double lot": "987&nbsp;m², double terrain",
+                "0.244 acre": "987&nbsp;m²",
                 "85 ft": "26&nbsp;m (85&nbsp;pi)",
                 "Gulf, no bridges": "Golfe, sans pont",
                 "31 to 80 ft": "9 à 24&nbsp;m",
@@ -324,8 +324,8 @@ LISTINGS = [
                 "Well and septic": "Puits et fosse septique",
                 "North 3 UEP area": "Secteur North 3 (UEP)",
                 "$3,079": "3&nbsp;079&nbsp;$",
-                "The double lot at 1425 NW 41st Pl with the canal behind it":
-                    "Le double terrain du 1425 NW 41st Pl, avec le canal derrière",
+                "The lot at 1425 NW 41st Pl with the canal behind it":
+                    "Le terrain du 1425 NW 41st Pl, avec le canal derrière",
                 "Street view of the lot": "Le terrain vu de la rue",
                 "Boat route from 1425 NW 41st Pl to Matlacha Pass with no bridges":
                     "L’itinéraire en bateau du 1425 NW 41st Pl jusqu’à Matlacha Pass, sans pont",
@@ -357,12 +357,12 @@ LISTINGS = [
         },
         "fr_page": {
             "seo_title": "1621 SE 19th Ln, Cape Coral : terrain à bâtir | Soline Jellerson",
-            "seo_desc": ("Double terrain de 24 × 38 m dans un quartier établi du sud-est de Cape Coral, raccordé à l’eau "
+            "seo_desc": ("Terrain de 24 × 38 m dans un quartier établi du sud-est de Cape Coral, raccordé à l’eau "
                          "et aux égouts de la ville. Zonage R1-D. 78 500 $."),
             "tr": {
                 "Build in the heart of SE Cape": "Construire au cœur du sud-est de Cape Coral",
-                "An 80 × 125 ft double lot (Lots 37 and 38) in an established SE Cape Coral neighborhood, close to Del Prado Blvd, shopping, dining and schools, with quick access to Veterans Memorial Pkwy and Fort Myers. City water and sewer are connected, along with electricity and cable. Zoned R1-D. It isn’t on a canal, but the Horton Park Boat Ramp on the Caloosahatchee River is about 7 minutes away by car.":
-                    ("Un double terrain de 24&nbsp;×&nbsp;38&nbsp;m (lots 37 et 38) dans un quartier établi du sud-est "
+                "An 80 × 125 ft homesite (Lots 37 and 38) in an established SE Cape Coral neighborhood, close to Del Prado Blvd, shopping, dining and schools, with quick access to Veterans Memorial Pkwy and Fort Myers. City water and sewer are connected, along with electricity and cable. Zoned R1-D. It isn’t on a canal, but the Horton Park Boat Ramp on the Caloosahatchee River is about 7 minutes away by car.":
+                    ("Un terrain de 24&nbsp;×&nbsp;38&nbsp;m (lots 37 et 38) dans un quartier établi du sud-est "
                      "de Cape Coral, près de Del Prado Blvd, des commerces, des restaurants et des écoles, avec un accès "
                      "rapide à Veterans Memorial Pkwy et à Fort Myers. Il est raccordé à l’eau et aux égouts de la ville, "
                      "ainsi qu’à l’électricité et au câble. Zonage R1-D. Il n’est pas au bord d’un canal, mais la rampe "
@@ -370,7 +370,7 @@ LISTINGS = [
                 "City water and sewer": "Eau et égouts de la ville",
                 "7 min to the river ramp": "7&nbsp;min de la rampe sur la rivière",
                 "80 × 125 ft": "24&nbsp;×&nbsp;38&nbsp;m",
-                "Double lot (37 and 38)": "Double terrain (lots 37 et 38)",
+                "37 and 38": "37 et 38",
                 "Not on the water": "Pas au bord de l’eau",
                 "Horton Park, 7 min": "Horton Park, 7&nbsp;min",
                 "Electric and cable": "Électricité et câble",
@@ -413,12 +413,12 @@ LISTINGS = [
         },
         "fr_page": {
             "seo_title": "2237 NW 6th St, Cape Coral : terrain sur un canal | Soline Jellerson",
-            "seo_desc": ("Double terrain de 24 × 38 m sur un canal d’eau douce au nord-ouest de Cape Coral, hors zone "
+            "seo_desc": ("Terrain de 24 × 38 m sur un canal d’eau douce au nord-ouest de Cape Coral, hors zone "
                          "inondable à haut risque, à 5 min d’une rampe. 69 000 $."),
             "tr": {
                 "A homesite on a freshwater canal": "Un terrain sur un canal d’eau douce",
-                "An 80 × 125 ft double lot (Lots 19 and 20) on a freshwater canal in northwest Cape Coral, on a quiet, city-maintained street near Pine Island Rd and Burnt Store Rd. It sits in flood zone X, outside the high-risk flood area, which helps when you build and insure. Zoned R1-W with electricity on the property, currently well and septic, and inside the City’s future North 4 Utilities Extension area; ask Soline about assessments. The canal has no Gulf access; for saltwater trips, the Burnt Store Boat Ramp is about 5 minutes away by car.":
-                    ("Un double terrain de 24&nbsp;×&nbsp;38&nbsp;m (lots 19 et 20) sur un canal d’eau douce, dans le "
+                "An 80 × 125 ft homesite (Lots 19 and 20) on a freshwater canal in northwest Cape Coral, on a quiet, city-maintained street near Pine Island Rd and Burnt Store Rd. It sits in flood zone X, outside the high-risk flood area, which helps when you build and insure. Zoned R1-W with electricity on the property, currently well and septic, and inside the City’s future North 4 Utilities Extension area; ask Soline about assessments. The canal has no Gulf access; for saltwater trips, the Burnt Store Boat Ramp is about 5 minutes away by car.":
+                    ("Un terrain de 24&nbsp;×&nbsp;38&nbsp;m (lots 19 et 20) sur un canal d’eau douce, dans le "
                      "nord-ouest de Cape Coral, dans une rue calme entretenue par la ville, près de Pine Island Rd et de "
                      "Burnt Store Rd. Il se trouve hors de la zone inondable à haut risque, ce qui aide pour construire et "
                      "pour s’assurer. Zonage R1-W, électricité sur le terrain, actuellement sur puits et fosse septique, "
@@ -428,7 +428,7 @@ LISTINGS = [
                 "Freshwater canal": "Canal d’eau douce",
                 "5 min to a Gulf ramp": "5&nbsp;min d’une rampe vers le golfe",
                 "Flood zone X": "Hors zone à haut risque",
-                "Double lot (19 and 20)": "Double terrain (lots 19 et 20)",
+                "19 and 20": "19 et 20",
                 "No, ramp 5 min away": "Non, rampe à 5&nbsp;min",
                 "31 to 80 ft": "9 à 24&nbsp;m",
                 "X": "Hors zone à haut risque (X)",
