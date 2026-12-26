@@ -20,6 +20,7 @@
   /* Each listing page here has its French page on swflimmobilier.com (listings/build_listings.py checks these
      pairs, and fr/fr.js carries them too): hreflang links both ways, and the page's Français links open it. */
   var FR_TWINS = {
+    '/3303-nw-14th-st': 'https://swflimmobilier.com/3303-nw-14th-st',
     '/1150-se-36th-st': 'https://swflimmobilier.com/1150-se-36th-st',
     '/1425-nw-41st-pl': 'https://swflimmobilier.com/1425-nw-41st-pl',
     '/1621-se-19th-ln': 'https://swflimmobilier.com/1621-se-19th-ln',

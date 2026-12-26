@@ -246,9 +246,9 @@ LISTINGS = [
                    "alt": "Vue aérienne du 3303 NW 14th St, avec sa piscine, son ponton et son élévateur couvert sur un large canal"},
         },
         "fr_page": {
-            "seo_title": "3303 NW 14th St, Cape Coral : maison avec piscine, accès au golfe | Soline Jellerson",
-            "seo_desc": ("Maison contemporaine de 2020 avec piscine chauffée, sur un large canal avec accès au golfe au "
-                         "nord-ouest de Cape Coral : ponton, tiki, élévateur couvert. 1 199 000 $."),
+            "seo_title": "3303 NW 14th St, Cape Coral : accès au golfe | Soline Jellerson",
+            "seo_desc": ("Maison de 2020 avec piscine chauffée sur un large canal avec accès au golfe, au nord-ouest de "
+                         "Cape Coral : ponton, tiki, élévateur couvert. 1 199 000 $."),
             "tr": {
                 "Modern living on a wide Gulf-access canal":
                     "Une maison contemporaine sur un large canal avec accès au golfe",
