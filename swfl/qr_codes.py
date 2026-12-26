@@ -8,8 +8,8 @@ Each code is written as SVG and PDF (vector, for sign printers) and PNG (48 px p
 white with the standard 4-module white border. Error correction Q: a quarter of the code can be dirty or covered
 and it still scans. The street sign opens /sign (the links page under its own address, so the website's Stats
 count sign scans apart from /links); short addresses make small codes with big squares, which scan from farther.
-Each listing whose page is on this site (listings/listings.py, "home": "swfl") gets qr-<slug>, opening its page,
-for flyers and the open-house table.
+Each listing in listings/listings.py gets qr-<slug>, opening its page (on this site, or on southcapeflorida.com for a
+Cape Coral listing, "home": "cape"), for flyers, signs and the open-house table.
 
 The door page, assets/qr/open-house-sign-in-letter.pdf, is open-house-sign-in-letter.html printed from Chrome
 (Letter, margins None, background graphics on). After changing the door code, paste the new SVG into the HTML's
@@ -30,8 +30,8 @@ CODES = {
     "qr-street-sign": "https://solinesellsswfl.com/sign",
     "qr-open-house-door": "https://solinesellsswfl.com/open-house",
 }
-CODES.update({f"qr-{lst['slug']}": f"https://solinesellsswfl.com/{lst['slug']}"
-              for lst in LISTINGS if lst["home"] == "swfl"})
+SITES = {"swfl": "https://solinesellsswfl.com", "cape": "https://southcapeflorida.com"}
+CODES.update({f"qr-{lst['slug']}": f"{SITES[lst['home']]}/{lst['slug']}" for lst in LISTINGS})
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)

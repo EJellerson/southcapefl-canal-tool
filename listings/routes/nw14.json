@@ -1,0 +1,32 @@
+{
+ "address": "3303 NW 14th St",
+ "mph": 8.0,
+ "minutes": 31.7,
+ "miles": 4.22,
+ "open_water": "Matlacha Pass",
+ "bridges": [
+  {
+   "name": "Old Burnt Store Rd N over Horseshoe Canal",
+   "clearance_in": 105,
+   "clearance": "8′9″",
+   "at": [
+    45.9,
+    13.0
+   ]
+  }
+ ],
+ "viewbox": [
+  7823,
+  5867
+ ],
+ "stroke": 69,
+ "route_d": "M4886 830 L4847 787 L3221 761 L3097 907 L3001 907 L2937 971 L2937 1457 L3027 1547 L3151 1547 L3257 1651 L3257 1971 L3381 2097 L3361 3891 L3451 3981 L3451 4441 L3511 4501 L3511 4721 L3437 4917 L3381 4971 L3101 5107 L3061 5107",
+ "dock": [
+  62.5,
+  14.1
+ ],
+ "exit": [
+  39.1,
+  87.0
+ ]
+}

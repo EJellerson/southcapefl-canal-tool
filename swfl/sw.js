@@ -19,6 +19,7 @@
     /* listing pages (listings/build_listings.py checks that each one's pair is here) */
     ['https://solinesellsswfl.com/464-willet-ave', 'https://swflimmobilier.com/464-willet-ave'],
     /* Cape Coral listings, whose English pages are on southcapeflorida.com (site/cl.js carries the same pairs) */
+    ['https://southcapeflorida.com/3303-nw-14th-st', 'https://swflimmobilier.com/3303-nw-14th-st'],
     ['https://southcapeflorida.com/1150-se-36th-st', 'https://swflimmobilier.com/1150-se-36th-st'],
     ['https://southcapeflorida.com/1425-nw-41st-pl', 'https://swflimmobilier.com/1425-nw-41st-pl'],
     ['https://southcapeflorida.com/1621-se-19th-ln', 'https://swflimmobilier.com/1621-se-19th-ln'],

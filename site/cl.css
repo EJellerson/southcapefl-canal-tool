@@ -222,3 +222,7 @@ textarea.cl-input{height:120px;padding:14px 16px;resize:vertical}
 @media (max-width:760px){.cl-grid3{grid-template-columns:1fr}}
 @media (max-width:760px){.cl-hero{height:auto;min-height:660px}.cl-hero-in{height:auto;min-height:660px;padding-top:128px}.cl-hero h1{font-size:38px!important}.cl-lhead>div:last-child{text-align:left!important}}
 
+/* Four cards in a row of three would leave one alone: two by two instead. "My listings" with three listings (the alerts
+   card fills the fourth spot) and "More from Soline" with four. */
+@media (min-width:761px){.cl-cards.cl-cards2{grid-template-columns:1fr 1fr}.cl-cards.cl-cards2>:last-child{grid-column:auto}}
+@media (min-width:1041px){.cl-grid3.cl-grid2x2{grid-template-columns:1fr 1fr}}

@@ -228,6 +228,124 @@ LISTINGS = [
     # French SEO settings and "tr", the French of each English string on the page that the shared table (CAPE_FR in
     # build_listings.py) doesn't cover. The build stops on any English string it can't put into French.
     {
+        "key": "nw14",
+        "slug": "3303-nw-14th-st",
+        "home": "cape",
+        "address": "3303 NW 14th St",
+        "city": "Cape Coral",
+        "zip": "33993",
+        "price": 1199000,
+        "mls": "2026053137",
+        "status": {"en": "Active", "fr": "En vente"},
+        "card": {
+            "img": "site/assets/listings/nw14-30.webp", "w": 1182, "h": 665,
+            "en": {"title": "Modern living on a wide Gulf-access canal", "line": "3 bed + den, 3 bath, 2,439 sq ft, Gulf access, pool.",
+                   "alt": "Aerial view of 3303 NW 14th St, its pool, dock and covered lift on a wide canal"},
+            "fr": {"title": "Une maison contemporaine sur un large canal avec accès au golfe",
+                   "line": "3 chambres + bureau, 3 salles de bains, 227&nbsp;m², accès au golfe, piscine.",
+                   "alt": "Vue aérienne du 3303 NW 14th St, avec sa piscine, son ponton et son élévateur couvert sur un large canal"},
+        },
+        "fr_page": {
+            "seo_title": "3303 NW 14th St, Cape Coral : maison avec piscine, accès au golfe | Soline Jellerson",
+            "seo_desc": ("Maison contemporaine de 2020 avec piscine chauffée, sur un large canal avec accès au golfe au "
+                         "nord-ouest de Cape Coral : ponton, tiki, élévateur couvert. 1 199 000 $."),
+            "tr": {
+                "Modern living on a wide Gulf-access canal":
+                    "Une maison contemporaine sur un large canal avec accès au golfe",
+                "A contemporary 3-bedroom, 3-bath pool home with a den, built in 2020 on a wide Gulf-access canal in NW Cape Coral. Cornerless sliders, with no post at the corner, open the great room and its 14-foot coffered ceilings to a screened lanai with an outdoor kitchen and a heated pool with built-in bar seating. Out back are a composite dock, a tiki hut and a covered 10,000 lb boat lift. The roof dates from 2023, the windows and doors are impact-rated, the exterior was repainted in 2024, and the 3-car garage has an EV charger. No HOA.":
+                    ("Une maison contemporaine de 3 chambres et 3 salles de bains, avec un bureau et une "
+                     "piscine, construite en 2020 au bord d’un large canal avec accès au golfe, au nord-ouest "
+                     "de Cape Coral. Des baies coulissantes d’angle, sans montant, ouvrent le séjour et ses "
+                     "plafonds à caissons de 4,3&nbsp;m sur un lanai moustiquaire avec cuisine d’été et "
+                     "piscine chauffée, bordée de sièges de bar intégrés. Côté canal&nbsp;: un ponton "
+                     "composite, un tiki (paillote) et un élévateur à bateau couvert de 4,5&nbsp;tonnes "
+                     "(10&nbsp;000&nbsp;lb). La toiture date de 2023, les portes et fenêtres sont "
+                     "anti-ouragan, la façade a été repeinte en 2024 et le garage trois voitures dispose d’une "
+                     "borne de recharge. Pas d’association de propriétaires (HOA)."),
+                "32 min to Matlacha Pass": "32&nbsp;min jusqu’à Matlacha Pass",
+                "1 bridge, 8′9″": "1 pont, 2,67&nbsp;m",
+                "Dock and covered lift": "Ponton et élévateur couvert",
+                "3, plus a den": "3, plus un bureau",
+                "2,439 sq ft": "227&nbsp;m² (2&nbsp;439&nbsp;pi²)",
+                "3,113 sq ft": "289&nbsp;m² (3&nbsp;113&nbsp;pi²)",
+                "10,802 sq ft": "1&nbsp;004&nbsp;m² (10&nbsp;802&nbsp;pi²)",
+                "Gulf, 1 bridge": "Golfe, 1 pont",
+                "Composite, with a tiki hut": "Composite, avec un tiki (paillote)",
+                "Boat lift": "Élévateur à bateau",
+                "Covered, 10,000 lb": "Couvert, 4,5&nbsp;tonnes (10&nbsp;000&nbsp;lb)",
+                "Pool": "Piscine",
+                "Heated, screened": "Chauffée, sous moustiquaire",
+                "Garage": "Garage",
+                "3 cars, EV charger": "3 voitures, borne de recharge",
+                "Windows and doors": "Portes et fenêtres",
+                "Impact": "Anti-ouragan",
+                "2 systems": "2 systèmes",
+                "AE": "À haut risque (AE)",
+                "Sewer": "Assainissement",
+                "Septic": "Fosse septique",
+                "HOA": "Association de propriétaires (HOA)",
+                "None": "Aucune",
+                "Boat route from 3303 NW 14th St under one bridge to Matlacha Pass":
+                    "L’itinéraire en bateau du 3303 NW 14th St jusqu’à Matlacha Pass, sous un pont",
+                "Bridge 8′9″": "Pont 2,67&nbsp;m",
+                "About 32 minutes from this dock to Matlacha Pass, under one bridge.":
+                    "Environ 32&nbsp;minutes de ce ponton jusqu’à Matlacha Pass, en passant sous un pont.",
+                "32 min": "32&nbsp;min",
+                "4.2 miles": "6,8&nbsp;km (4,2&nbsp;milles)",
+                "Old Burnt Store Rd N over Horseshoe Canal, 8′9″":
+                    "Old Burnt Store Rd N, sur le canal Horseshoe, 2,67&nbsp;m (8′9″)",
+                "8′9″": "2,67&nbsp;m (8′9″)",
+                "Front of 3303 NW 14th St, a modern white home":
+                    "La façade du 3303 NW 14th St, une maison blanche contemporaine",
+                "Aerial view of the front, with the paver drive and palms":
+                    "Vue aérienne de la façade, avec l’allée pavée et les palmiers",
+                "Double entry doors under a flat canopy": "La double porte d’entrée, sous un auvent plat",
+                "Great room under 14-foot coffered ceilings": "Le séjour, sous ses plafonds à caissons de 4,3 m",
+                "Kitchen island and great room, with sliders to the lanai":
+                    "L’îlot de la cuisine et le séjour, avec les baies coulissantes vers le lanai",
+                "Kitchen with a waterfall quartz island and bar stools":
+                    "La cuisine, son îlot en quartz à retombées et ses tabourets de bar",
+                "Kitchen with two-tone cabinets and a view to the water":
+                    "La cuisine aux façades bicolores, avec vue sur l’eau",
+                "Dining area by the sliders to the lanai": "Le coin repas, près des baies coulissantes du lanai",
+                "Great room with sliders to the lanai and pool":
+                    "Le séjour, avec ses baies coulissantes vers le lanai et la piscine",
+                "Great room, looking toward the kitchen": "Le séjour, côté cuisine",
+                "Den with double doors, set up as an office": "Le bureau, fermé par une double porte",
+                "Primary bedroom with doors to the lanai": "La chambre principale, avec ses portes sur le lanai",
+                "Primary bath with a freestanding soaking tub": "La salle de bains principale et sa baignoire îlot",
+                "Primary bath with dual vanities": "La salle de bains principale et sa double vasque",
+                "Guest bedroom": "Une chambre d’amis",
+                "Guest bath with a walk-in shower": "Une salle de bains d’amis, avec douche à l’italienne",
+                "Second guest bedroom": "La deuxième chambre d’amis",
+                "Bath that also serves the pool": "La salle de bains qui sert aussi à la piscine",
+                "Screened lanai with seating, facing the canal": "Le lanai moustiquaire et son salon, face au canal",
+                "Lanai with the sliders open to the great room": "Le lanai, baies grandes ouvertes sur le séjour",
+                "Outdoor kitchen on the lanai": "La cuisine d’été du lanai",
+                "Covered lanai with lounge seating by the pool":
+                    "Le lanai couvert et son salon, au bord de la piscine",
+                "Heated pool off the covered lanai": "La piscine chauffée, au pied du lanai couvert",
+                "Pool cage looking out to the canal and the boat lift":
+                    "La piscine sous moustiquaire, face au canal et à l’élévateur à bateau",
+                "Heated lap pool along the canal": "La piscine chauffée tout en longueur, le long du canal",
+                "Tiki hut with a bar table on the dock": "Le tiki et sa table haute, sur le ponton",
+                "Covered 10,000 lb boat lift at the composite dock":
+                    "L’élévateur à bateau couvert de 4,5 tonnes, au ponton composite",
+                "Composite dock, tiki hut and covered lift on the canal":
+                    "Le ponton composite, le tiki et l’élévateur couvert, sur le canal",
+                "Paver walk along the seawall": "L’allée pavée le long du mur de quai",
+                "Aerial view of the back: pool, dock, tiki hut and covered lift on a wide canal":
+                    ("Vue aérienne de l’arrière : la piscine, le ponton, le tiki et l’élévateur couvert, sur "
+                     "un large canal"),
+                "Aerial view of the home on its canal": "Vue aérienne de la maison sur son canal",
+                "Three-car garage with custom storage and an epoxy floor":
+                    "Le garage trois voitures, avec rangements sur mesure et sol en époxy",
+                "Aerial view of the canal and the neighborhood": "Vue aérienne du canal et du quartier",
+                "Pool lit at sunset": "La piscine illuminée au coucher du soleil",
+            },
+        },
+    },
+    {
         "key": "se36",
         "slug": "1150-se-36th-st",
         "home": "cape",
