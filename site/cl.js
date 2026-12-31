@@ -472,6 +472,26 @@
       if (n) n.addEventListener('click', function () { step(1); });
     });
 
+    /* Waterfront report (home page): its reply email carries the seller's own route link, so the form sends
+       boat_time_address and boat_time_link like the boat-time unlock does. The link opens /open-water on the
+       home, unlocked for their email. Kept current as they type and set again as the form is sent. */
+    var wr = d.getElementById('waterfront-report');
+    if (wr && wr.elements.address && wr.elements.email) {
+      wr.insertAdjacentHTML('beforeend',
+        '<input class="cl-sr" name="boat_time_address" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>' +
+        '<input class="cl-sr" name="boat_time_link" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" readonly>');
+      var W = wr.elements;
+      var wrLink = function () {
+        var a = W.address.value.trim(), em = W.email.value.trim();
+        W.boat_time_address.value = a;
+        W.boat_time_link.value = a && em ? 'https://southcapeflorida.com/open-water?address=' + encodeURIComponent(a) + '&unlock=' + encodeURIComponent(em) : '';
+      };
+      W.address.addEventListener('input', wrLink);
+      W.email.addEventListener('input', wrLink);
+      window.addEventListener('submit', function (e) { if (e.target === wr) wrLink(); }, true);
+      window.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#waterfront-report [type="submit"]')) wrLink(); }, true);
+    }
+
     /* lead forms: GHL's tracking script records the submission; we show the thank-you in place */
     each(d.querySelectorAll('form.cl-lead'), function (f) {
       f.addEventListener('submit', function (ev) {
