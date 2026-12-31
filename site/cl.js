@@ -55,7 +55,9 @@
      forms that share the GHL form name "boat-time-map" (one name, so one workflow filter covers both):
      the unlock (email, optional phone, the address) and the lookup log (each address checked after
      that, batched so one burst of clicks is one record). GHL's "Boat-time map leads" workflow alerts
-     Soline once per new lead; "Website leads" skips boat-time-map. */
+     Soline once per new lead (not for sellers who asked for a Waterfront report); "Website leads" skips
+     the /open-water page, where both forms live, and the waterfront-report form, which has its own
+     workflow. */
   /* The frame can report in before this page has finished loading, so hold its messages until it has. */
   var frameMsgs = [], onFrameMsg = null;
   window.addEventListener('message', function (e) {
@@ -474,7 +476,9 @@
 
     /* Waterfront report (home page): its reply email carries the seller's own route link, so the form sends
        boat_time_address and boat_time_link like the boat-time unlock does. The link opens /open-water on the
-       home, unlocked for their email. Kept current as they type and set again as the form is sent. */
+       home, unlocked for their email. Kept current as they type and set again as the form is sent. GHL's
+       "Waterfront report" workflow sends that email, alerts Soline and tags the seller "waterfront report",
+       which keeps the map's buyer emails from going to them when they open the link. */
     var wr = d.getElementById('waterfront-report');
     if (wr && wr.elements.address && wr.elements.email) {
       wr.insertAdjacentHTML('beforeend',
